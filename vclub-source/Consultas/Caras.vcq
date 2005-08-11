@@ -1,0 +1,4 @@
+/*  Consulta de ejemplo para VClub.
+    Esta consulta genera una lista con las películas con precio mayor a 600.
+*/
+   Select Codigo, Titulo, Precio From Peliculas Where Precio > 600 Order by Precio Desc

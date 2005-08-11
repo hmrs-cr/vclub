@@ -1,0 +1,8 @@
+/*  Consulta de ejemplo para VClub.
+    Esta consulta nos dice quienes son los clientes mas activos de nuestro video (los que
+    mas peliculas alquilan)
+*/
+    Select Vistas.ClienteId as Carne, Clientes.Nombre, Count(Vistas.ClienteId) as Total
+    From Vistas, Clientes Where Vistas.ClienteId = Clientes.Carned
+    Group by Vistas.ClienteId, Clientes.Nombre Order by Total Desc
+

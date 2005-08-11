@@ -1,0 +1,6 @@
+AL INSTALAR HM VCLUB PLUS! USTED ESTARÁ ACEPTANDO TODOS LOS TERMINOS DE ESTA LICENCIA.
+
+   Usted está autorizado a instalar y usar esta versión especial de prueba de HM VClub libremente y sin costo alguno durante un periodo de cuarenta días, durante el cual podrá probar el funcionamiento de este. Por finalizado este tiempo si desea seguir usando el programa deberá pagar una cantidad especifica al autor (HMRS) o al proveedor del programa y pedir el desbloqueo del programa para poder continuar su uso, (para mas información consulte los archivos de ayuda) de lo contrario deberá desinstalarlo inmediatamente. Al pagar el desbloqueo obtendrá soporte técnico y garantía por tres meses.
+
+   Si no esta de acuerdo con los términos arriba descritos puede dejar de usar el programa o usar la versión GPL en lugar de la Plus!. Pero recuerde que la versión GPL (al contrario de la Plus!) se distribuye absolutamente sin ningún tipo de garantía incluso sin la garantía MERCANTIL implícita o sin garantizar la CONVENIENCIA PARA UN PROPÓSITO PARTICULAR. Véase la Licencia Pública General de GNU para más detalles.  Es su decisión cual de las dos versiones utilizar. Para mas información sobre la versión GPL visite vclub.sourceforge.net
+

@@ -1,0 +1,8 @@
+/*  Consulta de ejemplo para VClub.
+    Esta consulta nos dice cuales son los generos mas populares
+*/
+    Select Peliculas.Genero, Count(Peliculas.Genero) as Total
+    From Peliculas, Vistas Where Vistas.PeliculaId = Peliculas.Codigo
+    Group by Peliculas.Genero Order by Total Desc
+
+

@@ -1,0 +1,125 @@
+unit HMDBGrid;
+{
+    HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
+    Copyright (C) 2001-2004  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
+}
+
+// Esta es una nueva DBGrid con un mejor soporte para la rueda del ratón
+// y otras pequeñas mejoras.
+
+{ $Id: HMDBGrid.pas,v 1.1.2.2 2005/05/09 21:38:31 hm Exp $ }
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
+  Grids, DBGrids;
+
+type
+  TCanSelectColEvent = procedure (Sender: TObject; Column: TColumn;
+     Var Canselect: Boolean) of object;
+
+  THMDBGrid = class(TDBGrid)
+  private
+    FCanSelectCol: TCanSelectColEvent;
+  protected
+    function DoMouseWheelDown(Shift: TShiftState;
+      MousePos: TPoint): Boolean; override;
+    function DoMouseWheelUp(Shift: TShiftState;
+       MousePos: TPoint): Boolean; override;
+    function SelectCell(ACol, ARow: Longint): Boolean;  override;
+  public
+    constructor Create(AOwner: TComponent); override;
+    procedure DoPageUp;
+    procedure DoPageDown;
+    function GetDataCellUnderMouse: TGridCoord;
+    procedure ShowEditor;
+  published
+    Property OnCanSelectCol: TCanSelectColEvent  Read FCanSelectCol write FCanSelectCol;
+    Property OnResize;
+  end;
+
+Procedure Register;
+implementation
+
+procedure Register;
+begin
+  RegisterComponents('Data Controls', [THMDBGrid]);
+end;
+
+
+constructor THMDBGrid.Create(AOwner: TComponent);
+Begin
+  inherited Create(AOwner);
+  ControlStyle := ControlStyle + [csAcceptsControls];
+end;
+
+
+Function THMDBGrid.DoMouseWheelDown(Shift: TShiftState; MousePos: TPoint): Boolean;
+Begin
+  Result := True;
+  if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
+    DataLink.DataSet.Next;
+end;
+
+Function THMDBGrid.DoMouseWheelUp(Shift: TShiftState; MousePos: TPoint): Boolean;
+Begin
+  Result := True;
+  if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
+    DataLink.DataSet.Prior;
+end;
+
+
+procedure THMDBGrid.DoPageDown;
+begin
+  if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
+    DataLink.DataSet.MoveBy(VisibleRowCount);
+end;
+
+procedure THMDBGrid.DoPageUp;
+begin
+  if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
+    DataLink.DataSet.MoveBy(-VisibleRowCount);
+end;
+
+function THMDBGrid.GetDataCellUnderMouse: TGridCoord;
+var
+  Point: TPoint;
+begin
+  Point := ScreenToClient(Mouse.CursorPos);
+  Result := MouseCoord(Point.X, Point.Y);
+  Result.X := RawToDataColumn(Result.X);
+  if dgTitles in Options then
+    Dec(Result.Y);
+end;
+
+function THMDBGrid.SelectCell(ACol, ARow: Longint): Boolean;
+begin
+  Result := inherited SelectCell(ACol, ARow);
+  if Assigned(FCanSelectCol) then
+    FCanSelectCol(Self, Columns[RawToDataColumn(ACol)], Result);
+end;
+
+procedure THMDBGrid.ShowEditor;
+begin
+  Self.Show;
+  inherited ShowEditor;
+  Self.SetFocus;
+end;
+
+end.
+

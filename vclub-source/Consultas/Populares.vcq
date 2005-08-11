@@ -1,0 +1,7 @@
+/*  Consulta de ejemplo para VClub.
+    Esta consulta nos dice cuales son las peliculas mas pedidas por los clientes.
+*/
+    Select Vistas.PeliculaId as Codigo, Peliculas.Titulo, Count(Vistas.PeliculaId) as Total
+    From Vistas, Peliculas Where Vistas.PeliculaId = Peliculas.Codigo
+    Group by Vistas.PeliculaId, Peliculas.Titulo Order by Total Desc
+

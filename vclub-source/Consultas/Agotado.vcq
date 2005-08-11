@@ -1,0 +1,5 @@
+/*  Consulta de ejemplo para VClub.
+    Esta consulta genera una lista con las películas de Terror que están
+    actualmente agotadas.
+*/
+    Select Codigo, Titulo From Peliculas Where (Genero = "TERROR") and (Disponible = 0)

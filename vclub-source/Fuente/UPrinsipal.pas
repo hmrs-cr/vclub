@@ -1,0 +1,3294 @@
+unit UPrinsipal;
+{
+    HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
+    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
+}
+
+{ Ventana principal - la parte mas importante del programa }
+
+{ $Id: UPrinsipal.pas,v 1.92.2.41 2005/06/20 01:49:11 hm Exp $ }
+
+interface
+
+{$I Config.inc}
+
+uses
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
+  HMUtils, ComCtrls, ToolWin, ExtCtrls, DBCtrls, ImgList, StdCtrls,
+  UClientesVistaRegilla, UClientesVistaForm, UPeliculasVistaRegilla,
+  UPeliculasVistaForm, EditGrd, Menus, DBGrids, Grids, Db, DBTables,
+  JPEG, ActnList,{$IFDEF VCLUB_USE_SYNEDIT}SynEditHighlighter, SynEdit,{$ENDIF}
+  Buttons, HMDBGrid, UIStateForm, VClubConsts;
+
+type
+  TVista = (vNinguna, vForm, vGrid);
+
+  TVC2MainForm = class(TUIStateForm)
+    PagControl: TPageControl;
+    EstadoBar: TStatusBar;
+    ClientesSec: TTabSheet;
+    PeliculasSec: TTabSheet;
+    ClientesHerrBar: TToolBar;
+    PeliculasHerrBar: TToolBar;
+    ClientesNavegador: TDBNavigator;
+    PeliculasNavegador: TDBNavigator;
+    ToolButton2: TToolButton;
+    ToolButton3: TToolButton;
+    BuscarClienteEdt: TEdit;
+    ToolButton5: TToolButton;
+    ToolButton1: TToolButton;
+    Imagenes: TImageList;
+    PeliculasIndex: TComboBox;
+    PeliculasValor: TEdit;
+    ToolButton4: TToolButton;
+    PeliculasCampos: TComboBox;
+    ToolButton10: TToolButton;
+    ToolButton11: TToolButton;
+    ClientesIndex: TComboBox;
+    MorososSec: TTabSheet;
+    MorososGrd: THMDBGrid;
+    MorososHerBar: TToolBar;
+    ClientesDetallePanel: TPanel;
+    PeliculasGrd: THMDBGrid;
+    Panel4: TPanel;
+    Label8: TStaticText;
+    MostrarVentanaBtn: TButton;
+    QuitarPeliculaBtn: TButton;
+    CobrarBtn: TButton;
+    Bevel1: TBevel;
+    Splitter1: TSplitter;
+    PeliculasDetallePanel: TPanel;
+    ClientesGrd: THMDBGrid;
+    Splitter2: TSplitter;
+    IngresosSec: TTabSheet;
+    IngresosHerBar: TToolBar;
+    IngresosGrd: THMDBGrid;
+    ContaFecha1: TDateTimePicker;
+    ToolButton7: TToolButton;
+    InformacionSec: TTabSheet;
+    InfoPagCtrl: TPageControl;
+    AlquiladasSec: TTabSheet;
+    AlquiladasHerBar: TToolBar;
+    ToolButton9: TToolButton;
+    AlquiladasFecha1: TDateTimePicker;
+    AlquiladasGrd: THMDBGrid;
+    YaVistasBtn: TButton;
+    ConsultaSec: TTabSheet;
+    ConsultaHerBar: TToolBar;
+    ToolButton14: TToolButton;
+    Splitter3: TSplitter;
+    ToolButton15: TToolButton;
+    ToolButton16: TToolButton;
+    ToolButton17: TToolButton;
+    qryConsulta: TQuery;
+    dsConsulta: TDataSource;
+    ToolButton18: TToolButton;
+    ConsultaGrd: THMDBGrid;
+    ToolButton19: TToolButton;
+    GuardarSqlDlg: TSaveDialog;
+    AbrirDlg: TOpenDialog;
+    ToolButton12: TToolButton;
+    SQLLbl: TStaticText;
+    Panel1: TPanel;
+    IngresosLbl: TStaticText;
+    BuscarPeliculaEdt: TEdit;
+    ToolButton20: TToolButton;
+    ClientesCampos: TComboBox;
+    ClientesValor: TEdit;
+    ActionList1: TActionList;
+    OpGridCommand: TAction;
+    PrintCommand: TAction;
+    BloqCtrlCommand: TAction;
+    CambiarVistaCommand: TAction;
+    ToolButton21: TToolButton;
+    ToolButton22: TToolButton;
+    ToolButton23: TToolButton;
+    ToolButton24: TToolButton;
+    ToolButton25: TToolButton;
+    ToolButton26: TToolButton;
+    ToolButton27: TToolButton;
+    ToolButton28: TToolButton;
+    ToolButton29: TToolButton;
+    ToolButton30: TToolButton;
+    ToolButton31: TToolButton;
+    ToolButton13: TToolButton;
+    ShowWinCommmand: TAction;
+    QuitarPeliculaCommand: TAction;
+    CobrarCommand: TAction;
+    MainMenu: TMainMenu;
+    Archivo1: TMenuItem;
+    N9: TMenuItem;
+    Ayuda1: TMenuItem;
+    N5: TMenuItem;
+    Ver1: TMenuItem;
+    Barradeestado1: TMenuItem;
+    N1: TMenuItem;
+    N8: TMenuItem;
+    Bevel2: TBevel;
+    VerClientesCmd: TAction;
+    VerPeliculasCmd: TAction;
+    VerInfoCmd: TAction;
+    Clientes1: TMenuItem;
+    Pelculas1: TMenuItem;
+    Informacin1: TMenuItem;
+    VerBarraHerramientasCmd: TAction;
+    Barradeherramientas1: TMenuItem;
+    VerBotonesSeccionesCmd: TAction;
+    Botonesdesecciones1: TMenuItem;
+    VerBarraEstadoCmd: TAction;
+    VerDescripcionCmd: TAction;
+    Visible1: TMenuItem;
+    Mostrardescripcindeobjetos1: TMenuItem;
+    VerHinstsCmd: TAction;
+    VerayudaflotanteToolTips1: TMenuItem;
+    N2: TMenuItem;
+    VerOpcionesCmd: TAction;
+    Opciones1: TMenuItem;
+    Salir1: TMenuItem;
+    Contenido1: TMenuItem;
+    Acercade1: TMenuItem;
+    Copiadeseguridad1: TMenuItem;
+    ActualizarCmd: TAction;
+    Actualizar1: TMenuItem;
+    N15: TMenuItem;
+    AnularCmd: TAction;
+    SpeedButton1: TButton;
+    MantenimientoCmd: TAction;
+    N16: TMenuItem;
+    Mantenimiento1: TMenuItem;
+    MRUPopup: TPopupMenu;
+    ToolButton8: TToolButton;
+    BorrarIngresosCmd: TAction;
+    Copiarpida1: TMenuItem;
+    Seguridad1: TMenuItem;
+    Opcionesdeseguridad1: TMenuItem;
+    N6: TMenuItem;
+    Modoadministrador1: TMenuItem;
+    Modooperador1: TMenuItem;
+    ContaFecha2: TDateTimePicker;
+    AlquiladasFecha2: TDateTimePicker;
+    ToolButton32: TToolButton;
+    ToolButton33: TToolButton;
+    Label3: TStaticText;
+    Label4: TStaticText;
+    ToolButton6: TToolButton;
+    ToolButton34: TToolButton;
+    ToolButton35: TToolButton;
+    ToolButton37: TToolButton;
+    FiltrarAlquiChk: TCheckBox;
+    XOpCmd: TAction;
+    Botonesdesecciones3: TMenuItem;
+    N11: TMenuItem;
+    Paletas1: TMenuItem;
+    Botonesplanos1: TMenuItem;
+    Botones1: TMenuItem;
+    N17: TMenuItem;
+    Arriba1: TMenuItem;
+    Abajo1: TMenuItem;
+    Izquierda1: TMenuItem;
+    Derecha1: TMenuItem;
+    ActualizarInfoDataSetCmd: TAction;
+    ToolButton36: TToolButton;
+    ToolButton38: TToolButton;
+    AlquiladasPeliculasPopup: TPopupMenu;
+    PeliAlqInfoItem: TMenuItem;
+    PeliAlqJumpItem: TMenuItem;
+    AlquiladasClientesPopup: TPopupMenu;
+    ClienteAlqInfoItem: TMenuItem;
+    ClienteAlqJumpItem: TMenuItem;
+    Cambiarfechadedevolucin1: TMenuItem;
+    N18: TMenuItem;
+    ToolButton39: TToolButton;
+    StaticText1: TStaticText;
+    BuscarMorosoEdt: TEdit;
+    MorososPopup: TPopupMenu;
+    MorosoInfoItem: TMenuItem;
+    MorosoJumpItem: TMenuItem;
+    IngresosPopup: TPopupMenu;
+    IngresoJumpItem: TMenuItem;
+    IngresoInfoItem: TMenuItem;
+    AlquiladasPopup: TPopupMenu;
+    AlquiladasJumpItem: TMenuItem;
+    AlquiladasInfoItem: TMenuItem;
+    PeliAlq2InfoItem: TMenuItem;
+    PeliAlq2JumpItem: TMenuItem;
+    N19: TMenuItem;
+    Panel2: TPanel;
+    Bevel3: TBevel;
+    Button4: TButton;
+    Label13: TStaticText;
+    ToolButton40: TToolButton;
+    ToolButton41: TToolButton;
+    ToolButton42: TToolButton;
+    Button1: TButton;
+    DeudasSec: TTabSheet;
+    ToolBar1: TToolBar;
+    ToolButton43: TToolButton;
+    ToolButton44: TToolButton;
+    ToolButton45: TToolButton;
+    ToolButton46: TToolButton;
+    ToolButton47: TToolButton;
+    StaticText2: TStaticText;
+    BuscarDeudososEdt: TEdit;
+    DeudososGrd: THMDBGrid;
+    DeudososPopup: TPopupMenu;
+    DeudososJumpItem: TMenuItem;
+    DeudososInfoItem: TMenuItem;
+    Cortesia1: TMenuItem;
+    N20: TMenuItem;
+    Depuracion1: TMenuItem;
+    Pginaweb1: TMenuItem;
+    N21: TMenuItem;
+    ApoDonaciones1: TMenuItem;
+    Panel3: TPanel;
+    DeudasLbl: TStaticText;
+    N3: TMenuItem;
+    Buscaractualizacin1: TMenuItem;
+    CarnedClienteEdt: TEdit;
+    ContaFiltByClientChk: TCheckBox;
+    ContaFiltByDateChk: TCheckBox;
+    YaVistasCommand: TAction;
+    AlqFiltByCodChk: TCheckBox;
+    AlqFiltByCodEdt: TEdit;
+    procedure FormCreate(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure BuscarRegistro(Sender: TObject);
+    procedure PagControlChange(Sender: TObject);
+    procedure SetTblsIndex(Sender: TObject);
+    procedure FiltrarPeliculas(Sender: TObject);
+    procedure ResetFocusCtrl(Sender: TObject; Button: TNavigateBtn);
+    procedure HandleShorCut(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure FormDestroy(Sender: TObject);
+    procedure AlquiladasFecha1Change(Sender: TObject);
+    procedure MorososGrdDblClick(Sender: TObject);
+    procedure AlquiladasGrdDblClick(Sender: TObject);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure PeliculasGrdDrawColumnCell(Sender: TObject;
+      const Rect: TRect; DataCol: Integer; Column: TColumn;
+      State: TGridDrawState);
+    procedure PeliculasGrdDblClick(Sender: TObject);
+    procedure AbortarTeclas(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure ClientesGrdDblClick(Sender: TObject);
+    procedure ContaFecha1Change(Sender: TObject);
+    procedure InfoPagCtrlChange(Sender: TObject);
+    procedure TryBuscarRegistro(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EjecutarConsulta(Sender: TObject);
+    procedure nuevaConsulta(Sender: TObject);
+    procedure AbrirConsulta(Sender: TObject);
+    procedure GuardarConsulta(Sender: TObject);
+    procedure qryConsultaAfterOpen(DataSet: TDataSet);
+    procedure SQLEdtChange(Sender: TObject);
+    procedure qryConsultaBeforeOpen(DataSet: TDataSet);
+    procedure ConsultaGrdDblClick(Sender: TObject);
+    procedure PeliculasValorKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure PeliculasValorChange(Sender: TObject);
+    procedure FiltrarClientes(Sender: TObject);
+    procedure ClientesValorChange(Sender: TObject);
+    procedure ClientesValorKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure PagControlChanging(Sender: TObject;
+      var AllowChange: Boolean);
+    procedure TryDSGuardarCambios(Sender: TObject; Button: TNavigateBtn);
+    procedure OpGridCommandExecute(Sender: TObject);
+    procedure OpGridCommandUpdate(Sender: TObject);
+    procedure PrintCommandExecute(Sender: TObject);
+    procedure BloqCtrlCommandExecute(Sender: TObject);
+    procedure BloqCtrlCommandUpdate(Sender: TObject);
+    procedure CambiarVistaCommandExecute(Sender: TObject);
+    procedure CambiarVistaCommandHint(var HintStr: String;
+      var CanShow: Boolean);
+    procedure ShowWinCommmandExecute(Sender: TObject);
+    procedure QuitarPeliculaCommandExecute(Sender: TObject);
+    procedure CobrarCommandExecute(Sender: TObject);
+    procedure YaVistasCommandExecute(Sender: TObject);
+    procedure UpdPeliCommand(Sender: TObject);
+    procedure EstadoBarResize(Sender: TObject);
+    procedure FormActivate(Sender: TObject);
+    procedure MostrarCopiaSeguridad(Sender: TObject);
+    procedure CambiarPagina(Sender: TObject);
+    procedure UpdateSecCmd(Sender: TObject);
+    procedure VerBarraHerramientasCmdExecute(Sender: TObject);
+    procedure VerBarraHerramientasCmdUpdate(Sender: TObject);
+    procedure VerBotonesSeccionesCmdExecute(Sender: TObject);
+    procedure VerBotonesSeccionesCmdUpdate(Sender: TObject);
+    procedure EstadoCmdExec(Sender: TObject);
+    procedure UpdateEstadoCmd(Sender: TObject);
+    procedure VerHinstsCmdExecute(Sender: TObject);
+    procedure VerHinstsCmdUpdate(Sender: TObject);
+    procedure VerOpcionesCmdExecute(Sender: TObject);
+    procedure SalirCmdExecute(Sender: TObject);
+    procedure AyudaContenidoCmdExecute(Sender: TObject);
+    procedure AcercaCmdExecute(Sender: TObject);
+    procedure CopiaCmdExecute(Sender: TObject);
+    procedure ActualizarCmdExecute(Sender: TObject);
+    procedure InfoPagCtrlChanging(Sender: TObject;
+      var AllowChange: Boolean);
+    procedure ActualizarCmdUpdate(Sender: TObject);
+    procedure AnularCmdExecute(Sender: TObject);
+    procedure MantenimientoCmdExecute(Sender: TObject);
+    procedure MRUItemClick(Sender: TObject);
+    procedure BorrarIngresosCmdExecute(Sender: TObject);
+    procedure FastCopyCmdExecute(Sender: TObject);
+    procedure Opcionesdeseguridad1Click(Sender: TObject);
+    procedure Modoadministrador1Click(Sender: TObject);
+    procedure Modooperador1Click(Sender: TObject);
+    procedure IngresosGrdDblClick(Sender: TObject);
+    procedure ToolButton6Click(Sender: TObject);
+    procedure ToolButton34Click(Sender: TObject);
+    procedure FiltrarAlquiChkClick(Sender: TObject);
+    procedure Seguridad1Click(Sender: TObject);
+    procedure XOpCmdExecute(Sender: TObject);
+    procedure SetPagControlStyle(Sender: TObject);
+    procedure SetTabPosition(Sender: TObject);
+    procedure ActualizarInfoDataSetCmdExecute(Sender: TObject);
+    procedure UpdatePopumenu(Sender: TObject);
+    procedure PeliAlqInfoItemClick(Sender: TObject);
+    procedure PeliAlqJumpItemClick(Sender: TObject);
+    procedure Cambiarfechadedevolucin1Click(Sender: TObject);
+    procedure ClienteAlqInfoItemClick(Sender: TObject);
+    procedure ClienteAlqJumpItemClick(Sender: TObject);
+    procedure BuscarMorosoEdtChange(Sender: TObject);
+    procedure PrintCommandUpdate(Sender: TObject);
+    procedure Button1Click(Sender: TObject);
+    procedure DeudososGrdDblClick(Sender: TObject);
+    procedure BuscarDeudososEdtChange(Sender: TObject);
+    procedure AlquiladasPeliculasPopupPopup(Sender: TObject);
+    procedure Cortesia1Click(Sender: TObject);
+    procedure Ayuda1Click(Sender: TObject);
+    procedure Depuracion1Click(Sender: TObject);
+    procedure URLItemClick(Sender: TObject);
+    procedure Buscaractualizacin1Click(Sender: TObject);
+    procedure Botonesdesecciones1Click(Sender: TObject);
+    procedure ContaFiltByDateChkClick(Sender: TObject);
+    procedure ContaFiltByClientChkClick(Sender: TObject);
+    procedure AlqFiltByCodChkClick(Sender: TObject);
+    procedure CarnedClienteEdtKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure AlqFiltByCodEdtKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure MorososGrdKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DeudososGrdKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure AlquiladasGrdKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure IngresosGrdKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure ClientesGrdKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure PeliculasGrdKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+  private
+    PV, ShowObjDesc: Boolean;
+    ConsultaFile, SQLStatus: String;
+    ClientesVistaActual, PeliculasVistaActual: TVista;
+    InfoLastPage: TTabSheet;
+    AgregarPeliculasFrmVisible: Boolean;
+{$IFDEF VCLUB_USE_ESTADISTICAS}
+    EstadisticasSec: TTabSheet;
+{$ENDIF}
+{$IFDEF VCLUB_USE_SYNEDIT}
+    FSQLErrorLine: Integer;
+    SQLEdt: TSynEdit;
+{$ELSE}
+    SQLEdt: TMemo;
+{$ENDIF}
+    MainPagesFocusCtrl: array[0..2] of TWinControl;
+    Procedure ClientesCambiarVista(Vista: TVista);
+    Procedure PeliculasCambiarVista(Vista: TVista);
+    Procedure WMQueryEndSession(var Msg: TWMQueryEndSession); message WM_QUERYENDSESSION;
+    Procedure WMWinIniChange(var Msg: TMessage); message WM_WININICHANGE;
+    procedure WMCheckForUpdate(var Msg: TMessage); message HM_CHECK_FOR_UPDATE;
+    procedure HMCreateAPF(var Msg: TMessage); message HM_CREATE_APF;
+    Procedure PreguntarSQLCambios;
+    Procedure SetTabVisible(Valor: Boolean);
+    procedure Bloquear(Contenedor: TWinControl; Bloqueado: Boolean);
+    procedure ApplicationException(Sender: TObject; E: Exception);
+    procedure ApplicationMessage(var Msg: tagMSG; var Handled: Boolean);
+{$IFDEF VCLUB_USE_SYNEDIT}
+    procedure SQLSetErrorLine(const ALine: Integer; const AToken: string = '');
+    procedure SQLEdtMouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure SQLEdtKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure SQLEdtSpecialLineColors(Sender: TObject; Line: Integer;
+      var Special: Boolean; var FG, BG: TColor);
+    procedure SQLEdtDropFiles(Sender: TObject; X, Y: Integer;
+      AFiles: TStrings);
+{$ENDIF}
+  public
+    ClientesVistaRegilla: TClientesVistaRegilla;
+    ClientesVistaForm: TClientesVistaForm;
+    PeliculasVistaRegilla: TPeliculasVistaRegilla;
+    PeliculasVistaForm: TPeliculasVistaForm;
+    Cerrando: Boolean;
+
+    AutoCloseTables: Boolean;
+
+    procedure ApplicationHint(Sender: TObject =  nil);
+    procedure CheckDemoDataCap;
+    procedure CargarConsulta(Const FileName: String);
+    procedure UpdStd(const S: String);
+    procedure AddToMRU(const FileName: String);
+    function EsClienteActualMoroso: Boolean;
+    function EsClienteActualAltamenteMoroso: Boolean;
+    function EsClienteActualDeudoso: Boolean;
+{$IFDEF VCLUB_USE_TOOLS}
+    procedure ToolItemClick(Sender: TObject);
+{$ENDIF}
+
+    function DoPagControlChanging: Boolean;
+    procedure SetPag(Pag: TTabSheet);
+    procedure UpdateMorosoLabel;
+    procedure RestructAllTables;
+
+    procedure UpdateStatusSimpleText(const S: string);
+  end;
+
+const
+   STabStyle = 'Opciones|TabStyle';
+   STabPos = 'Opciones|TabPos';
+   SStatics = 'Opciones|UseStatics';
+
+var
+  VC2MainForm: TVC2MainForm;
+
+function NoHayPaso: Boolean;
+procedure InitApplicationTitle;
+implementation
+
+uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
+  HMConsts, {$IFDEF VCLUB_USE_SYNEDIT}SynEditTypes, SynHighlighterBDESQL, {$ENDIF}
+  ShellAPI, UAboutBox,UBorrarIngresos, UWaitFrm, IniFiles, MD5,
+  UEditPelicula, UEditCliente, XOpciones, PermUtils, URestore,
+  UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
+  ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid;
+
+{$R *.DFM}
+
+procedure InitApplicationTitle;
+begin
+  Application.Title := NombreProd + ' ' + Version;
+end;
+
+function NoHayPaso: Boolean;
+
+   function AppCorriendo: Boolean;
+   var
+     MultiInst: Boolean;
+   begin
+     MultiInst := FindCmdLineSwitch('MultInst', SC, True);
+     Result := InstanceControl.AppCorriendo(not MultiInst);
+     if MultiInst then Result := False;
+   end;
+
+   function CheckRestore: Boolean;
+   const
+     SRestoreParam = '/Restore';
+     SRestoreGUIParam = '/RestoreGUI';
+   var
+     Dir: String;
+     ShowGUI, Silence, EsVentana, NSM,
+     TablasRestauradas: Boolean;
+     ErrorTables: String;
+     Hnd: THandle;
+
+     procedure UpdateStatusText(TId: Integer);
+     begin
+       if EsVentana then
+         PostMessage(Hnd, HM_RESTORING_TABLE, TId, 0)
+       else if not Silence then
+         UpdateWaitForm(GetMsgFromTableId(TId));
+     end;
+
+     procedure Restaurar(Tabla: TTable; const TableId: Integer);
+     var
+       SaveActive: Boolean;
+     begin
+       SaveActive := Tabla.Active;
+       try
+          if not Tabla.Active  then
+            Tabla.Open;
+         if FileExists(IncludeTrailingPathDelimiter(Dir) + Tabla.TableName) then
+         begin
+           UpdateStatusText(TableId);
+           try
+             Modulo.RestaurarRegistros(Tabla, Dir);
+             TablasRestauradas := True;
+           except
+             Application.HandleException(Modulo);
+             ErrorTables := ErrorTables + '    ' + Tabla.TableName + sLineBreak;
+           end;
+         end;
+       finally
+         Tabla.Active := SaveActive;
+       end;
+     end;
+
+   begin
+     Result := False;
+     try
+       Dir := ParamStr(2);
+       Silence := FindCmdLineSwitch('S', SC, True);
+       NSM :=  FindCmdLineSwitch('NSM', SC, True);
+       Hnd := FindWindow(PChar(HMAppInstCtrlClassName), PChar(HMAppInstCtrlTitle));
+       EsVentana := IsWindow(Hnd);
+       TablasRestauradas := False;
+       Result := ((ParamStr(1) = SRestoreParam) or (ParamStr(1) = SRestoreGUIParam)) and
+         DirectoryExists(Dir);
+       if Result then
+       begin
+         ShowGUI := (ParamStr(1) = SRestoreGUIParam);
+
+         if ShowGUI and EsVentana then
+         begin
+           SendWMCOPYMessage(Hnd, wmcopyShowRestoreForm, PChar(Dir), Length(Dir));
+           Exit;
+         end;
+
+         Modulo := TModulo.Create(Application);
+         try
+           if ShowGUI then
+           begin
+             ShowRestoreForm(Dir);
+             Exit;
+           end;
+           
+           with Modulo do
+           begin
+             if EsVentana then
+               PostMessage(Hnd, HM_INIT_RESTORE_DATA, 0, 0)
+             else if not Silence then
+               InitWaitForm(SRestoringDataCaption, SWaitWhileRestoringData, 'RESPICON');
+             try
+               ErrorTables := '';
+               Restaurar(tblClientes, ClientesTID);
+               Restaurar(tblAutoriza, AutorizaTID);
+               Restaurar(tblDeudas, DeudasTID);
+               Restaurar(tblPeliculas, PeliculasTID);
+               Restaurar(tblFormatos, FormatosTID);
+               Restaurar(tblVistas, VistasTID);
+               Restaurar(tblAlquiladas, AlquiladasTID);
+               Restaurar(tblConta, ContaTID);
+               UpdateStatusText(FotosTID);
+               RestoreFotos(IncludeTrailingPathDelimiter(Dir) + 'Img');
+             finally
+               if EsVentana then
+                 PostMessage(Hnd, HM_END_RESTORE_DATA, 0, 0)
+             end;
+             if (not TablasRestauradas) or (ErrorTables <> '') then
+               Abort;
+             if (not EsVentana) and (not Silence) then
+             begin
+               EndWaitForm;
+               if not NSM then
+               begin
+                 if ErrorTables = '' then
+                   InfoDlg(SRestoreDone);
+               end;
+             end;
+           end;
+         finally
+           FreeAndNil(Modulo);
+         end;
+       end;
+     except
+        Application.HandleException(Application);
+        Halt(1);
+     end;
+   end;
+
+  function CheckKey: Boolean;
+  begin
+    Result := True;
+    if SequirityOptions.PasswordToStart then
+      Result := GetVClubAdminKey;
+  end;
+{$IFDEF VCLUB_USE_UK}
+{$I uk\uk.inc}
+{$ENDIF}
+  function CheckOptions: Boolean;
+  begin
+    Result := SameText(ParamStr(1), '/XOptions');
+    if Result then
+    begin
+      ShowXOptions;
+      Exit;
+    end;
+    Result := SameText(ParamStr(1), '/SetupFilePerms');
+    if Result then
+    begin
+      if IsWinNT then
+      begin
+        SetFileACL(DataDir, SPermUserModify);
+        SetFileACL(DemoDataDir, SPermUserModify);
+        SetFileACL(GetBackUpDir, SPermUserModify);
+        SetFileACL(ExtractFilePath(ParamStr(0)) + 'Consultas', SPermUserModify);
+        if not FileExists(KeysFileName) then
+          SaveSequirityOptions;
+        SetFileACL(KeysFileName, SPermUserModify);
+        if not FileExists(ExceptionLogFileName) then
+          CreateExceptionLogFile;
+        SetFileACL(ExceptionLogFileName, SPermUserModify);
+        SetFileACL('C:\PDOXUSRS.NET', SPermUserModify); // <- Esto debe hacerse mejor
+      end;
+      Exit;
+    end;
+    Result := SameText(ParamStr(1), '/ShowDebugForm');
+    if Result then
+    begin
+      ShowDebugForm;
+      Exit;
+    end;
+    Result := SameText(ParamStr(1), '/CheckForUpdate');
+    if Result then
+    begin
+      if not UpdateWindowExists(HM_SHOW_UPDATE_WINDOW) then
+        CheckForUpdate(Str2ConnectionType(ParamStr(2)));
+      Exit;
+    end;
+    Result := SameText(ParamStr(1), '/Banner');
+    if Result then
+    begin
+      InitWaitForm(ParamStr(2), ParamStr(3), 'RESPICON');
+      UpdateWaitForm(ParamStr(4));
+      while not Application.Terminated do
+        Application.ProcessMessages;
+      EndWaitForm;
+    end;
+{$IFDEF VCLUB_USE_UK}
+    Result := CheckSetupuk;
+    if Result then
+      Exit;
+{$ENDIF}
+  end;
+
+  function CheckRecreateDB: Boolean;
+  begin
+    Result := ParamStr(1) = '/CreateDB';
+    if Result then
+    begin
+      try
+        Modulo := TModulo.CreateNotOpen;
+        try
+          Modulo.CreateDataBase(ParamStr(2));
+        finally
+          FreeAndNil(Modulo);
+        end;
+      except
+        Application.HandleException(Application);
+        Halt(1);
+      end;
+    end;
+  end;
+
+begin
+  try
+    Result := CheckOptions or CheckRecreateDB or CheckRestore or AppCorriendo or
+      (not CheckKey) {$IFDEF VCLUB_USE_UK}or Checkuk{$ENDIF};
+  except
+    on E: Exception do
+    begin
+      Result := True;
+      Application.HandleException(Application);
+    end;
+  end;
+
+  if Result then
+    Exit;
+
+  if not FindCmdLineSwitch('NCR', SC, True) and ((Screen.Width < 800) and
+    (Screen.Height < 600)) then AtencionDlg(SResolucion);
+
+  ApplicationRunning := True;  
+  CheckShutDownDone;  
+end;
+
+Procedure TVC2MainForm.CheckDemoDataCap;
+begin
+  if DemoData and (not TextoEn(SDemoData, Caption)) then
+    Caption := Caption + SDemoData;
+end;
+
+Procedure TVC2MainForm.SetTabVisible(Valor: Boolean);
+Var
+  C: Integer;
+  SaveTab: TTabSheet;
+Begin
+  SaveTab := PagControl.ActivePage;
+  Try
+    For C := 0 to PagControl.PageCount - 1 do
+     PagControl.Pages[C].TabVisible := Valor;
+    Bevel2.Visible := Valor;
+  Finally
+    PagControl.ActivePage := SaveTab;
+  end;
+end;
+
+
+Procedure TVC2MainForm.WMQueryEndSession(var Msg: TWMQueryEndSession);
+Begin
+  Msg.Result := 0;
+  Application.Restore;
+  Application.BringToFront;
+  if AtencionDlg(SApagar, mbAtencionPregunta) = mrYes then Close;
+end;
+
+Const
+   SShowHint = 'Opciones|ShowHint';
+   SPeliHBV = 'Opciones|PeliculasHerBarVisible';
+   SClientHBV = 'Opciones|ClientesHerBarVisible';
+   SClientVista = 'Opciones|ClienteVista';
+   SPeliVista = 'Opciones|PeliculaVista';
+   SClientIdx = 'Opciones|ClientIdx';
+   SPeliIdx = 'Opciones|PeliIdx';
+   SClientPanelH = 'Opciones|ClientPanelH';
+   SPeliPanelH = 'Opciones|PeliPanelH';
+   SEstBarVis = 'Opciones|EstBarVisible';
+   SShowObjDesc = 'Opciones|ShowObjDesc';
+   SClientBloq = 'Opciones|ClientBloq';
+   SPeliBloq = 'Opciones|PeliBloq';
+   STabVisible = 'Opciones|TabVisible';
+   SWinState = 'Opciones|WinState';
+   SWinX1 = 'Opciones|WinX1';
+   SWinY1 = 'Opciones|WinY1';
+   SWinX2 = 'Opciones|WinX2';
+   SWinY2 = 'Opciones|WinY2';
+   SWinPos = 'Opciones|MainWinPos';
+
+{$IFDEF VCLUB_USE_TOOLS}
+type
+  TToolMenuItem = class(TMenuItem)
+  public
+    Command: String;
+    Params: String;
+    Operation: String;
+    Directory: String;
+    ShowCmd: Integer;
+  end;
+{$ENDIF}
+
+procedure TVC2MainForm.FormCreate(Sender: TObject);
+var
+  TmpBmp: TBitmap;
+  I: Integer;
+  S, S2: string;
+  SpellFixed: Boolean;
+{$IFDEF VCLUB_USE_TOOLS}
+   C, X: Integer;
+   ToolsMenu: TMenuItem;
+   Item: TToolMenuItem;
+   SystemImageList: TImageList;
+   SHInfo: TSHFileInfo;
+
+  function ReplaceVars(const S: String): String;
+  begin
+    Result := StringReplace(S, '$WINDIR', WinDir, [rfReplaceAll]);
+  end;
+{$ENDIF}
+begin
+  if not Assigned(Application.OnException) then
+    Application.OnException := ApplicationException;
+
+  Imagenes.GetResource(rtBitmap, 'TOOLIMAGES', 16, [], clFuchsia);
+  Application.OnHint := ApplicationHint;
+  Application.OnMessage := ApplicationMessage;
+
+  AlquiladasFecha1.Date := Date;
+  AlquiladasFecha2.Date := AlquiladasFecha1.Date;
+  ContaFecha1.Date := Date;
+  ContaFecha2.Date := ContaFecha1.Date;
+
+  SQLEdt := {$IFDEF VCLUB_USE_SYNEDIT}TSynEdit{$ELSE}TMemo{$ENDIF}.Create(Self);
+
+  SQLEdt.Parent := ConsultaSec;
+  SQLEdt.Align := alTop;
+  SQLEdt.Height := 150;
+  SQLEdt.Modified := False;
+  Cerrando := False;
+
+{$IFDEF VCLUB_USE_SYNEDIT}
+  SQLEdt.Highlighter := TSynHighlighterBDESQL.Create(Self);
+  SQLEdt.OnSpecialLineColors :=  SQLEdtSpecialLineColors;
+  SQLEdt.Options := SQLEdt.Options + [eoDropFiles];
+  SQLEdt.OnDropFiles := SQLEdtDropFiles;
+  SQLEdt.OnMouseDown := SQLEdtMouseDown;
+  SQLEdt.OnKeyDown := SQLEdtKeyDown;
+  SQLEdt.Gutter.Width := 15;
+  SQLEdt.RightEdge := 0;
+{$ELSE}
+  SQLEdt.Font.Name := 'Courier New';
+  SQLEdt.Font.Size := 10;
+{$ENDIF}
+
+  // Esto asegura que la barra de herramientas estará donde debe.
+  ConsultaHerBar.Top := -1;
+
+  with Modulo do
+  begin
+    tblPeliculas.GetIndexNames(PeliculasIndex.Items);
+    with PeliculasCampos do
+    Begin
+      Clear;
+      for I := 0 to tblPeliculas.FieldCount - 1 do
+        if (tblPeliculas.Fields[I].FieldKind = fkData) and
+         (tblPeliculas.Fields[I].DisplayName <> '-') then
+            Items.AddObject(tblPeliculas.Fields[I].DisplayName, tblPeliculas.Fields[I]);
+      Items.Insert(0, SFiltroAvanzado);
+      Items.Insert(0, SNoFiltro);
+      ItemIndex := 0;
+    end;
+
+    tblClientes.GetIndexNames(ClientesIndex.Items);
+    with ClientesCampos do
+    Begin
+      Clear;
+      for I := 0 to tblClientes.FieldCount - 1 do
+        if (tblClientes.Fields[I].FieldKind = fkData) and
+          (tblClientes.Fields[I].DisplayName <> '-') then
+            Items.AddObject(tblClientes.Fields[I].DisplayName, tblClientes.Fields[I]);
+      Items.Insert(0, SFiltroAvanzado);
+      Items.Insert(0, SNoFiltro);
+      ItemIndex := 0;
+    end;
+  end;
+
+  SQLStatus := SNoConsulta;
+  PV := True;
+  CrearAPF;
+  PostMessage(Handle, HM_CREATE_APF, 0, 0);
+
+  with Reg do
+  begin
+    ResaltarClientesMorosos := ReadBool(SResaltarClientesMorosos, True);
+
+    ClientesSec.Tag := ReadInteger(SClientBloq, 0);
+    PeliculasSec.Tag := ReadInteger(SPeliBloq, 0);
+
+    PeliculasHerrBar.Visible := ReadBool(SPeliHBV, PeliculasHerrBar.Visible);
+    ClientesHerrBar.Visible := ReadBool(SClientHBV, ClientesHerrBar.Visible);
+
+    Application.ShowHint := ReadBool(SShowHint, True);
+    ShowHint := Application.ShowHint;
+
+    case ReadInteger(STabStyle, Ord(tsFlatButtons)) of
+      0: Paletas1.Click;
+      1: Botones1.Click;
+      2: Botonesplanos1.Click;
+    end;
+
+    case ReadInteger(STabPos, Ord(tpTop)) of
+      0: Arriba1.Click;
+      1: Abajo1.Click;
+      2: Izquierda1.Click;
+      3: Derecha1.Click;
+    end;
+
+    ClientesCambiarVista(TVista(ReadInteger(SClientVista, Ord(vForm))));
+    PeliculasCambiarVista(TVista(ReadInteger(SPeliVista, Ord(vForm))));
+
+    ClientesIndex.ItemIndex := ReadInteger(SClientIdx,
+      ClientesIndex.Items.IndexOf(SIdxCarned));
+    SetTblsIndex(ClientesIndex);
+    Modulo.tblClientes.First;
+
+    PeliculasIndex.ItemIndex := ReadInteger(SPeliIdx,
+      PeliculasIndex.Items.IndexOf(SIdxCodigo));
+    SetTblsIndex(PeliculasIndex);
+    Modulo.tblPeliculas.First;
+
+    ClientesDetallePanel.Height := ReadInteger(SClientPanelH, ClientesDetallePanel.Height);
+    PeliculasDetallePanel.Height := ReadInteger(SPeliPanelH, PeliculasDetallePanel.Height);
+
+    Caption := '';
+    for I := ParamCount - 1 downto 1 do
+      if ParamStr(I) = '/Caption' then
+        Caption := ParamStr(I + 1);
+    if Caption = '' then
+      Caption :=  ReadString(SCaption, NombreProd + ' ' + Version);
+    CheckDemoDataCap;
+    Application.Title := Caption;
+
+    Top := ReadInteger(SWinY1, Top);
+    Left := ReadInteger(SWinX1, Left);
+    Width := ReadInteger(SWinX2, Width);
+    Height := ReadInteger(SWinY2, Height);
+    WindowState := TWindowState(ReadInteger(SWinState, Ord(WindowState)));
+
+    EstadoBar.Visible := ReadBool(SEstBarVis, EstadoBar.Visible);
+    ShowObjDesc := ReadBool(SShowObjDesc, True);
+    SetTabVisible(ReadBool(STabVisible, True));
+    try ReadMRU(MRUPopup.Items); except end;
+
+    TmpBmp := TBitmap.Create;
+    try
+      try
+        TmpBmp.LoadFromResourceName(HInstance, 'DBN_REFRESH');
+        TmpBmp.Width := Imagenes.Width;
+        Imagenes.AddMasked(TmpBmp, clOlive);
+        ActualizarCmd.ImageIndex := Imagenes.Count - 1;
+        ActualizarInfoDataSetCmd.ImageIndex := ActualizarCmd.ImageIndex;
+      except
+      end;
+    finally
+      TmpBmp.Free;
+    end;
+  end;
+
+  // Primera vez que corre el programa?
+  if Reg.ReadBool('FT', True) then
+  begin
+    if not (Screen.Height > 600) then
+      WindowState := wsMaximized;
+    Reg.WriteBool('FT', False);
+  end;
+
+{$IFDEF VCLUB_USE_TOOLS}
+  try
+    SystemImageList := TImageList.Create(Self);
+    SystemImageList.ShareImages := True;
+    SystemImageList.Handle := SHGetFileInfo('', 0, SHInfo, SizeOf(TSHFileInfo),
+      SHGFI_SYSICONINDEX or SHGFI_SMALLICON);
+
+    try
+      C := Reg.ReadInteger('Tools|Count', 0);
+      if C > 0 then
+      begin
+        ToolsMenu := TMenuItem.Create(Self);
+        ToolsMenu.Caption := SHerramientas;
+        MainMenu.Items.Insert(MainMenu.Items.IndexOf(Ayuda1), ToolsMenu);
+        for X := 1 to C do
+        begin
+          Item := TToolMenuItem.Create(ToolsMenu);
+          Item.Caption := ReplaceVars(Reg.ReadString('Tools\Tool' + IntToStr(X) + '|', ''));
+          Item.Command := ReplaceVars(Reg.ReadString('Tools\Tool' + IntToStr(X) + '|Command', ''));
+          Item.Params := ReplaceVars(Reg.ReadString('Tools\Tool' + IntToStr(X) + '|Params', ''));
+          Item.Operation := ReplaceVars(Reg.ReadString('Tools\Tool' + IntToStr(X) + '|Operation', 'open'));
+          Item.Directory := ReplaceVars(Reg.ReadString('Tools\Tool' + IntToStr(X) + '|Directory', VClubWorkPath));
+          Item.ShowCmd := Reg.ReadInteger('Tools\Tool' + IntToStr(X) + '|ShowCmd', SW_NORMAL);
+          SystemImageList.GetBitmap(ShellIconIndex(Item.Command), Item.Bitmap);
+          Item.OnClick := ToolItemClick;
+          ToolsMenu.Add(Item);
+        end;
+      end;
+    finally
+      SystemImageList.Free;
+    end;
+  except
+    { NADA }
+  end;
+{$ENDIF}
+
+{$IFDEF VCLUB_USE_ESTADISTICAS}
+  if Reg.ReadBool(SStatics, True) then
+  begin
+    EstadisticasSec := TTabSheet.Create(Self);
+    EstadisticasSec.PageControl := InfoPagCtrl;
+    EstadisticasSec.PageIndex := ConsultaSec.PageIndex;
+    EstadisticasSec.Caption := SEstadisticas;
+    with TEstadisticasFrm.Create(Self) do
+      Parent := EstadisticasSec;
+  end;
+{$ENDIF}
+
+  // Se cargan las configuraciones de las DBGrids
+  LoadGridFromReg(AlquiladasGrd);
+
+  // Esta maniobra es para arreglar los errores de ortografia.
+  SpellFixed := Reg.ReadBool(SGrids + '|' +' SpellFixed', False);
+  if not SpellFixed then
+    S := MorososGrd.Columns[0].Title.Caption;
+  LoadGridFromReg(MorososGrd); {}
+  if not SpellFixed then
+    MorososGrd.Columns[0].Title.Caption := S;
+
+  if not SpellFixed then
+  begin
+    S := IngresosGrd.Columns[0].Title.Caption;
+    S2 := IngresosGrd.Columns[1].Title.Caption;
+  end;
+  LoadGridFromReg(IngresosGrd); {}
+  if not SpellFixed then
+  begin
+    IngresosGrd.Columns[0].Title.Caption := S;
+    IngresosGrd.Columns[1].Title.Caption := S2;
+  end;
+
+  if not SpellFixed then
+    S := DeudososGrd.Columns[0].Title.Caption;
+  LoadGridFromReg(DeudososGrd); {}
+  if not SpellFixed then
+    DeudososGrd.Columns[0].Title.Caption := S;
+
+  if not SpellFixed then
+    Reg.WriteBool(SGrids + '|' +' SpellFixed', True);
+
+  AutoCloseTables := Reg.ReadBool(SAutoCloseTables, False);
+
+  if (ReadXOption('SimpleHelpMenu', '0') = '1') or FindCmdLineSwitch('shm') then
+  begin
+    Pginaweb1.Visible := False;
+    Pginaweb1.Enabled := False;
+    ApoDonaciones1.Visible := False;
+    ApoDonaciones1.Enabled := False;
+    N3.Visible := False;
+    Buscaractualizacin1.Visible := False;
+    Buscaractualizacin1.Enabled := False;
+  end;
+
+  if IsWin95 then
+    ToolButton17.Style := tbsButton;
+
+  PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
+end;
+
+procedure TVC2MainForm.FormDestroy(Sender: TObject);
+
+  Procedure SalvarOpciones;
+  Begin
+    With Reg do
+    Begin
+      WriteInteger(SClientBloq, ClientesSec.Tag);
+      WriteInteger(SPeliBloq, PeliculasSec.Tag);
+
+      WriteInteger(SClientVista, Ord(ClientesVistaActual));
+      WriteInteger(SPeliVista, Ord(PeliculasVistaActual));
+
+      WriteInteger(SClientPanelH, ClientesDetallePanel.Height);
+      WriteInteger(SPeliPanelH, PeliculasDetallePanel.Height);
+
+      WriteInteger(SPeliIdx, PeliculasIndex.ItemIndex);
+      WriteInteger(SClientIdx, ClientesIndex.ItemIndex);
+
+      WriteInteger(STabStyle, Ord(PagControl.Style));
+      WriteInteger(STabPos, Ord(PagControl.TabPosition));
+
+      WriteBool(SEstBarVis, EstadoBar.Visible);
+      WriteBool(SPeliHBV, PeliculasHerrBar.Visible);
+      WriteBool(SClientHBV, ClientesHerrBar.Visible);
+      WriteBool(SShowObjDesc, ShowObjDesc);
+      WriteBool(STabVisible, PagControl.ActivePage.TabVisible);
+      WriteBool(SShowHint, ShowHint);
+      WriteBool(SResaltarClientesMorosos, ResaltarClientesMorosos);
+
+      WriteBool(SAutoCloseTables, AutoCloseTables);
+      WriteInteger(SWinState, Ord(WindowState));
+      if WindowState <> wsMaximized then
+      Begin
+        WriteInteger(SWinY1, Top);
+        WriteInteger(SWinX1, Left);
+        WriteInteger(SWinX2, Width);
+        WriteInteger(SWinY2, Height);
+      end;
+      WriteMRU(MRUPopup.Items);
+    end;
+  end;
+
+begin
+  SalvarOpciones;
+  SaveGridToReg(MorososGrd);
+  SaveGridToReg(AlquiladasGrd);
+  SaveGridToReg(IngresosGrd);
+  SaveGridToReg(DeudososGrd);
+end;
+
+Procedure TVC2MainForm.ClientesCambiarVista(Vista: TVista);
+Begin
+  if Vista = vNinguna then Vista := vForm;
+  if Vista <> ClientesVistaActual then
+  begin
+    if Vista = vForm then
+    begin
+      FreeAndNil(ClientesVistaRegilla);
+      ClientesVistaForm := TClientesVistaForm.Create(Self);
+      ClientesVistaForm.Parent := ClientesSec;
+    end else
+    if Vista = vGrid then
+    begin
+      FreeAndNil(ClientesVistaForm);
+      ClientesVistaRegilla := TClientesVistaRegilla.Create(Self);
+      ClientesVistaRegilla.Parent := ClientesSec;
+    end;
+    ClientesVistaActual := Vista;
+    ApplicationHint;
+  end;
+end;
+
+Procedure TVC2MainForm.PeliculasCambiarVista(Vista: TVista);
+Begin
+  if Vista = vNinguna then Vista := vForm;
+  if Vista <> PeliculasVistaActual then
+  Begin
+    if Vista = vForm then
+    Begin
+      FreeAndNil(PeliculasVistaRegilla);
+      PeliculasVistaForm := TPeliculasVistaForm.Create(Self);
+      PeliculasVistaForm.Parent := PeliculasSec;
+    end else
+    if Vista = vGrid then
+    Begin
+      FreeAndNil(PeliculasVistaForm);
+      PeliculasVistaRegilla := TPeliculasVistaRegilla.Create(Self);
+      PeliculasVistaRegilla.Parent := PeliculasSec;
+    end;
+    PeliculasVistaActual := Vista;
+    ApplicationHint;
+  end;
+end;
+
+procedure TVC2MainForm.ApplicationHint(Sender: TObject = nil);
+begin
+  if Modulo.Cerrando then Exit;
+
+  EstadoBar.SimplePanel := ShowObjDesc and (Application.Hint <> '');
+
+  if EstadoBar.SimplePanel then
+  Begin
+    EstadoBar.SimpleText := IncPunto(Application.Hint);
+    Exit;
+  end;
+
+  if BloqCtrlCommand.Checked then
+    EstadoBar.Panels[2].Text := SCtrlBlq
+  else
+    EstadoBar.Panels[2].Text := '';
+
+  if PagControl.ActivePage = ClientesSec then
+  With Modulo.tblClientes do
+  Begin
+    if Active then
+    Begin
+      if Filtered then
+        EstadoBar.Panels[1].Text := Format(SFiltradoPor, [ClientesCampos.Items[ClientesCampos.ItemIndex]])
+      else
+        EstadoBar.Panels[1].Text := '';
+
+      if RecNo > 0 then
+      Begin
+        if Filtered then
+          EstadoBar.Panels[0].Text := Format(STotal, [RecordCount])
+        else
+          EstadoBar.Panels[0].Text := Format(SEClientes, [RecNo, RecordCount]);
+        if Modulo.qryAlquiladasClientes.Active then
+          EstadoBar.Panels[0].Text := EstadoBar.Panels[0].Text + SAlquiladas +
+             IntToStr(Modulo.qryAlquiladasClientes.RecordCount);
+      end
+        else
+          EstadoBar.Panels[0].Text := SNuevoCliente
+    end
+      else
+        EstadoBar.Panels[0].Text := SNoActiva;
+  end else
+  if PagControl.ActivePage = PeliculasSec then
+  With Modulo.tblPeliculas do
+  Begin
+    if Active then
+    Begin
+      if Filtered then
+        EstadoBar.Panels[1].Text := Format(SFiltradoPor, [PeliculasCampos.Items[PeliculasCampos.ItemIndex]])
+      else
+        EstadoBar.Panels[1].Text := '';
+
+      if RecNo > 0 then
+      Begin
+        if Filtered then
+          EstadoBar.Panels[0].Text := Format(STotal, [RecordCount])
+        else
+          EstadoBar.Panels[0].Text := Format(SEPeliculas, [RecNo, RecordCount]);
+        if Modulo.qryAlquiladasPeliculas.Active then
+          EstadoBar.Panels[0].Text := EstadoBar.Panels[0].Text + SClientes +
+             IntToStr(Modulo.qryAlquiladasPeliculas.RecordCount);
+      end
+        else
+          EstadoBar.Panels[0].Text := SNuevaPelicula
+    end
+      else
+        EstadoBar.Panels[0].Text := SNoActiva;
+  end else
+  if PagControl.ActivePage = InformacionSec then
+  Begin
+    if InfoPagCtrl.ActivePage = AlquiladasSec then
+    Begin
+      EstadoBar.SimplePanel := True;
+      if Modulo.tblAlquiladas.Active then
+      begin
+        if Modulo.tblAlquiladas.Filtered then
+        Begin
+            if Round(AlquiladasFecha1.Date) = Round(AlquiladasFecha2.Date) then
+              EstadoBar.SimpleText := Format(SPeliOtroDia, [FormatDateTime(LongDateFormat, AlquiladasFecha1.Date)])
+            else
+              EstadoBar.SimpleText := Format(SPeliOtroDiaRango, [FormatDateTime(LongDateFormat,
+                AlquiladasFecha1.Date), FormatDateTime(LongDateFormat, AlquiladasFecha2.Date)]);
+        end
+          else
+            EstadoBar.SimpleText := STodasAlquiladas;
+        EstadoBar.SimpleText := EstadoBar.SimpleText + '.  ' + Format(STotal,
+          [Modulo.tblAlquiladas.RecordCount]);
+      end else
+         EstadoBar.SimpleText := SNoActiva;
+    end else
+    if InfoPagCtrl.ActivePage = MorososSec then
+    begin
+      if Modulo.qryMorosos.Active then
+        EstadoBar.Panels[0].Text := Format(STotal, [Modulo.qryMorosos.RecordCount])
+      else
+        EstadoBar.Panels[0].Text := SNoActiva;
+    end else
+    if InfoPagCtrl.ActivePage = DeudasSec then
+    begin
+      if Modulo.qryDeudosos.Active then
+      begin
+        EstadoBar.Panels[0].Text := Format(STotal, [Modulo.qryDeudosos.RecordCount]);
+        DeudasLbl.Caption := Format(STotalDeudas, [FormatNum(Modulo.TodalDeudosos)]);
+      end else
+        EstadoBar.Panels[0].Text := SNoActiva;
+    end else
+    if InfoPagCtrl.ActivePage = IngresosSec then
+    Begin
+      EstadoBar.SimplePanel := True;
+      if Modulo.tblConta.Active then
+      begin
+        if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
+          EstadoBar.SimpleText := Format(SIngresos,  [FormatDateTime(LongDateFormat, ContaFecha1.Date)])
+        else
+          EstadoBar.SimpleText := Format(SIngresosRango,  [FormatDateTime(LongDateFormat, ContaFecha1.Date),
+            FormatDateTime(LongDateFormat, ContaFecha2.Date)]);
+        EstadoBar.SimpleText := EstadoBar.SimpleText + '.  ' + Format(STotal,
+          [Modulo.tblConta.RecordCount]);
+      end else
+        EstadoBar.SimpleText := SNoActiva;
+    end else
+    if InfoPagCtrl.ActivePage = ConsultaSec then
+    Begin
+      EstadoBar.SimplePanel := True;
+       with qryConsulta do
+       if Active then
+          EstadoBar.SimpleText :=  Format(SCampReg, [FieldCount, RecordCount])
+        else
+          Begin
+            EstadoBar.SimpleText := SQLStatus;
+            SQLLbl.Caption := SQLStatus;
+          end;
+    end else
+      EstadoBar.Panels[0].Text := '';
+  end;
+end;
+
+procedure TVC2MainForm.FormShow(Sender: TObject);
+begin
+  if PV then
+  Begin
+    PV := False;
+    SetPag(ClientesSec);
+    ResetFocusCtrl(nil, nbInsert);
+  end;
+  if SequirityOptions.StartAsAdmin then
+  begin
+    EsAdministrador := True;
+    Modulo.LockAllFields(False);
+  end  else
+    Modooperador1.Click;
+  ParseCommandLine();
+end;
+
+procedure TVC2MainForm.BuscarRegistro(Sender: TObject);
+begin
+  if (Sender = BuscarClienteEdt) and (BuscarClienteEdt.Text <> '') then
+  with Modulo do
+  Begin
+    if DSGuardarCambios(tblClientes) then
+    Begin
+      tblClientes.FindNearest([BuscarClienteEdt.Text]);
+      tblClientesAfterScroll(tblClientes);
+    end;
+  end else
+  if (Sender = BuscarPeliculaEdt) and (BuscarPeliculaEdt.Text <> '') then
+  with Modulo do
+  begin
+    if DSGuardarCambios(tblPeliculas) then
+    begin
+      try
+        tblPeliculas.FindNearest([BuscarPeliculaEdt.Text]);
+      except
+        on E: EDatabaseError do
+          { nada }
+        else
+          raise;
+      end;
+      tblPeliculasAfterScroll(tblPeliculas);
+    end;
+  end;
+  ApplicationHint;
+end;
+
+type
+  TCustomEditAccess = class(TCustomEdit);
+
+procedure TVC2MainForm.PagControlChange(Sender: TObject);
+var
+  WinCtrl: TWinControl;
+  SaveAutoSelect: Boolean;
+begin
+  Application.ProcessMessages;
+  With Modulo do
+  Begin
+    if PagControl.ActivePage = ClientesSec then
+    Begin
+      if ClientesVistaForm <> nil then
+        ClientesVistaForm.BlocCtrls;
+      tblClientes.Refresh;
+      AgregarPeliculasFrm.Visible := AgregarPeliculasFrmVisible;
+    end else
+    if PagControl.ActivePage = PeliculasSec then
+    Begin
+      if PeliculasVistaForm <> nil then
+        PeliculasVistaForm.BlocCrtls;
+      tblPeliculas.Refresh;
+    end else
+    if PagControl.ActivePage = InformacionSec then
+    Begin
+      qryMorosos.Close;
+      InfoPagCtrlChange(InfoPagCtrl);
+    end;
+  end;
+  ApplicationHint;
+
+  // Para restaurar el foco al control correcto cuando se cambia de pagina
+  try
+    WinCtrl := MainPagesFocusCtrl[PagControl.ActivePageIndex];
+    if WinCtrl <> nil then
+    begin
+      SaveAutoSelect := True; // <- Solo para evitar el "warning" del compilador
+      if WinCtrl is TCustomEdit then
+      begin
+        SaveAutoSelect := TCustomEditAccess(WinCtrl).AutoSelect;
+        TCustomEditAccess(WinCtrl).AutoSelect := False;
+      end;
+      try
+        MainPagesFocusCtrl[PagControl.ActivePageIndex].SetFocus;
+      finally
+        if WinCtrl is TCustomEdit then
+          TCustomEditAccess(WinCtrl).AutoSelect := SaveAutoSelect;
+      end;
+    end else
+    if PagControl.ActivePageIndex in [0..1] then
+      ResetFocusCtrl(nil, nbInsert);
+
+    UpdateMorosoLabel;
+  except
+    { nada }
+  end;
+end;
+
+procedure TVC2MainForm.SetTblsIndex(Sender: TObject);
+begin
+  if Sender = PeliculasIndex then
+  Begin
+    Modulo.tblPeliculas.IndexName := PeliculasIndex.Items[PeliculasIndex.ItemIndex];
+    BuscarRegistro(BuscarPeliculaEdt);
+  end else
+  if Sender = ClientesIndex then
+  Begin
+    Modulo.tblClientes.IndexName := ClientesIndex.Items[ClientesIndex.ItemIndex];
+    BuscarRegistro(BuscarClienteEdt);
+  end;
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.FiltrarPeliculas(Sender: TObject);
+Var
+  SavePos: TBookmark;
+begin
+ With Modulo.tblPeliculas do
+ Begin
+   SavePos := GetBookmark;
+   Try
+     if PeliculasCampos.ItemIndex = 1 then
+       Filter := PeliculasValor.Text
+     else
+       Filter := '';
+     Filtered := (PeliculasCampos.ItemIndex > 0) and (PeliculasValor.Text <> '');
+     if BookmarkValid(SavePos) then
+       GotoBookmark(SavePos);
+   Finally
+     FreeBookmark(SavePos);
+   end;
+ end;
+
+  if PeliculasCampos.Text = SNoFiltro then
+    PeliculasValor.Text := '';
+
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.ResetFocusCtrl(Sender: TObject;
+  Button: TNavigateBtn);
+var
+  FocusControl: TWinControl;
+  SaveAutoSelect: Boolean;
+begin
+  if (Button <> nbInsert) then Exit;
+  FocusControl := nil;
+  if (PagControl.ActivePage = ClientesSec) and (ClientesVistaForm <> nil) then
+    FocusControl := ClientesVistaForm.CarnedEdt else
+  if (PagControl.ActivePage = PeliculasSec) and (PeliculasVistaForm <> nil) then
+    FocusControl := PeliculasVistaForm.CodigoEdt;
+  if FocusControl <> nil then
+  begin
+    SaveAutoSelect := True;
+    if FocusControl is TCustomEdit then
+    begin
+      SaveAutoSelect := TCustomEditAccess(FocusControl).AutoSelect;
+      TCustomEditAccess(FocusControl).AutoSelect := False;
+    end;
+    FocusControl.SetFocus;
+    if FocusControl is TCustomEdit then
+      TCustomEditAccess(FocusControl).AutoSelect := SaveAutoSelect;
+  end;
+end;
+
+procedure TVC2MainForm.HandleShorCut(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+Var
+  Navigator: TDBNavigator;
+  Btn: TNavigateBtn;
+begin
+  Navigator := nil;
+  Btn := nbRefresh;
+
+  if PagControl.ActivePage = ClientesSec then
+    Navigator := ClientesNavegador else
+  if PagControl.ActivePage = PeliculasSec then
+    Navigator := PeliculasNavegador;
+
+  if Navigator = nil then
+    Exit;
+
+  if (Shift = [ssCtrl]) then
+  begin
+    case Key of
+      VK_HOME: Btn := nbFirst;
+      VK_LEFT: Btn := nbPrior;
+      VK_RIGHT: Btn := nbNext;
+      VK_END: Btn := nbLast;
+      VK_INSERT: Btn := nbInsert;
+      Ord('G'): if Navigator.DataSource.DataSet.State in [dsInsert, dsEdit] then
+                  Btn := nbPost;
+      VK_DELETE: if Navigator.DataSource.DataSet.RecordCount > 0 then
+                  Btn := nbDelete;
+    end;
+  end else
+  case Key of
+    VK_ESCAPE: Btn := nbCancel;
+  end;
+
+  if (Btn <> nbRefresh) and Assigned(Navigator) then
+  begin
+    Navigator.BtnClick(Btn);
+    Key := 0;
+  end;
+end;
+
+procedure TVC2MainForm.AlquiladasFecha1Change(Sender: TObject);
+begin
+//  Modulo.tblAlquiladas.Filtered := True;
+  Modulo.tblAlquiladas.Refresh;
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.MorososGrdDblClick(Sender: TObject);
+begin
+  with Modulo do
+    SaltarACliente(qryMorososClienteId.Value);
+end;
+
+procedure TVC2MainForm.AlquiladasGrdDblClick(Sender: TObject);
+begin
+  Modulo.SaltarAPelicula(Modulo.tblAlquiladasPeliculaId.Value);
+end;
+
+procedure TVC2MainForm.FormCloseQuery(Sender: TObject;
+  var CanClose: Boolean);
+Var
+  DS: TDataSet;
+
+  procedure DeleteOldAutoBackups;
+  var
+    DirList: TStringList;
+    Found: Integer;
+    Sr: TSearchRec;
+    I, C: Integer;
+  begin
+    DirList := TStringList.Create;
+    try
+      Found := FindFirst(IncludeTrailingPathDelimiter(BackupDir) + 'vclub-autobackup-*', faDirectory, Sr);
+      while Found = 0 do
+      begin
+{$WARN SYMBOL_PLATFORM OFF}
+        DirList.Values[IntToStr(Int64(Sr.FindData.ftCreationTime))] := IncludeTrailingPathDelimiter(BackupDir) + Sr.Name;
+        Found := FindNext(Sr);
+{$WARN SYMBOL_PLATFORM ON}
+      end;
+      FindClose(Sr);
+      DirList.Sort;
+
+      I := Reg.ReadInteger(SAutoBackupCount, 5);
+      if I < 1 then I := 1;
+      for C := 0 to DirList.Count - (I + 1) do
+      begin
+        with DirList do
+          FileOperation(Values[Names[C]], '', FO_DELETE, FOF_NOCONFIRMATION);
+      end;
+    finally
+      DirList.Free;
+    end;
+  end;
+
+begin
+  DS := nil;
+  if PagControl.ActivePage = PeliculasSec then
+    DS := Modulo.tblPeliculas else
+  if PagControl.ActivePage = ClientesSec then
+    DS := Modulo.tblClientes;
+
+  CanClose := Modulo.DSGuardarCambios(DS);
+  if CanClose then
+  Begin
+    PreguntarSQLCambios;
+    FreeAPF;
+    Screen.Cursor := crHourGlass;
+    Enabled := False;
+    Cerrando := True;
+    Modulo.CloseSession;
+    if Modulo.DelOldAutobackups then
+    begin
+      UpdateStatusSimpleText(SDeletingOldBackups);
+      DeleteOldAutoBackups;
+    end;
+    UpdateWindowExists(HM_CLOSE_UPDATE_WINDOW);
+  end;
+end;
+
+procedure TVC2MainForm.PeliculasGrdDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn;
+  State: TGridDrawState);
+Var
+  FS: TFontStyles;
+begin
+  FS := PeliculasGrd.Canvas.Font.Style;
+
+  if (Column.Field = Modulo.qryAlquiladasClientesRetraso) and
+  (Column.Field.AsInteger > 0) then Include(FS, fsBold);
+
+  if Modulo.EstaPeliculaSePaga then
+    Include(FS, fsItalic);
+
+  if Modulo.qryAlquiladasClientesCortesia.Value then
+     PeliculasGrd.Canvas.Font.Color := clBlue;
+     
+  PeliculasGrd.Canvas.Font.Style := FS;
+  PeliculasGrd.DefaultDrawColumnCell(Rect, DataCol, Column, State);
+end;
+
+procedure TVC2MainForm.PeliculasGrdDblClick(Sender: TObject);
+begin
+  if not (GetKeyState(VK_SHIFT) >= 0) then
+    Modulo.SaltarAPelicula(Modulo.qryAlquiladasClientesPeliculaId.Value)
+  else if Modulo.BuscarPelicula(Modulo.qryAlquiladasClientesPeliculaId.Value) then
+    EditPelicula;
+end;
+
+procedure TVC2MainForm.AbortarTeclas(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if not (Key in [VK_UP, VK_DOWN, VK_RETURN]) then Abort;
+end;
+
+procedure TVC2MainForm.ClientesGrdDblClick(Sender: TObject);
+begin
+  with Modulo do
+    if not (GetKeyState(VK_SHIFT) >= 0) then
+       SaltarACliente(qryAlquiladasPeliculasClienteId.Value) else
+    if tblClientes.Locate(tblClientesCarned.FieldName, qryAlquiladasPeliculasClienteId.Value,
+      [loCaseInsensitive]) then EditCliente;
+end;
+
+procedure TVC2MainForm.ContaFecha1Change(Sender: TObject);
+
+  function TotalIngresos: Double;
+  begin
+    Screen.Cursor := crHourGlass;
+    with TQuery.Create(Self) do
+    try
+      BeforeOpen := Modulo.DataSetBeforeOpen;
+
+
+      SQL.Text := Format(SSQLTotalIngresosAll, [Modulo.tblContaIngreso.FieldName]);
+      if ContaFiltByClientChk.Checked and ContaFiltByDateChk.Checked then
+        SQL.Text := Format(sSQLTotalIngresByDateCliente, [Modulo.tblContaIngreso.FieldName,
+          Date2BDEDate(ContaFecha1.Date), Date2BDEDate(ContaFecha2.Date), CarnedClienteEdt.Text])
+      else if ContaFiltByDateChk.Checked then
+        SQL.Text := Format(SSQLTotalIngresosDate, [Modulo.tblContaIngreso.FieldName,
+          Date2BDEDate(ContaFecha1.Date), Date2BDEDate(ContaFecha2.Date)])
+      else if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
+        SQL.Text := Format(sSQLTotalIngresByCliente, [Modulo.tblContaIngreso.FieldName,
+          CarnedClienteEdt.Text]);
+      Open;
+
+      Result := FieldByName('Total').AsFloat;
+    finally
+      Free;
+      Screen.Cursor := crDefault;
+    end;
+  end;
+
+var
+  T: Double;
+begin
+  with Modulo do
+  begin
+    T := 0;
+    if tblConta.Active then
+    begin
+      tblConta.Refresh;
+      T := TotalIngresos;//SumarCampo(tblContaIngreso);
+    end;
+    if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
+      IngresosLbl.Caption := Format(STotalIngresos,
+           [FormatDateTime(LongDateFormat, ContaFecha1.Date),
+                FormatNum(T)])
+    else
+       IngresosLbl.Caption := Format(STotalIngresosRango,
+           [FormatDateTime(LongDateFormat, ContaFecha1.Date),
+              FormatDateTime(LongDateFormat, ContaFecha2.Date), FormatNum(T)]);
+    ApplicationHint;
+  end;
+end;
+
+procedure TVC2MainForm.InfoPagCtrlChange(Sender: TObject);
+begin
+  Application.ProcessMessages;
+  with Modulo do
+  if InfoPagCtrl.ActivePage = MorososSec then
+  begin
+    OpenMorosos;
+  end else
+  if InfoPagCtrl.ActivePage = AlquiladasSec then
+  Begin
+    AlqFiltByCodChkClick(nil);
+    AlquiladasFecha1Change(nil);
+    FiltrarAlquiChkClick(FiltrarAlquiChk);
+  end else
+  if InfoPagCtrl.ActivePage = DeudasSec then
+  begin
+    Modulo.tblDeudas.Open;
+  end else
+  if InfoPagCtrl.ActivePage = IngresosSec then
+  begin
+    try
+      Modulo.tblConta.Open;
+    except
+      on E: Exception do
+      begin
+        if InfoLastPage <> nil then
+          InfoPagCtrl.ActivePage := InfoLastPage;
+        Application.ShowException(E);
+      end;
+    end;
+    ContaFiltByClientChkClick(nil);
+    ContaFiltByDateChkClick(nil);
+    ContaFecha1Change(nil);
+  end else
+  if InfoPagCtrl.ActivePage = ConsultaSec then
+    SQLEdt.SetFocus;
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.TryBuscarRegistro(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  if Key <> VK_RETURN then Exit;
+  if Sender = BuscarClienteEdt then
+  Begin
+    with Modulo.tblClientes do
+    if not FindKey([BuscarClienteEdt.Text]) then
+      AtencionDlg(Format(SNoCliente, [Copy(IndexName, Pos(' ', IndexName) + 1,
+        MaxInt), BuscarClienteEdt.Text]));
+  end else
+  if Sender = BuscarPeliculaEdt then
+  Begin
+    with Modulo.tblPeliculas do
+    if not FindKey([BuscarPeliculaEdt.Text]) then
+      AtencionDlg(Format(SNoPelicula, [Copy(IndexName, Pos(' ', IndexName) + 1,
+         MaxInt), BuscarPeliculaEdt.Text]));
+  end;
+  if not Reg.ReadBool(soptNoSelectAllEdit, False) then
+  begin
+    TEdit(Sender).SetFocus;
+    TEdit(Sender).SelectAll;
+  end;
+end;
+
+procedure TVC2MainForm.SetPag(Pag: TTabSheet);
+begin
+  if (PagControl.ActivePage <> Pag) then
+  begin
+    if DoPagControlChanging then
+    begin
+      PagControl.ActivePage := Pag;
+      PagControlChange(PagControl);
+    end;
+  end;
+end;
+
+procedure TVC2MainForm.EjecutarConsulta(Sender: TObject);
+
+  procedure ShowError(E: Exception);
+{$IFDEF VCLUB_USE_SYNEDIT}
+    function GetErrorLine: Integer;
+    var
+      S: String;
+    resourcestring
+      SErrorLine = 'Line Number:';
+    begin
+      S := Trim(Copy(E.Message, Pos(SErrorLine, E.Message) + Length(SErrorLine), MAXINT));
+      Result := StrToIntDef(S, 0);
+    end;
+
+    function GetToken: String;
+    var
+      PStr, P: PChar;
+      C: Integer;
+    resourcestring
+      SToken = 'Token:';
+    begin
+      PStr := PChar(Trim(Copy(E.Message, Pos(SToken, E.Message) + Length(SToken), MAXINT)));
+      P := PStr;
+      C := 0;
+      while not (P^ in [#0..#32]) do
+      begin
+        Inc(P);
+        Inc(C);
+      end;
+      SetString(Result, PStr, C);
+    end;
+{$ENDIF}
+  begin
+    SQLStatus := E.Message;
+    MessageBeep(MB_ICONERROR);
+{$IFDEF VCLUB_USE_SYNEDIT}
+    SQLSetErrorLine(GetErrorLine, GetToken);
+{$ENDIF}
+  end;
+
+  procedure CheckSequirityData;
+  // Busca palabras clabe que alterarian la base de datos como
+  // CREATE, DROP, DELETE ...
+  type
+    TKeyWordSet = set of (ksDangerous, ksAdmin);
+
+  const
+    DangerousKeys = 'CREATE'#13'ALTER'#13'DROP'#13'DELETE'#13;
+    AdminKeys = 'INSERT'#13'UPDATE'#13 + DangerousKeys;
+
+    function HaveWord(List: string): Boolean;
+    // Una manera lenta e inficente pero funciona :)
+    var
+      C: Integer;
+      Txt: String;
+    begin
+      Result := True;
+      with TStringList.Create do
+      try
+        Text := List;
+        Txt := UpperCase(SQLEdt.Text);
+        for C := 0 to Count - 1 do
+          if Pos(Strings[C], Txt) > 0 then
+            Exit;
+      finally
+        Free;
+      end;
+      Result := False;
+    end;
+
+  begin
+    if HaveWord(AdminKeys) then
+      CheckIfAdmin;
+    if HaveWord(DangerousKeys) and (PreguntaDlg(SDangerSQL, mbPreguntaDefBtn2) = mrNo) then
+      Abort;
+  end;
+
+begin
+  CheckSequirityData;
+
+  Screen.Cursor := crHourGlass;
+  try
+{$IFDEF VCLUB_USE_SYNEDIT}
+    SQLSetErrorLine(0);
+{$ENDIF}
+    qryConsulta.Close;
+    qryConsulta.SQL.Text := SQLEdt.Text;
+    qryConsulta.RequestLive := (not (GetKeyState(VK_SHIFT) >= 0)) and
+      EsAdministrador;
+    try
+      qryConsulta.Open;
+    except
+      on E1: Exception do
+      begin
+        if (E1 is ENoResultSet) then
+        begin
+          try
+            qryConsulta.ExecSQL;
+            SQLStatus := SExecSQLDone;
+            MessageBeep(MB_ICONINFORMATION);
+          except
+            on E2: Exception do
+            begin
+              ShowError(E2);
+              Abort;
+            end;
+          end;
+        end else ShowError(E1);
+      end;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+    ConsultaGrd.Visible := qryConsulta.Active;
+    SQLLbl.Visible := not ConsultaGrd.Visible;
+    Application.Hint := '';
+    ApplicationHint;
+  end;
+end;
+
+Procedure TVC2MainForm.PreguntarSQLCambios;
+Begin
+  if SQLEdt.Modified then
+  Begin
+    SQLEdt.Show;
+    Case PreguntaDlg(SGuardarQry, mbPreguntaCancelar) of
+      mrYes: GuardarConsulta(nil);
+      mrNo: { NADA };
+      mrCancel: Abort;
+    end;
+  end;
+end;
+
+procedure TVC2MainForm.NuevaConsulta(Sender: TObject);
+begin
+  PreguntarSQLCambios;
+  SQLEdt.Lines.Clear;
+  ConsultaFile := '';
+  qryConsulta.Close;
+  qryConsulta.SQL.Clear;
+  qryConsultaAfterOpen(nil);
+  SQLEdt.Modified := False;
+  SQLStatus := SNoConsulta;
+{$IFDEF VCLUB_USE_SYNEDIT}
+  SQLSetErrorLine(0);
+{$ENDIF}  
+end;
+
+procedure TVC2MainForm.AbrirConsulta(Sender: TObject);
+begin
+  AbrirDlg.InitialDir := ExtractFilePath(ParamStr(0)) + 'Consultas';
+  if AbrirDlg.Execute then
+    CargarConsulta(AbrirDlg.FileName);
+end;
+
+procedure TVC2MainForm.GuardarConsulta(Sender: TObject);
+begin
+ GuardarSqlDlg.InitialDir := ExtractFilePath(ParamStr(0)) + 'Consultas';
+ if ConsultaFile <> '' then
+ begin
+   SQLEdt.Lines.SaveToFile(ConsultaFile);
+   SQLEdt.Modified := False;
+ end else
+ if GuardarSqlDlg.Execute then
+ Begin
+   ConsultaFile := GuardarSqlDlg.FileName;
+   SQLEdt.Lines.SaveToFile(ConsultaFile);
+   SQLEdt.Modified := False;
+ end else Abort;
+end;
+
+procedure TVC2MainForm.qryConsultaAfterOpen(DataSet: TDataSet);
+begin
+  ConsultaGrd.Visible := qryConsulta.Active;
+  SQLLbl.Visible := not ConsultaGrd.Visible;
+end;
+
+procedure TVC2MainForm.SQLEdtChange(Sender: TObject);
+begin
+    SQLEdt.Modified := True;
+end;
+
+procedure TVC2MainForm.qryConsultaBeforeOpen(DataSet: TDataSet);
+begin
+  Modulo.DataSetBeforeOpen(qryConsulta);
+  ConsultaGrd.Columns.Clear;
+end;
+
+procedure TVC2MainForm.ConsultaGrdDblClick(Sender: TObject);
+begin
+  if ConsultaGrd.SelectedField is TMemoField then
+    VerMemo(ConsultaGrd.SelectedField);
+end;
+
+procedure TVC2MainForm.PeliculasValorKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_RETURN then FiltrarPeliculas(nil);
+end;
+
+procedure TVC2MainForm.PeliculasValorChange(Sender: TObject);
+begin
+  if PeliculasValor.Text = '' then
+    FiltrarPeliculas(Sender);
+end;
+
+procedure TVC2MainForm.FiltrarClientes(Sender: TObject);
+Var
+  SavePos: TBookmark;
+begin
+  With Modulo.tblClientes do
+  Begin
+    SavePos := GetBookmark;
+    Try
+      if ClientesCampos.ItemIndex = 1 then
+        Filter := ClientesValor.Text
+      else
+        Filter := '';
+      Filtered := (ClientesCampos.ItemIndex > 0) and  (ClientesValor.Text <> '');
+      if BookmarkValid(SavePos) then
+        GotoBookmark(SavePos);
+    Finally
+      FreeBookmark(SavePos);
+    end;
+  end;
+
+  if ClientesCampos.Text = SNoFiltro then
+    ClientesValor.Text := '';
+
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.ClientesValorChange(Sender: TObject);
+begin
+  if ClientesValor.Text = '' then
+    FiltrarClientes(Sender);
+end;
+
+procedure TVC2MainForm.ClientesValorKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if Key = VK_RETURN then FiltrarClientes(nil);
+end;
+
+
+procedure TVC2MainForm.PagControlChanging(Sender: TObject;
+  var AllowChange: Boolean);
+begin
+  if PagControl.ActivePage = PeliculasSec then
+  begin
+    AllowChange := Modulo.DSGuardarCambios(Modulo.tblPeliculas);
+  end else
+  if PagControl.ActivePage = ClientesSec then
+  begin
+    AllowChange := Modulo.DSGuardarCambios(Modulo.tblClientes);
+    if AllowChange then
+    begin
+      AgregarPeliculasFrmVisible := AgregarPeliculasFrm.Visible;
+      AgregarPeliculasFrm.Hide;
+    end;
+  end{ else
+  if if PagControl.ActivePage = InformacionSec then
+  begin
+
+  end};
+
+  // Guarda el control activo para restaurarlo al cambiar de pagina
+  try MainPagesFocusCtrl[PagControl.ActivePageIndex] := Screen.ActiveControl; except end;
+end;
+
+procedure TVC2MainForm.TryDSGuardarCambios(Sender: TObject;
+  Button: TNavigateBtn);
+begin
+  if not (Button in [nbDelete, nbPost, nbCancel]) and
+   (not Modulo.DSGuardarCambios(TDBNavigator(Sender).DataSource.DataSet)) then Abort;
+end;
+
+procedure TVC2MainForm.OpGridCommandExecute(Sender: TObject);
+
+  function GetInfoPagGrid: TDBGrid;
+  begin
+    if InfoPagCtrl.ActivePage = MorososSec then
+      Result := MorososGrd
+    else if InfoPagCtrl.ActivePage = AlquiladasSec then
+      Result := AlquiladasGrd
+    else if InfoPagCtrl.ActivePage = IngresosSec then
+      Result := IngresosGrd
+    else if InfoPagCtrl.ActivePage = DeudasSec then
+      Result := DeudososGrd
+    else
+      Result := ConsultaGrd;
+  end;
+
+begin
+  if (PagControl.ActivePage = ClientesSec) and (ClientesVistaRegilla <> nil) then
+    EditGrid(ClientesVistaRegilla.RegillaClientes) else
+  if (PagControl.ActivePage = PeliculasSec) and (PeliculasVistaRegilla <> nil) then
+    EditGrid(PeliculasVistaRegilla.RegillaPeliculas)
+  else if PagControl.ActivePage = InformacionSec then
+    EditGrid(GetInfoPagGrid);
+end;
+
+procedure TVC2MainForm.OpGridCommandUpdate(Sender: TObject);
+
+  function InfoPagCtrlInGrid: Boolean;
+  begin
+    Result := (InfoPagCtrl.ActivePage = MorososSec) or
+      (InfoPagCtrl.ActivePage = AlquiladasSec) or
+      (InfoPagCtrl.ActivePage = IngresosSec) or
+      (InfoPagCtrl.ActivePage = DeudasSec) or
+      ((InfoPagCtrl.ActivePage = ConsultaSec) and qryConsulta.Active);
+  end;
+
+begin
+  OpGridCommand.Enabled :=
+    ((PagControl.ActivePage = ClientesSec) and (ClientesVistaRegilla <> nil)) or
+    ((PagControl.ActivePage = PeliculasSec) and (PeliculasVistaRegilla <> nil)) or
+    ((PagControl.ActivePage = InformacionSec) and InfoPagCtrlInGrid);
+end;
+
+procedure TVC2MainForm.PrintCommandExecute(Sender: TObject);
+
+   function GetClienteByCarned(const Carned: string): string;
+   begin
+     try
+       with Modulo do
+         Result := tblClientes.Lookup(tblClientesCarned.FieldName, Carned, tblClientesNombre.FieldName);
+     except
+       Result := Carned;
+     end;
+   end;
+var
+  S: String;
+begin
+  if PagControl.ActivePage = ClientesSec then
+  Begin
+    if not Modulo.DSGuardarCambios(Modulo.tblClientes) then Exit;
+    if ClientesVistaRegilla <> nil then
+        PrintGrid(ClientesVistaRegilla.RegillaClientes, Format(SLClientes, [Caption]))
+    else
+      with TClientesVistaRegilla.Create(nil) do
+      Try
+        PrintGrid(RegillaClientes, Format(SLClientes, [Caption]));
+      Finally
+        Free;
+      end;
+  end else
+  if PagControl.ActivePage = PeliculasSec then
+  Begin
+    if not Modulo.DSGuardarCambios(Modulo.tblPeliculas) then Exit;
+    if PeliculasVistaRegilla <> nil then
+      PrintGrid(PeliculasVistaRegilla.RegillaPeliculas, Format(SLPeliculas, [Caption]))
+    else
+      With TPeliculasVistaRegilla.Create(nil) do
+      Try
+        PrintGrid(RegillaPeliculas, Format(SLPeliculas, [Caption]));
+      Finally
+        Free;
+      end;
+  end else
+  if PagControl.ActivePage = InformacionSec then
+  Begin
+    if InfoPagCtrl.ActivePage = MorososSec then
+    Begin
+      PrintGrid(MorososGrd, Format(SLMorosos, [Caption]));
+    end else
+    if InfoPagCtrl.ActivePage = AlquiladasSec then
+    Begin
+      if Round(AlquiladasFecha1.Date) = Round(AlquiladasFecha2.Date) then
+        S := Format(SLAlquiladas, [Caption, DateToStr(AlquiladasFecha1.Date)])
+      else
+        S := Format(SLAlquiladasRango, [Caption, DateToStr(AlquiladasFecha1.Date), DateToStr(AlquiladasFecha2.Date)]);
+      PrintGrid(AlquiladasGrd, S);
+    end else
+    if InfoPagCtrl.ActivePage = IngresosSec then
+    begin
+      if ContaFiltByDateChk.Checked then
+      begin
+        if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
+          S := Format(SLIngresos, [Caption, DateToStr(ContaFecha1.Date)])
+        else
+          S := Format(SLIngresosRango, [Caption, DateToStr(ContaFecha1.Date), DateToStr(ContaFecha2.Date)]);
+        if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
+          S := S + Format(sPorElCliente, [GetClienteByCarned(CarnedClienteEdt.Text)]);
+      end else
+        S := Format(sIngresosCliente, [Caption, GetClienteByCarned(CarnedClienteEdt.Text)]);
+      PrintGrid(IngresosGrd, S);
+    end else
+    if InfoPagCtrl.ActivePage = ConsultaSec then
+    Begin
+      PrintGrid(ConsultaGrd, Format(SLConsulta, [Caption]));
+    end else
+    if InfoPagCtrl.ActivePage = DeudasSec then
+    begin
+      PrintGrid(DeudososGrd, Caption + SLClientesDeudos);
+    end;
+  end;
+end;
+
+procedure TVC2MainForm.BloqCtrlCommandExecute(Sender: TObject);
+Var
+  Contenedor: TWinControl;
+  Bloq: Boolean;
+begin
+  Contenedor := nil;
+  if PagControl.ActivePage = ClientesSec then
+    Contenedor := ClientesSec else
+  if PagControl.ActivePage = PeliculasSec then
+    Contenedor := PeliculasSec;
+  Bloq := not Boolean(Contenedor.Tag);  
+  Bloquear(Contenedor, Bloq);
+end;
+
+procedure TVC2MainForm.BloqCtrlCommandUpdate(Sender: TObject);
+begin
+  if PagControl.ActivePage = ClientesSec then
+    BloqCtrlCommand.Checked := Boolean(ClientesSec.Tag) else
+  if PagControl.ActivePage = PeliculasSec then
+    BloqCtrlCommand.Checked := Boolean(PeliculasSec.Tag)
+end;
+
+procedure TVC2MainForm.CambiarVistaCommandExecute(Sender: TObject);
+begin
+  if PagControl.ActivePage = ClientesSec then
+  Begin
+    if not Modulo.DSGuardarCambios(Modulo.tblClientes) then Exit;
+    Case ClientesVistaActual of
+      vGrid: ClientesCambiarVista(vForm);
+      vForm: ClientesCambiarVista(vGrid);
+      vNinguna: ClientesCambiarVista(vForm);
+    end;
+  end else
+  if PagControl.ActivePage = PeliculasSec then
+  Begin
+    if not Modulo.DSGuardarCambios(Modulo.tblPeliculas) then Exit;
+    Case PeliculasVistaActual of
+      vForm: PeliculasCambiarVista(vGrid);
+      vGrid, vNinguna: PeliculasCambiarVista(vForm);
+    end;
+  end;
+end;
+
+procedure TVC2MainForm.CambiarVistaCommandHint(var HintStr: String;
+  var CanShow: Boolean);
+Var
+  Vista: TVista;
+begin
+  if PagControl.ActivePage = ClientesSec then
+    Vista := ClientesVistaActual else
+  if PagControl.ActivePage = PeliculasSec then
+    Vista := PeliculasVistaActual else Vista := vNinguna;
+
+  Case Vista of
+     vForm: HintStr := SCambiarVistaReg;
+     vGrid, vNinguna: HintStr := SCambiarVistaForm;
+  end;
+end;
+
+procedure TVC2MainForm.ShowWinCommmandExecute(Sender: TObject);
+begin
+   CheckNoBasia(Modulo.tblClientes, SNoLista);
+   if PagControl.ActivePage = ClientesSec then
+     AgregarPeliculasFrm.Show;
+end;
+
+procedure TVC2MainForm.QuitarPeliculaCommandExecute(Sender: TObject);
+begin
+  CheckNoBasia(Modulo.tblClientes, SNoLista);
+  if Modulo.qryAlquiladasClientes.RecordCount > 0 then
+  begin
+    with Modulo do  if PreguntaDlg(Format(SRegresar,
+     [tblClientesNombre.Value, qryAlquiladasClientesPelicula.Value])) = mrYes then
+     begin
+       AgregarALlaVistas;
+       
+       if EstaPeliculaSePaga and EstaPeliculaTieneDeuda then
+         AddDeudaEntry(SAlquiler + ' + ' + SMulta + ': ' + qryAlquiladasClientesPeliculaId.Value,
+           Modulo.tblClientesCarned.Value, qryAlquiladasClientesPrecio.Value +
+             GetPeliculaMulta(qryAlquiladasClientesPeliculaId.Value, qryAlquiladasClientesDevolucion.Value))
+       else if EstaPeliculaSePaga then
+         AddDeudaEntry(SAlquiler + ': ' + qryAlquiladasClientesPeliculaId.Value, Modulo.tblClientesCarned.Value,
+           qryAlquiladasClientesPrecio.Value) else
+       if EstaPeliculaTieneDeuda then
+         AddDeudaEntry(SMulta + ': ' + qryAlquiladasClientesPeliculaId.Value, tblClientesCarned.Value, GetPeliculaMulta(qryAlquiladasClientesPeliculaId.Value,
+           qryAlquiladasClientesDevolucion.Value));
+
+       qryAlquiladasClientes.Delete;
+       ApplicationHint;
+     end;
+  end else
+    AtencionDlg(SNoPeliculas);
+end;
+
+procedure TVC2MainForm.CobrarCommandExecute(Sender: TObject);
+begin
+  CheckNoBasia(Modulo.tblClientes, SNoLista);
+  with Modulo do
+  begin
+    qryAlquiladasClientes.DisableControls;
+    try
+      Cobrar;
+      UpdateMorosoLabel;
+    finally
+      qryAlquiladasClientes.EnableControls;
+    end;
+  end;
+end;
+
+procedure TVC2MainForm.YaVistasCommandExecute(Sender: TObject);
+begin
+  if PagControl.ActivePage = ClientesSec then
+  begin
+    CheckNoBasia(Modulo.tblClientes, SNoLista);
+    ShowVistas(svkClientes);
+  end else
+  if PagControl.ActivePage = PeliculasSec then
+  begin
+    CheckNoBasia(Modulo.tblPeliculas, SNoLista);
+    ShowVistas(svkPeliculas);
+  end;
+end;
+
+procedure TVC2MainForm.UpdPeliCommand(Sender: TObject);
+begin
+  TAction(Sender).Enabled := PagControl.ActivePage = ClientesSec;
+end;
+
+
+procedure TVC2MainForm.EstadoBarResize(Sender: TObject);
+begin
+  if EstadoBar.HandleAllocated then
+    InvalidateRect(EstadoBar.Handle, nil, True);
+end;
+
+procedure TVC2MainForm.FormActivate(Sender: TObject);
+begin
+  if MemoFrm <> nil then
+    FreeAndNil(MemoFrm);
+end;
+
+procedure TVC2MainForm.CargarConsulta(Const FileName: String);
+begin
+  SQLEdt.Show;
+  PreguntarSQLCambios;
+  Application.ProcessMessages;
+  Screen.Cursor := crHourGlass;
+  UpdStd(SCargandoSQL);
+  try
+    ConsultaFile := FileName;
+    SQLEdt.Lines.LoadFromFile(ConsultaFile);
+    EjecutarConsulta(nil);
+    SQLEdt.Modified := False;
+    AddToMRU(FileName);
+  finally
+    Screen.Cursor := crDefault;
+    UpdStd('');
+  end;
+end;
+
+
+{$IFDEF VCLUB_USE_SYNEDIT}
+procedure TVC2MainForm.SQLSetErrorLine(const ALine: Integer; const AToken: string = '');
+
+  function GetTokenPos: Integer;
+  begin
+    Result := Pos(AToken, SQLEdt.Lines[ALine - 1]);
+  end;
+
+begin
+  if FSQLErrorLine > 0 then
+    SQLEdt.InvalidateLine (FSQLErrorLine);
+  FSQLErrorLine := ALine;
+  if FSQLErrorLine > 0 then
+  begin
+    SQLEdt.CaretY := FSQLErrorLine;
+    SQLEdt.CaretX := GetTokenPos;
+    if GetTokenPos > 0 then
+    begin
+      SQLEdt.BlockBegin := {$IFDEF VCLUB_NEW_SYNEDIT}TBufferCoord{$ENDIF}(Point(SQLEdt.CaretX, SQLEdt.CaretY));
+      SQLEdt.BlockEnd := {$IFDEF VCLUB_NEW_SYNEDIT}TBufferCoord{$ENDIF}(Point(SQLEdt.CaretX + Length(AToken), SQLEdt.CaretY));
+      FSQLErrorLine := 0;
+    end;
+{$IFDEF VCLUB_NEW_SYNEDIT}
+    SQLEdt.EnsureCursorPosVisibleEx(True);
+{$ELSE}
+    SQLEdt.EnsureCursorPosVisible{Ex(True)};
+{$ENDIF}
+    SQLEdt.InvalidateLine (FSQLErrorLine);
+  end;
+end;
+
+procedure TVC2MainForm.SQLEdtMouseDown(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  SQLSetErrorLine(0);
+end;
+
+procedure TVC2MainForm.SQLEdtKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  SQLSetErrorLine(0);
+end;
+
+procedure TVC2MainForm.SQLEdtSpecialLineColors(Sender: TObject;
+  Line: Integer; var Special: Boolean; var FG, BG: TColor);
+begin
+  if (FSQLErrorLine > 0) and (FSQLErrorLine = Line) then
+  begin
+    Special := True;
+    FG := clWhite;
+    BG := clMaroon;
+  end;
+end;
+
+procedure TVC2MainForm.SQLEdtDropFiles(Sender: TObject; X, Y: Integer;
+  AFiles: TStrings);
+begin
+  if AFiles.Count > 0 then
+    CargarConsulta(AFiles[0]);
+end;
+{$ENDIF}
+
+procedure TVC2MainForm.WMWinIniChange(var Msg: TMessage);
+
+  procedure RepaintControl(Ctrl: TWinControl);
+  var
+    C: Integer;
+    Cmp: TComponent;
+  begin
+    for C := 0 to Ctrl.ComponentCount - 1 do
+    begin
+      Cmp := Ctrl.Components[C];
+      if Cmp is TWinControl then
+      with TWinControl(Cmp) do
+      begin
+        if Visible then Repaint;
+        RepaintControl(TWinControl(Cmp));
+      end;
+    end;
+  end;
+
+begin
+  SetThreadLocale(LOCALE_USER_DEFAULT);
+  GetFormatSettings;
+  RepaintControl(Self);
+end;
+
+
+procedure TVC2MainForm.MostrarCopiaSeguridad(Sender: TObject);
+begin
+  VerCopiaSeg;
+end;
+
+procedure TVC2MainForm.CambiarPagina(Sender: TObject);
+begin
+  if Sender = VerClientesCmd then
+    SetPag(ClientesSec) else
+  if Sender = VerPeliculasCmd then
+    SetPag(PeliculasSec) else
+  if Sender = VerInfoCmd then
+    SetPag(InformacionSec);
+end;
+
+procedure TVC2MainForm.UpdateSecCmd(Sender: TObject);
+begin
+  if Sender = VerClientesCmd then
+    VerClientesCmd.Checked := PagControl.ActivePage = ClientesSec else
+  if Sender = VerPeliculasCmd then
+    VerPeliculasCmd.Checked := PagControl.ActivePage = PeliculasSec else
+  if Sender = VerInfoCmd then
+    VerInfoCmd.Checked := PagControl.ActivePage = InformacionSec
+end;
+
+procedure TVC2MainForm.VerBarraHerramientasCmdExecute(Sender: TObject);
+begin
+  if PagControl.ActivePage = ClientesSec then
+    ClientesHerrBar.Visible := not ClientesHerrBar.Visible else
+  if PagControl.ActivePage = PeliculasSec then
+    PeliculasHerrBar.Visible := not PeliculasHerrBar.Visible;
+end;
+
+procedure TVC2MainForm.VerBarraHerramientasCmdUpdate(Sender: TObject);
+begin
+  if PagControl.ActivePage = ClientesSec then
+  Begin
+    VerBarraHerramientasCmd.Checked := ClientesHerrBar.Visible;
+    VerBarraHerramientasCmd.Visible := True;
+  end else
+  if PagControl.ActivePage = PeliculasSec then
+  Begin
+    VerBarraHerramientasCmd.Checked := PeliculasHerrBar.Visible;
+    VerBarraHerramientasCmd.Visible := True;
+  end
+    else
+     VerBarraHerramientasCmd.Visible := False;
+end;
+
+procedure TVC2MainForm.VerBotonesSeccionesCmdExecute(Sender: TObject);
+begin
+  SetTabVisible(not PagControl.ActivePage.TabVisible);
+end;
+
+procedure TVC2MainForm.VerBotonesSeccionesCmdUpdate(Sender: TObject);
+begin
+  VerBotonesSeccionesCmd.Checked := PagControl.ActivePage.TabVisible;
+end;
+
+procedure TVC2MainForm.EstadoCmdExec(Sender: TObject);
+begin
+  if Sender = VerBarraEstadoCmd then
+    EstadoBar.Visible := not EstadoBar.Visible else
+  if Sender = VerDescripcionCmd then
+    ShowObjDesc := not ShowObjDesc;
+end;
+
+procedure TVC2MainForm.UpdateEstadoCmd(Sender: TObject);
+begin
+  if Sender = VerBarraEstadoCmd then
+    VerBarraEstadoCmd.Checked := EstadoBar.Visible else
+  if Sender = VerDescripcionCmd then
+    VerDescripcionCmd.Checked := ShowObjDesc;
+end;
+
+procedure TVC2MainForm.VerHinstsCmdExecute(Sender: TObject);
+begin
+  Application.ShowHint := not Application.ShowHint;
+  ShowHint := Application.ShowHint;  
+end;
+
+procedure TVC2MainForm.VerHinstsCmdUpdate(Sender: TObject);
+begin
+  VerHinstsCmd.Checked := Application.ShowHint;
+end;
+
+procedure TVC2MainForm.VerOpcionesCmdExecute(Sender: TObject);
+begin
+  if CambiarOpciones then
+  Begin
+    CheckDemoDataCap;
+    Application.Title := Caption;
+    UpdateMorosoLabel;
+  end;
+end;
+
+procedure TVC2MainForm.SalirCmdExecute(Sender: TObject);
+begin
+  Close;
+end;
+
+procedure TVC2MainForm.AyudaContenidoCmdExecute(Sender: TObject);
+begin
+  Application.HelpJump('Contenido')
+end;
+
+procedure TVC2MainForm.AcercaCmdExecute(Sender: TObject);
+begin
+  with TAboutBoxFrm.Create(nil) do
+  try
+    ShowModal;
+    CheckDemoDataCap;
+  finally
+    Free;
+  end;
+end;
+
+procedure TVC2MainForm.CopiaCmdExecute(Sender: TObject);
+begin
+  VerCopiaSeg;
+end;
+
+procedure TVC2MainForm.ActualizarCmdExecute(Sender: TObject);
+begin
+  UpdStd(SActualizando);
+  Screen.Cursor := crHourGlass;
+  Enabled := False;
+  try
+    Modulo.CloseSession;
+    Modulo.OpenSession;
+  finally
+    Screen.Cursor := crDefault;
+    Enabled := True;
+    ApplicationHint;
+  end;
+end;
+
+procedure TVC2MainForm.InfoPagCtrlChanging(Sender: TObject;
+  var AllowChange: Boolean);
+begin
+  InfoLastPage := InfoPagCtrl.ActivePage;
+end;
+
+procedure TVC2MainForm.ActualizarCmdUpdate(Sender: TObject);
+begin
+  ActualizarCmd.Enabled := (PagControl.ActivePage = ClientesSec) or
+    (PagControl.ActivePage = PeliculasSec);
+end;
+
+procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
+
+  procedure IncAnuldasCount;
+  var
+    SaveReadOnly: Boolean;
+  begin
+    EditRec(Modulo.tblClientes);
+    SaveReadOnly := Modulo.tblClientesAnuladasCount.ReadOnly;
+    Modulo.tblClientesAnuladasCount.ReadOnly := False;
+    Modulo.tblClientesAnuladasCount.Value := Modulo.tblClientesAnuladasCount.Value + 1;
+    Modulo.tblClientesAnuladasCount.ReadOnly := SaveReadOnly;
+    PostRec(Modulo.tblClientes);
+  end;
+
+  procedure AnularAlquilerPagado;
+  var
+    NewValue: Double;
+  begin
+    with Modulo do
+    begin
+      if qryAlquiladasClientesContaId.Value <> 0 then
+      begin
+        tblConta.Open;
+        tblConta.DisableControls;
+        tblConta.Filtered := False;
+        try
+          if tblConta.Locate(tblContaId.FieldName, qryAlquiladasClientesContaId.Value, []) then
+          begin
+            NewValue := tblContaIngreso.Value - qryAlquiladasClientesPrecio.Value;
+            if NewValue > 0.0 then
+            begin
+              tblConta.Edit;
+              tblContaIngreso.Value := NewValue;
+              PostRec(tblConta);
+            end else
+              tblConta.Delete;
+          end;
+        finally
+          tblConta.EnableControls;
+          tblConta.Filtered := True;
+          if VC2MainForm.AutoCloseTables then
+            tblConta.Close;
+        end;
+      end else
+      if qryAlquiladasClientesDeudaId.Value <> 0 then
+      begin
+        tblDeudas.Open;
+        if tblDeudas.Locate(tblDeudasId.FieldName, qryAlquiladasClientesDeudaId.Value, []) then
+        begin
+          NewValue := tblDeudasMonto.Value - qryAlquiladasClientesPrecio.Value;
+          if NewValue > 0.0 then
+          begin
+            tblDeudas.Edit;
+            tblDeudasMonto.Value := NewValue;
+            PostRec(tblDeudas);
+          end else
+          begin
+            tblDeudas.Delete;
+            UpdateDeudosos;
+            UpdateMorosoLabel;
+          end;
+        end;
+        if VC2MainForm.AutoCloseTables then
+          tblDeudas.Close;
+      end;
+      qryAlquiladasClientes.Delete;
+      IncAnuldasCount;
+    end;
+  end;
+
+begin
+  CheckNoBasia(Modulo.tblClientes, SNoLista);
+  CheckNoBasia(Modulo.qryAlquiladasClientes);
+
+  if PreguntaDlg(Format(SAnularAlquiler, [Modulo.qryAlquiladasClientesPelicula.Value]),
+    mbPreguntaDefBtn2) = mrYes then
+  with Modulo do
+  begin
+     if not EstaPeliculaSePaga then
+     begin
+       if DifDias(Date, qryAlquiladasClientesFecha.Value) > Reg.ReadInteger(SAAPDaysCount, 0) then
+         ErrorDlg(Format(SNoAnular, [qryAlquiladasClientesPelicula.Value]))
+       else
+         AnularAlquilerPagado;
+     end else
+     begin
+       qryAlquiladasClientes.Delete;
+       IncAnuldasCount;
+     end;
+  end;
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.MantenimientoCmdExecute(Sender: TObject);
+begin
+  if PreguntaDlg(SRestructurePromp, mbPreguntaDefBtn2) = mrYes then
+  begin
+    if not (GetKeyState(VK_SHIFT) >= 0) then
+      RestructAllTables
+    else begin
+      Screen.Cursor := crHourGlass;
+      Enabled := False;
+      try
+        Modulo.DisableAllControls;
+        try
+          Modulo.CloseSession;
+          RunDBRebuilder;
+        finally
+          Modulo.OpenSession;        
+          Modulo.EnableAllControls;
+        end;
+      finally
+        Enabled := True;
+        Screen.Cursor := crDefault;
+      end;
+    end;
+  end;
+end;
+
+procedure TVC2MainForm.UpdStd(const S: String);
+begin
+  Application.OnHint := nil;
+  try
+    EstadoBar.SimplePanel := True;
+    EstadoBar.SimpleText := S;
+    EstadoBar.Update;
+  finally
+    Application.OnHint := ApplicationHint;
+    if S = '' then ApplicationHint;
+  end;
+end;
+
+
+procedure TVC2MainForm.AddToMRU(const FileName: String);
+var
+  C: Integer;
+  Item: TMenuItem;
+begin
+  C := 0;
+  while C < MRUPopup.Items.Count do
+  begin
+    if SameText(MRUPopup.Items[C].Caption, FileName) then
+      MRUPopup.Items.Delete(C)
+    else
+      Inc(C);
+  end;
+  Item := TMenuItem.Create(MRUPopup);
+  Item.Caption := FileName;
+  Item.OnClick := MRUItemClick;
+  MRUPopup.Items.Insert(0, Item);
+  while MRUPopup.Items.Count > MaxMRU do
+    MRUPopup.Items.Delete(MRUPopup.Items.Count-1);
+end;
+
+procedure TVC2MainForm.MRUItemClick(Sender: TObject);
+begin
+  CargarConsulta(TMenuItem(Sender).Caption);
+end;
+
+procedure TVC2MainForm.BorrarIngresosCmdExecute(Sender: TObject);
+begin
+  CheckIfAdmin;
+  BorrarIngresosFrm := TBorrarIngresosFrm.Create(nil);
+  try
+    BorrarIngresosFrm.ShowModal;
+  finally
+    FreeAndNil(BorrarIngresosFrm);
+  end;
+end;
+
+// Seria buena idea que esto se guarde entre sesiones
+var LastCopyDir: string = '';
+
+procedure TVC2MainForm.FastCopyCmdExecute(Sender: TObject);
+var
+  Dir: String;
+begin
+  Dir := LastCopyDir;
+  if SelectDirectory(SDestDir, Dir) and
+    FileOperation(ExcludeTrailingPathDelimiter(Modulo.DatabaseDirectory), Dir, FO_COPY) then
+    begin
+      InfoDlg(SCopiaDone);
+      LastCopyDir := Dir;
+    end;
+end;
+
+procedure TVC2MainForm.Opcionesdeseguridad1Click(Sender: TObject);
+begin
+  if not DoPagControlChanging then
+    Abort;
+
+  if GetVClubAdminKey then
+    with TSeguridadFrm.Create(Self) do
+    try
+      if (ShowModal = mrOK) and (not EsAdministrador) then
+        Modulo.LockAllFields(True);
+    finally
+      Free;
+    end;
+end;
+
+procedure TVC2MainForm.Modoadministrador1Click(Sender: TObject);
+begin
+  if EsAdministrador then Exit;
+
+  if not DoPagControlChanging then
+    Abort;
+  
+  if GetVClubAdminKey then
+  begin
+    EsAdministrador := True;
+    Modulo.LockAllFields(False);
+  end;
+end;
+
+procedure TVC2MainForm.Modooperador1Click(Sender: TObject);
+begin
+  if not DoPagControlChanging then
+    Abort;
+
+   EsAdministrador := False;
+   Modulo.LockAllFields(True);
+end;
+
+procedure TVC2MainForm.Bloquear(Contenedor: TWinControl; Bloqueado: Boolean);
+begin
+  Contenedor.Tag := Ord(Bloqueado);
+  Modulo.BloquearDataControls(Contenedor,  Bloqueado);
+  ApplicationHint;
+end;
+
+function TVC2MainForm.EsClienteActualMoroso: Boolean;
+begin
+  with Modulo do
+  begin
+    qryMorosos.Close;
+    OpenMorosos;
+    Result := qryMorosos.Locate(qryMorososClienteId.FieldName,
+      tblClientesCarned.Value, []);
+  end;
+end;
+
+procedure TVC2MainForm.IngresosGrdDblClick(Sender: TObject);
+begin
+  with Modulo do
+    SaltarACliente(tblContaCarnedCliente.Value);
+end;
+
+procedure TVC2MainForm.ToolButton6Click(Sender: TObject);
+var
+  Fecha: TDate;
+begin
+  Fecha := AlquiladasFecha1.Date;
+  if SeleccionarFecha(Fecha) then
+  begin
+    AlquiladasFecha1.Date := Fecha;
+    AlquiladasFecha2.Date := Fecha;
+    AlquiladasFecha1Change(AlquiladasFecha1);
+  end;
+end;
+
+procedure TVC2MainForm.ToolButton34Click(Sender: TObject);
+var
+  Fecha: TDate;
+begin
+  Fecha := ContaFecha1.Date;
+  if SeleccionarFecha(Fecha) then
+  begin
+    ContaFecha1.Date := Fecha;
+    ContaFecha2.Date := Fecha;
+    ContaFecha1Change(ContaFecha1);
+  end;
+end;
+
+procedure TVC2MainForm.FiltrarAlquiChkClick(Sender: TObject);
+begin
+  Modulo.tblAlquiladas.Filtered := AlqFiltByCodChk.Checked or FiltrarAlquiChk.Checked;
+  ToolButton6.Enabled := FiltrarAlquiChk.Checked;
+  AlquiladasFecha1.Enabled := ToolButton6.Enabled;
+  AlquiladasFecha2.Enabled := ToolButton6.Enabled;
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.Seguridad1Click(Sender: TObject);
+begin
+  if EsAdministrador then
+    Modoadministrador1.Checked := True
+  else
+    Modooperador1.Checked := True;
+end;
+
+
+procedure TVC2MainForm.XOpCmdExecute(Sender: TObject);
+begin
+  ShowXOptions;
+end;
+
+procedure TVC2MainForm.SetPagControlStyle(Sender: TObject);
+begin
+  try
+    with TMenuItem(Sender) do
+    begin
+      PagControl.Style := TTabStyle(Tag);
+      Checked := True;
+    end;
+  except
+    Application.HandleException(Self);
+  end;
+end;
+
+procedure TVC2MainForm.SetTabPosition(Sender: TObject);
+begin
+  try
+    with TMenuItem(Sender) do
+    begin
+      PagControl.TabPosition := TTabPosition(Tag);
+      Checked := True;
+    end;
+  except
+    Application.HandleException(Self);
+  end;
+end;
+
+{$IFDEF VCLUB_USE_TOOLS}
+procedure TVC2MainForm.ToolItemClick(Sender: TObject);
+begin
+  with TToolMenuItem(Sender) do
+  begin
+    ShellExecute(Handle, PChar(Operation), PChar(Command),
+      PChar(Params), PChar(Directory), ShowCmd);
+  end;
+end;
+{$ENDIF}
+
+procedure TVC2MainForm.ActualizarInfoDataSetCmdExecute(Sender: TObject);
+begin
+  if InfoPagCtrl.ActivePage = DeudasSec then
+    Modulo.UpdateDeudosos
+  else if InfoPagCtrl.ActivePage = MorososSec then
+    with Modulo.qryMorosos do
+    begin
+      Close;
+      Open;
+      Refresh;
+    end;
+end;
+
+procedure TVC2MainForm.UpdatePopumenu(Sender: TObject);
+var
+  DataSet: TDataSet;
+begin
+  if Sender = MorososPopup then
+    DataSet := Modulo.qryMorosos
+  else if Sender = IngresosPopup then
+    DataSet := Modulo.tblConta
+  else if Sender = AlquiladasPopup then
+    DataSet := Modulo.tblAlquiladas
+  else if Sender = AlquiladasPeliculasPopup then
+    DataSet := Modulo.qryAlquiladasClientes
+  else if Sender = DeudososPopup then
+    DataSet := Modulo.qryDeudosos
+  else
+    DataSet := Modulo.qryAlquiladasPeliculas;
+
+  if DataSet.RecordCount = 0 then
+    Abort;
+end;
+
+procedure TVC2MainForm.PeliAlqInfoItemClick(Sender: TObject);
+var
+  PeliculaId: String;
+begin
+  if Sender = PeliAlq2InfoItem then
+    PeliculaId := Modulo.tblAlquiladasPeliculaId.Value
+  else
+    PeliculaId := Modulo.qryAlquiladasClientesPeliculaId.Value;
+  if Modulo.BuscarPelicula(PeliculaId) then
+    EditPelicula;
+end;
+
+procedure TVC2MainForm.PeliAlqJumpItemClick(Sender: TObject);
+var
+  PeliculaId: String;
+begin
+  if Sender = PeliAlq2JumpItem then
+    PeliculaId:= Modulo.tblAlquiladasPeliculaId.Value
+  else
+    PeliculaId := Modulo.qryAlquiladasClientesPeliculaId.Value;
+  Modulo.SaltarAPelicula(PeliculaId);
+end;
+
+procedure TVC2MainForm.Cambiarfechadedevolucin1Click(Sender: TObject);
+var
+  Fecha: TDate;
+begin
+  Fecha := Modulo.qryAlquiladasClientesDevolucion.Value;
+  if SeleccionarFecha(Fecha) then
+  begin
+    Modulo.qryAlquiladasClientes.Edit;
+    Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
+    Modulo.qryAlquiladasClientes.Post;
+    UpdateMorosoLabel;
+  end;
+end;
+
+procedure TVC2MainForm.ClienteAlqInfoItemClick(Sender: TObject);
+var
+  ClienteId: String;
+begin
+  with Modulo do
+  begin
+    if Sender = MorosoInfoItem then
+      ClienteId := qryMorososClienteId.Value
+    else if Sender = IngresoInfoItem then
+      ClienteId := tblContaCarnedCliente.Value
+    else if Sender = AlquiladasInfoItem then
+      ClienteId := tblAlquiladasClienteId.Value
+    else if Sender = DeudososInfoItem then
+      ClienteId := qryDeudososClienteId.Value
+    else
+      ClienteId := qryAlquiladasPeliculasClienteId.Value;
+
+    if tblClientes.Locate(tblClientesCarned.FieldName, ClienteId,
+       [loCaseInsensitive]) then EditCliente;
+  end;
+end;
+
+procedure TVC2MainForm.ClienteAlqJumpItemClick(Sender: TObject);
+var
+  ClienteID: String;
+begin
+  with Modulo do
+  begin
+    if Sender = MorosoJumpItem then
+      ClienteId := qryMorososClienteId.Value
+    else if Sender = IngresoJumpItem then
+      ClienteId := tblContaCarnedCliente.Value
+    else if Sender = AlquiladasJumpItem then
+      ClienteId := tblAlquiladasClienteId.Value
+    else if Sender = DeudososJumpItem then
+      ClienteId := qryDeudososClienteId.Value
+    else
+      ClienteId := qryAlquiladasPeliculasClienteId.Value;
+
+    SaltarACliente(ClienteID);
+  end;
+end;
+
+procedure TVC2MainForm.BuscarMorosoEdtChange(Sender: TObject);
+begin
+  Modulo.qryMorosos.Locate(Modulo.qryMorososClienteId.FieldName,
+    BuscarMorosoEdt.Text, [loCaseInsensitive, loPartialKey]);
+end;
+
+function TVC2MainForm.EsClienteActualAltamenteMoroso: Boolean;
+begin
+  Result := Modulo.tblClientesAltamenteMoroso.Value;
+end;
+
+function TVC2MainForm.EsClienteActualDeudoso: Boolean;
+begin
+  with Modulo do
+  begin
+    Result := qryDeudosos.Active and (tblClientesCarned.Value <> '') and qryDeudosos.Locate(qryDeudososClienteId.FieldName,
+      tblClientesCarned.Value, []);
+  end;
+end;
+
+procedure TVC2MainForm.PrintCommandUpdate(Sender: TObject);
+begin
+  if (PagControl.ActivePage = InformacionSec) and (InfoPagCtrl.ActivePage = ConsultaSec) then
+    PrintCommand.Enabled := qryConsulta.Active
+  else
+    PrintCommand.Enabled := True;
+end;
+
+procedure TVC2MainForm.Button1Click(Sender: TObject);
+begin
+  CheckNoBasia(Modulo.tblClientes, SNoLista);
+  MostrarDeudas;
+  UpdateMorosoLabel;
+end;
+
+function TVC2MainForm.DoPagControlChanging: Boolean;
+begin
+  Result := True;
+  PagControlChanging(PagControl, Result);
+end;
+
+procedure TVC2MainForm.DeudososGrdDblClick(Sender: TObject);
+begin
+  with Modulo do
+    SaltarACliente(qryDeudososClienteId.Value);
+end;
+
+procedure TVC2MainForm.BuscarDeudososEdtChange(Sender: TObject);
+begin
+  Modulo.qryDeudosos.Locate(Modulo.qryDeudososClienteId.FieldName,
+    BuscarDeudososEdt.Text, [loCaseInsensitive, loPartialKey]);
+end;
+
+
+procedure TVC2MainForm.UpdateMorosoLabel;
+begin
+  if ClientesVistaForm <> nil then
+    ClientesVistaForm.UpdateMoroLbl;
+end;
+
+procedure TVC2MainForm.AlquiladasPeliculasPopupPopup(Sender: TObject);
+begin
+  UpdatePopumenu(Sender);
+  Cortesia1.Checked := Modulo.qryAlquiladasClientesCortesia.Value;
+  Cortesia1.Enabled := Cortesia1.Checked or ((Modulo.tblClientesCortesiaCount.Value > 0) and
+    Modulo.EstaPeliculaSePaga);
+  Cortesia1.Visible := Cortesia1.Enabled;
+end;
+
+procedure TVC2MainForm.Cortesia1Click(Sender: TObject);
+var
+  NewCortesiaValue: Boolean;
+begin
+  Modulo.qryAlquiladasClientes.Edit;
+  NewCortesiaValue := not Modulo.qryAlquiladasClientesCortesia.Value;
+  Modulo.qryAlquiladasClientesCortesia.Value := NewCortesiaValue;
+  PostRec(Modulo.qryAlquiladasClientes);
+
+  Modulo.tblClientes.Edit;
+  if NewCortesiaValue then
+    Modulo.UpdateClientesCortesiaCount(-1)
+  else
+    Modulo.UpdateClientesCortesiaCount(1);
+  PostRec(Modulo.tblClientes);
+end;
+
+procedure TVC2MainForm.ApplicationException(Sender: TObject;
+  E: Exception);
+begin
+  HandleException(Sender, E);
+end;
+
+procedure TVC2MainForm.Ayuda1Click(Sender: TObject);
+begin
+  Depuracion1.Visible := (not (GetKeyState(VK_SHIFT) >= 0));
+  Depuracion1.Enabled := Depuracion1.Visible;
+  N20.Visible := Depuracion1.Visible;
+end;
+
+procedure TVC2MainForm.Depuracion1Click(Sender: TObject);
+begin
+  ShowDebugForm;
+end;
+
+procedure TVC2MainForm.RestructAllTables;
+var
+  C: Integer;
+begin
+  Screen.Cursor := crHourGlass;
+  Enabled := False;
+  try
+    Modulo.DisableAllControls;
+    try
+      Modulo.CloseSession;
+      for C := 0 to Modulo.ComponentCount - 1 do
+       if Modulo.Components[C] is TTable then
+       begin
+         UpdStd(SRestructurando + '(' + TTable(Modulo.Components[C]).TableName + ')');
+         RestructTable(TTable(Modulo.Components[C]));
+       end;
+    finally
+      Modulo.OpenSession;    
+      Modulo.EnableAllControls;
+    end;
+  finally
+    UpdStd('');
+    Enabled := True;
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure TVC2MainForm.URLItemClick(Sender: TObject);
+begin
+  ShellExecute(Handle, nil, PChar(TMenuItem(Sender).Hint), nil, nil, SW_NORMAL);
+end;
+
+procedure TVC2MainForm.UpdateStatusSimpleText(const S: string);
+begin
+  UpdStd(S);
+end;
+
+procedure TVC2MainForm.Buscaractualizacin1Click(Sender: TObject);
+begin
+  CheckForUpdateNewProc(ctAutoConnect);
+end;
+
+procedure TVC2MainForm.WMCheckForUpdate(var Msg: TMessage);
+var
+  LastCheck: TDateTime;
+  DaysCount: Integer;
+begin
+  Application.ProcessMessages;
+  try
+    DaysCount := Reg.ReadInteger(SAutoUpdateDaysCount, 15);
+    if DaysCount = 0 then Exit;
+    LastCheck := Reg.ReadDateTime(SAutoUpdateLastCheck, 0);
+    if (LastCheck = 0) or (DifDias(Date, LastCheck) >= DaysCount) then
+    begin
+      Reg.WriteDateTime(SAutoUpdateLastCheck, Date);
+      CheckForUpdateNewProc(ctAsk4Connection);
+    end;
+  except
+    Application.HandleException(Self);
+  end;
+end;
+
+procedure TVC2MainForm.HMCreateAPF(var Msg: TMessage);
+begin
+  AgregarPeliculasFrm.Cargar;
+  AgregarPeliculasFrm.CalcularFachaDevolucion;
+  AgregarPeliculasFrmVisible := AgregarPeliculasFrm.Visible;
+end;
+
+procedure TVC2MainForm.Botonesdesecciones1Click(Sender: TObject);
+begin
+  Abajo1.Enabled := PagControl.Style = tsTabs;
+  Izquierda1.Enabled := PagControl.Style = tsTabs;
+  Derecha1.Enabled := PagControl.Style = tsTabs;
+  Botones1.Enabled := PagControl.TabPosition = tpTop;
+  Botonesplanos1.Enabled := PagControl.TabPosition = tpTop;
+end;
+
+procedure TVC2MainForm.ApplicationMessage(var Msg: tagMSG; var Handled: Boolean);
+begin
+  if (Msg.message = WM_KEYDOWN) and (Msg.wParam = VK_F12) then
+  begin
+    Modoadministrador1.Click;
+    Handled := True;
+  end;
+end;
+
+procedure TVC2MainForm.ContaFiltByDateChkClick(Sender: TObject);
+begin
+  ContaFecha1.Enabled := ContaFiltByDateChk.Checked;
+  ContaFecha2.Enabled := ContaFiltByDateChk.Checked;
+  ToolButton34.Enabled := ContaFiltByDateChk.Checked;
+  if Sender <> nil then
+    ContaFecha1Change(ContaFecha1);
+end;
+
+const
+  EnableColors: Array[Boolean] of TColor = (clBtnface, clWindow);
+
+procedure TVC2MainForm.ContaFiltByClientChkClick(Sender: TObject);
+begin
+  CarnedClienteEdt.Enabled := ContaFiltByClientChk.Checked;
+  CarnedClienteEdt.Color := EnableColors[CarnedClienteEdt.Enabled];
+  if Sender <> nil then
+    ContaFecha1Change(ContaFecha1);
+end;
+
+procedure TVC2MainForm.AlqFiltByCodChkClick(Sender: TObject);
+begin
+  AlqFiltByCodEdt.Enabled := AlqFiltByCodChk.Checked;
+  AlqFiltByCodEdt.Color := EnableColors[AlqFiltByCodEdt.Enabled];
+  Modulo.tblAlquiladas.Filtered := False;
+  Modulo.tblAlquiladas.Filtered := AlqFiltByCodChk.Checked or FiltrarAlquiChk.Checked;
+  if Sender <> nil then
+    AlquiladasFecha1Change(AlquiladasFecha1);
+end;
+
+procedure TVC2MainForm.CarnedClienteEdtKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+    ContaFecha1Change(nil);
+end;
+
+procedure TVC2MainForm.AlqFiltByCodEdtKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+    AlquiladasFecha1Change(nil);
+end;
+
+procedure TVC2MainForm.MorososGrdKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+    MorosoJumpItem.Click;
+end;
+
+procedure TVC2MainForm.DeudososGrdKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+    DeudososJumpItem.Click;
+end;
+
+procedure TVC2MainForm.AlquiladasGrdKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+    PeliAlq2JumpItem.Click;
+end;
+
+procedure TVC2MainForm.IngresosGrdKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+    IngresoJumpItem.Click;
+end;
+
+procedure TVC2MainForm.ClientesGrdKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  AbortarTeclas(Sender, Key, Shift);
+  if Key = VK_RETURN then
+  begin
+    ClienteAlqJumpItem.Click;
+    Abort;
+  end;
+end;
+
+procedure TVC2MainForm.PeliculasGrdKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  AbortarTeclas(Sender, Key, Shift);
+  if Key = VK_RETURN then
+  begin
+    PeliAlqJumpItem.Click;
+    Abort;
+  end;
+end;
+
+initialization
+   Application.HelpFile := VClubExePath + 'VC2.hlp';
+end.
+

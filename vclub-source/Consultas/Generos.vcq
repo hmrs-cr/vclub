@@ -1,0 +1,6 @@
+/*  Consulta de ejemplo para VClub.
+    Esta consulta nos dice cuantos generos diferentes de películas hay y
+    cuantas películas hay con cada genero.
+*/
+    Select Genero, Count(Genero) as Total From Peliculas Group by Genero
+    Order by Total Desc
