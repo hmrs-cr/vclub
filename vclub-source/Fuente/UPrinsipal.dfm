@@ -615,7 +615,7 @@ object VC2MainForm: TVC2MainForm
           object Label13: TStaticText
             Left = 1
             Top = 1
-            Width = 231
+            Width = 230
             Height = 17
             Caption = '  C&lientes con copias de esta pel'#237'cula:'
             FocusControl = ClientesGrd

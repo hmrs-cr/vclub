@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.92.2.41 2005/06/20 01:49:11 hm Exp $ }
+{ $Id: UPrinsipal.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -2308,7 +2308,8 @@ begin
   try
     ConsultaFile := FileName;
     SQLEdt.Lines.LoadFromFile(ConsultaFile);
-    EjecutarConsulta(nil);
+    if Reg.ReadBool('Opciones|RunQueryOnLoad', False) then
+      EjecutarConsulta(nil);
     SQLEdt.Modified := False;
     AddToMRU(FileName);
   finally

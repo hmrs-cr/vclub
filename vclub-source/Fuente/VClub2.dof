@@ -1,6 +1,5 @@
 [FileVersion]
 Version=6.0
-
 [Compiler]
 A=8
 B=0
@@ -31,7 +30,6 @@ Z=1
 ShowHints=1
 ShowWarnings=1
 UnitAliases=WinTypes=Windows;WinProcs=Windows;DbiTypes=BDE;DbiProcs=BDE;DbiErrs=BDE;
-
 [Linker]
 MapFile=0
 OutputObjs=0
@@ -42,7 +40,6 @@ MinStackSize=16384
 MaxStackSize=1048576
 ImageBase=4194304
 ExeDescription=
-
 [Directories]
 OutputDir=..
 UnitOutputDir=
@@ -53,19 +50,16 @@ Packages=VCL50;VCLX50;VCLSMP50;QRPT50;VCLDB50;VCLBDE50;VCLDBX50;TEEUI50;TEEDB50;
 Conditionals=
 DebugSourceDirs=
 UsePackages=0
-
 [Parameters]
-RunParams=
+RunParams=/demodata
 HostApplication=
 Launcher=
 UseLauncher=0
 DebugCWD=
-
 [Language]
 ActiveLang=
 ProjectLang=
 RootDir=
-
 [Version Info]
 IncludeVerInfo=1
 AutoIncBuild=0
@@ -80,7 +74,6 @@ Private=0
 DLL=0
 Locale=5130
 CodePage=1252
-
 [Version Info Keys]
 CompanyName=Hector Mauricio Rodriguez
 FileDescription=Base de datos para Video Clubs
@@ -91,18 +84,14 @@ LegalTrademarks=
 OriginalFilename=VClub2.exe
 ProductName=HM VClub
 ProductVersion=4.7.1
-
 [Excluded Packages]
 c:\archivos de programa\borland\delphi6\Bin\DBWEBXPRT.BPL=Borland Web Wizard Package
-
 [HistoryLists\hlUnitAliases]
 Count=1
 Item0=WinTypes=Windows;WinProcs=Windows;DbiTypes=BDE;DbiProcs=BDE;DbiErrs=BDE;
-
 [HistoryLists\hlSearchPath]
 Count=1
 Item0=Componentes;Utilidades;..\..\Comps\SynEdit1.0\Source
-
 [HistoryLists\hlOutputDirectorry]
 Count=1
 Item0=..
