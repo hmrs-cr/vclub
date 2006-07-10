@@ -699,6 +699,10 @@ object Modulo: TModulo
       item
         Name = 'Count'
         DataType = ftSmallint
+      end
+      item
+        Name = 'LastReturn'
+        DataType = ftDate
       end>
     IndexDefs = <
       item

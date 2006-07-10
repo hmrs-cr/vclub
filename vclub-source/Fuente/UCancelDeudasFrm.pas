@@ -18,7 +18,7 @@ unit UCancelDeudasFrm;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCancelDeudasFrm.pas,v 1.2.2.2 2005/05/09 21:38:24 hm Exp $ }
+{ $Id: UCancelDeudasFrm.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
 
 interface
 
@@ -54,7 +54,7 @@ var
 
 implementation
 
-uses HMUtils, HMConsts, UModulo;
+uses HMUtils, HMConsts, UModulo, USeguridad;
 
 {$R *.DFM}
 
@@ -79,6 +79,7 @@ begin
   Label1.Caption := Label1.Caption + CurrencyString;
   Label2.Caption := Label2.Caption + CurrencyString;
   Caption := Format(Caption, [Modulo.tblClientesNombre.Value]);
+  TotalCompraEdt.ReadOnly := not EsAdministrador;
 end;
 
 procedure TCancelDeudadFrm.Button1Click(Sender: TObject);

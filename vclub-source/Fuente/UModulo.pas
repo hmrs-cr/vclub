@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.60.2.31 2005/05/30 17:22:11 hm Exp $ }
+{ $Id: UModulo.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -680,6 +680,7 @@ begin
     begin
       Edit;
       FieldByName('LastDate').AsDateTime := qryAlquiladasClientesFecha.Value;
+      FieldByName('LastReturn').AsDateTime := Date;
       with FieldByName('Count') do
         AsInteger := AsInteger + 1;
       Post;
@@ -689,7 +690,8 @@ begin
       Close;
       RequestLive := False;
       SQL.Text := Format(SSQLInsertIntoVistas, [tblClientesCarned.Value,
-       qryAlquiladasClientesPeliculaId.Value, Date2BDEDate(qryAlquiladasClientesFecha.Value), '1']);
+       qryAlquiladasClientesPeliculaId.Value, Date2BDEDate(qryAlquiladasClientesFecha.Value), '1',
+         Date2BDEDate(Date)]);
       ExecSQL;
       Close;
     end;

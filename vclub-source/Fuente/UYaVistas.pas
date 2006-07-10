@@ -20,7 +20,7 @@ unit UYaVistas;
 
 { Muestra las peliculas vistas por el cliente o los clientes que han visto la pelicula }
 
-{ $Id: UYaVistas.pas,v 1.13.2.3 2005/05/09 21:38:29 hm Exp $ }
+{ $Id: UYaVistas.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -65,6 +65,7 @@ type
     BuscarLbl: TStaticText;
     BuscarEdt: TEdit;
     ToolButton5: TToolButton;
+    qryVistasLastReturn: TDateField;
     procedure ListaDblClick(Sender: TObject);
     procedure ToolButton3Click(Sender: TObject);
     procedure ToolButton1Click(Sender: TObject);

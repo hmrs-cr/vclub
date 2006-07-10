@@ -4,7 +4,7 @@ object YaVistasFrm: TYaVistasFrm
   BorderStyle = bsDialog
   BorderWidth = 8
   ClientHeight = 296
-  ClientWidth = 597
+  ClientWidth = 691
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -22,7 +22,7 @@ object YaVistasFrm: TYaVistasFrm
   object DBGrid: THMDBGrid
     Left = 0
     Top = 29
-    Width = 597
+    Width = 691
     Height = 248
     Align = alClient
     DataSource = dsVeses
@@ -79,12 +79,18 @@ object YaVistasFrm: TYaVistasFrm
         FieldName = 'LastDate'
         Title.Caption = 'Ultima vez pedida'
         Visible = True
+      end
+      item
+        Expanded = False
+        FieldName = 'LastReturn'
+        Title.Caption = 'Ultima devoluci'#243'n'
+        Visible = True
       end>
   end
   object ToolBar1: TToolBar
     Left = 0
     Top = 0
-    Width = 597
+    Width = 691
     Height = 29
     BorderWidth = 1
     Caption = 'ToolBar1'
@@ -174,7 +180,7 @@ object YaVistasFrm: TYaVistasFrm
   object StatusBar: TStatusBar
     Left = 0
     Top = 277
-    Width = 597
+    Width = 691
     Height = 19
     Panels = <>
     SimplePanel = True
@@ -218,6 +224,9 @@ object YaVistasFrm: TYaVistasFrm
       KeyFields = 'PeliculaId'
       Size = 64
       Lookup = True
+    end
+    object qryVistasLastReturn: TDateField
+      FieldName = 'LastReturn'
     end
   end
   object dsVeses: TDataSource

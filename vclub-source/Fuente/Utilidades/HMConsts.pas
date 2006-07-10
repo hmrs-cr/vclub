@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.2 2006/07/10 21:39:49 ranametal Exp $ }
 
 interface
 
@@ -210,7 +210,7 @@ Resourcestring
     'Fecha, Devolucion, DeudaId, ContaId FROM Alquiladas WHERE ClienteId = "%s" AND ' +
     'MultaCancelada = FALSE AND Devolucion < "%s" ORDER BY Fecha DESC';
 
-  SSQLInsertIntoVistas = 'INSERT INTO Vistas VALUES (''%s'', ''%s'', ''%s'', ''%s'')';
+  SSQLInsertIntoVistas = 'INSERT INTO Vistas VALUES (''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
   SSQLSelectFromVistas = 'SELECT * FROM Vistas WHERE ClienteId=''%s'' AND PeliculaId=''%s''';    
 
   SSQLPelisSinPagar = 'SELECT PeliculaId, Precio, Pagada, Selected, Fecha, DeudaId, ContaId ' +
