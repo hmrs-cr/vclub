@@ -18,7 +18,7 @@ unit VClubConsts;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: VClubConsts.pas,v 1.1.2.23 2005/06/20 01:49:11 hm Exp $ }
+{ $Id: VClubConsts.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -59,7 +59,7 @@ const
   VerRevision = '0';
 
   // Cambiar VerPreRelease a 0 siempre que se haga un lansamiento oficial.
-  VerPreRelease = '3';
+  VerPreRelease = '4';
 {$IF VerPreRelease > '0'}
   VerSpecial = ' PR ' + VerPreRelease;
   {$MESSAGE WARN 'Compilando con VerPreRelease > 0'}

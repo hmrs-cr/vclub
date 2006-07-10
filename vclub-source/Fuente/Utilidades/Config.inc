@@ -19,11 +19,13 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config-distro.inc,v 1.4.2.2 2005/05/09 21:38:32 hm Exp $ }
+{ $Id: Config.inc,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
+
+{$DEFINE VCLUB_CUSTOM_BUILD_VIDEO_CENTRO}
 
 //  Habilita el uso de MS Word como motor de impresión, si no se define
-//   se usará solo el método HTML 
+//   se usará solo el método HTML
 {$DEFINE VCLUB_USE_MSWORD}
 
 {$IFDEF LINUX}
@@ -38,7 +40,7 @@
 // http://prdownloads.sourceforge.net/synedit/SynEdit1.0.zip?download esto porque es
 // mas pequeña que las versiones posteriores.). Pero sino tiene SynEdit o sin desea usarlo
 // Debe quitar esta la siguiente línea:
-{x$DEFINE VCLUB_USE_SYNEDIT}
+{$DEFINE VCLUB_USE_SYNEDIT}
 
 {$IFDEF VCLUB_USE_SYNEDIT}
    // Si se usa una version reciente de SynEdit (por ejemplo alguna CVS)

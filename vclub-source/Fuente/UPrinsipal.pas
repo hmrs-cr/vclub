@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.2 2005/12/13 16:23:10 ranametal Exp $ }
 
 interface
 
@@ -2951,6 +2951,15 @@ procedure TVC2MainForm.Cambiarfechadedevolucin1Click(Sender: TObject);
 var
   Fecha: TDate;
 begin
+  if (not SequirityOptions.OpModificaFechaDevolucion) then
+    CheckIfAdmin;
+
+  if (not EsAdministrador) and EsClienteActualMoroso then
+  begin
+    ErrorDlg(Format(sNoCambiarFechaMoroso, [Modulo.tblClientesNombre.Value]));
+    Exit;
+  end;
+
   Fecha := Modulo.qryAlquiladasClientesDevolucion.Value;
   if SeleccionarFecha(Fecha) then
   begin

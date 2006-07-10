@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.45.2.22 2005/05/09 21:38:33 hm Exp $ }
+{ $Id: HMConsts.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -386,6 +386,9 @@ Resourcestring
   sDefaultConseptoAfiliacion = 'Afiliación';
 
   sOnlineUpdateDisabled = 'La actualización en linea no se puede usar porque está deshabilitada';
+
+  sNoCambiarFechaMoroso = 'No se puede cambiar la fecha de devolución porque el cliente %s ' +
+      'está moroso.';
 
 implementation
 

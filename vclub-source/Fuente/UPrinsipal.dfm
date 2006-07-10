@@ -41,7 +41,6 @@ object VC2MainForm: TVC2MainForm
     HotTrack = True
     Images = Imagenes
     Style = tsFlatButtons
-    TabIndex = 0
     TabOrder = 0
     OnChange = PagControlChange
     OnChanging = PagControlChanging
@@ -477,7 +476,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -504,10 +503,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -641,7 +640,6 @@ object VC2MainForm: TVC2MainForm
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
-        TabIndex = 0
         TabOrder = 0
         OnChange = InfoPagCtrlChange
         OnChanging = InfoPagCtrlChanging
@@ -746,7 +744,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 22
+              Height = 17
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -950,13 +948,8 @@ object VC2MainForm: TVC2MainForm
               Hint = 
                 'Seleccione la fecha|Seleccione la fecha para las pel'#237'culas que d' +
                 'esea ver'
-              CalAlignment = dtaLeft
-              Date = 37402.458525463
-              Time = 37402.458525463
-              DateFormat = dfShort
-              DateMode = dmComboBox
-              Kind = dtkDate
-              ParseInput = False
+              Date = 37402.458525463000000000
+              Time = 37402.458525463000000000
               TabOrder = 0
               OnChange = AlquiladasFecha1Change
             end
@@ -976,13 +969,8 @@ object VC2MainForm: TVC2MainForm
               Hint = 
                 'Seleccione la fecha|Seleccione la fecha para las pel'#237'culas que d' +
                 'esea ver'
-              CalAlignment = dtaLeft
-              Date = 37402.458525463
-              Time = 37402.458525463
-              DateFormat = dfShort
-              DateMode = dmComboBox
-              Kind = dtkDate
-              ParseInput = False
+              Date = 37402.458525463000000000
+              Time = 37402.458525463000000000
               TabOrder = 1
               OnChange = AlquiladasFecha1Change
             end
@@ -1140,13 +1128,8 @@ object VC2MainForm: TVC2MainForm
               Width = 105
               Height = 22
               Hint = 'Seleccione el d'#237'a del cual desea ver los ingresos'
-              CalAlignment = dtaLeft
-              Date = 37405.7465924769
-              Time = 37405.7465924769
-              DateFormat = dfShort
-              DateMode = dmComboBox
-              Kind = dtkDate
-              ParseInput = False
+              Date = 37405.746592476900000000
+              Time = 37405.746592476900000000
               TabOrder = 0
               OnChange = ContaFecha1Change
             end
@@ -1164,13 +1147,8 @@ object VC2MainForm: TVC2MainForm
               Width = 106
               Height = 22
               Hint = 'Seleccione el d'#237'a del cual desea ver los ingresos'
-              CalAlignment = dtaLeft
-              Date = 37405.7465924769
-              Time = 37405.7465924769
-              DateFormat = dfShort
-              DateMode = dmComboBox
-              Kind = dtkDate
-              ParseInput = False
+              Date = 37405.746592476900000000
+              Time = 37405.746592476900000000
               TabOrder = 1
               OnChange = ContaFecha1Change
             end
@@ -1319,8 +1297,8 @@ object VC2MainForm: TVC2MainForm
           object SQLLbl: TStaticText
             Left = 0
             Top = 31
-            Width = 776
-            Height = 411
+            Width = 4
+            Height = 4
             Align = alClient
             Alignment = taCenter
             Font.Charset = DEFAULT_CHARSET
@@ -1441,7 +1419,6 @@ object VC2MainForm: TVC2MainForm
       item
         Width = 100
       end>
-    SimplePanel = False
     OnResize = EstadoBarResize
   end
   object Imagenes: TImageList

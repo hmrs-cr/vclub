@@ -28,7 +28,7 @@ unit USeguridad;
   y que investigue un poco el código le sera muy fácil romper la "seguridad"
 }
 
-{ $Id: USeguridad.pas,v 1.12.2.7 2005/05/09 21:38:29 hm Exp $ }
+{ $Id: USeguridad.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -78,6 +78,7 @@ type
     PeliculasFieldList: TListView;
     StaticText3: TStaticText;
     StaticText4: TStaticText;
+    OpModificaFechaDevolucionChk: TCheckBox;
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure FormCreate(Sender: TObject);
     procedure EncryptDBChkClick(Sender: TObject);
@@ -114,6 +115,8 @@ type
     OpModOpciones: Boolean;
     ClientesModFields: TSetOfInteger;
     PeliculasModFields: TSetOfInteger;
+    OpModificaFechaDevolucion: Boolean;
+    Dummy: String[64];
   end;
 
 var
@@ -135,7 +138,9 @@ var
       OpDelDeudas: False;
       OpModOpciones: False;
       ClientesModFields: [];
-      PeliculasModFields: []);
+      PeliculasModFields: [];
+      OpModificaFechaDevolucion: True;
+      Dummy: '');
 
 function SaveSequirityOptions: Boolean;
 function LoadSequirityOptions: Boolean;
@@ -227,8 +232,11 @@ begin
 end;
 
 function LoadSequirityOptions: Boolean;
+var
+  SizeRead: Integer;
 begin
   Result := True;
+  SequirityOptions := DefaultSequirityOptions;
   try
     // Evita que la IDE se detenga en si el archivo no existe
     if not FileExists(KeysFileName) then
@@ -237,8 +245,8 @@ begin
     with TFileStream.Create(KeysFileName, fmOpenRead or fmShareDenyNone) do
     try
       Seek(0, soFromBeginning);
-      ReadBuffer(SequirityOptions, SizeOf(TSequirityOptions));
-      Decrypt(SequirityOptions, SizeOf(TSequirityOptions), KeyKey);
+      SizeRead := Read(SequirityOptions, SizeOf(TSequirityOptions));
+      Decrypt(SequirityOptions, SizeRead, KeyKey);
     finally
       Free;
     end;
@@ -308,6 +316,7 @@ begin
     SequirityOptions.OpAddDeudas := AddDeudasChk.Checked;
     SequirityOptions.OpDelDeudas := DelDeudasChk.Checked;
     SequirityOptions.OpModOpciones := ModOpChk.Checked;
+    SequirityOptions.OpModificaFechaDevolucion := OpModificaFechaDevolucionChk.Checked;
 
     if EncryptDBChk.Checked then
       SequirityOptions.DBPdxPassword := DBPdxPasswordEdt.Text
@@ -386,6 +395,7 @@ begin
   AddDeudasChk.Checked := SequirityOptions.OpAddDeudas;
   DelDeudasChk.Checked := SequirityOptions.OpDelDeudas;
   ModOpChk.Checked := SequirityOptions.OpModOpciones;
+  OpModificaFechaDevolucionChk.Checked := SequirityOptions.OpModificaFechaDevolucion;
 
   DBPdxPasswordEdt.Text := SequirityOptions.DBPdxPassword;
   EncryptDBChk.Checked := SequirityOptions.DBPdxPassword <> '';

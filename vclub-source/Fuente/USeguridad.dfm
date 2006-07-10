@@ -4,7 +4,7 @@ object SeguridadFrm: TSeguridadFrm
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Opciones de seguridad'
-  ClientHeight = 375
+  ClientHeight = 398
   ClientWidth = 409
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -42,15 +42,14 @@ object SeguridadFrm: TSeguridadFrm
     Left = 0
     Top = 0
     Width = 313
-    Height = 369
+    Height = 393
     ActivePage = TabSheet1
-    TabIndex = 0
     TabOrder = 0
     object TabSheet1: TTabSheet
       Caption = 'Opciones'
       object NewGroupBox1: TNewGroupBox
         Left = 8
-        Top = 159
+        Top = 175
         Width = 289
         Height = 170
         Caption = 'Cambiar clave'
@@ -153,10 +152,9 @@ object SeguridadFrm: TSeguridadFrm
         Left = 0
         Top = 0
         Width = 305
-        Height = 341
+        Height = 365
         ActivePage = TabSheet5
         Align = alClient
-        TabIndex = 0
         TabOrder = 0
         object TabSheet5: TTabSheet
           Caption = 'Varios'
@@ -212,7 +210,7 @@ object SeguridadFrm: TSeguridadFrm
           end
           object NewGroupBox5: TNewGroupBox
             Left = 8
-            Top = 192
+            Top = 216
             Width = 281
             Height = 105
             TabOrder = 6
@@ -247,6 +245,14 @@ object SeguridadFrm: TSeguridadFrm
               TabOrder = 2
             end
           end
+          object OpModificaFechaDevolucionChk: TCheckBox
+            Left = 32
+            Top = 168
+            Width = 257
+            Height = 17
+            Caption = 'Modificar la fecha de devoluci'#243'n de las pel'#237'culas'
+            TabOrder = 7
+          end
         end
         object TabSheet3: TTabSheet
           Caption = 'Datos de clientes'
@@ -254,14 +260,14 @@ object SeguridadFrm: TSeguridadFrm
             Left = 8
             Top = 56
             Width = 282
-            Height = 249
+            Height = 265
             Caption = 'Permitir al operador modificar los siguientes datos'
             TabOrder = 2
             object ClientesFieldList: TListView
               Left = 8
               Top = 24
               Width = 265
-              Height = 217
+              Height = 233
               Checkboxes = True
               Columns = <
                 item
@@ -313,14 +319,14 @@ object SeguridadFrm: TSeguridadFrm
             Left = 8
             Top = 56
             Width = 282
-            Height = 249
+            Height = 265
             Caption = 'Permitir al operador modificar los siguientes datos'
             TabOrder = 2
             object PeliculasFieldList: TListView
               Left = 8
               Top = 24
               Width = 265
-              Height = 217
+              Height = 233
               Checkboxes = True
               Columns = <
                 item

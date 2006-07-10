@@ -24,7 +24,7 @@ unit HMRegistry;
   VClub a Linux :)
 }
 
-{ $Id: HMRegistry.pas,v 1.3.2.2 2005/05/09 21:38:33 hm Exp $ }
+{ $Id: HMRegistry.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -88,14 +88,12 @@ uses UPrinsipal, HMUtils;
 var
   AReg: THMREgistry = nil;
 
-{$IFDEF VCLUB_USE_INIFILES}
 function GetIniFileName: string;
 begin
   {TODO: El archivo ini debe estar en el home del usuario, Esto será solo en Linux ya
    que en Güindos siempre pero siempre se  debe compilar sin VCLUB_USE_INIFILES}
   Result := ChangeFileExt(ParamStr(0), '.ini');
 end;
-{$ENDIF}
 
 function ReadXOption(const Name: string; const Default: string = ''): string;
 begin
@@ -195,7 +193,10 @@ begin
 {$IFDEF VCLUB_USE_INIFILES}
   FIniFile := TIniFile.Create(GetIniFileName);
 {$ELSE}
-  FIniFile := TRegistryIniFile.Create(regKey);
+  if FileExists(GetIniFileName) then
+    FIniFile := TIniFile.Create(GetIniFileName)
+  else
+    FIniFile := TRegistryIniFile.Create(regKey);
 {$ENDIF}
 end;
 

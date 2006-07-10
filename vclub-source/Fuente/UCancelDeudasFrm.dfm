@@ -52,6 +52,7 @@ object CancelDeudadFrm: TCancelDeudadFrm
       Width = 65
       Height = 21
       MaxLength = 8
+      ReadOnly = True
       TabOrder = 2
       Text = '0'
       OnChange = UpdateCambioLbl
@@ -60,7 +61,7 @@ object CancelDeudadFrm: TCancelDeudadFrm
     object Label1: TStaticText
       Left = 8
       Top = 64
-      Width = 130
+      Width = 129
       Height = 17
       Caption = 'Total:                       '
       Font.Charset = DEFAULT_CHARSET
@@ -74,7 +75,7 @@ object CancelDeudadFrm: TCancelDeudadFrm
     object Label8: TStaticText
       Left = 8
       Top = 136
-      Width = 50
+      Width = 49
       Height = 17
       Caption = 'Cambio:'
       Font.Charset = DEFAULT_CHARSET
@@ -102,7 +103,7 @@ object CancelDeudadFrm: TCancelDeudadFrm
     object Label2: TStaticText
       Left = 8
       Top = 96
-      Width = 138
+      Width = 137
       Height = 17
       Caption = 'P&aga con                  '
       FocusControl = PagaConEdt
