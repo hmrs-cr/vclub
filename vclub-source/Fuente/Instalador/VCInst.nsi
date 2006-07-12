@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.1 2005/08/11 19:47:49 ranametal Exp $
+; $Id: VCInst.nsi,v 1.2 2006/07/12 21:13:35 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
@@ -41,6 +41,7 @@
   !system "echo 7z a -tbzip2 ${SOURCE_INSTDIR}.tar.bz2 -r ${SOURCE_INSTDIR}.tar >> zipsource.bat"
   !system "echo del ${SOURCE_INSTDIR}.tar >> zipsource.bat"
   !system "echo deltree /y ${SOURCE_INSTDIR} >> zipsource.bat"
+  !system "echo rd /s /q ${SOURCE_INSTDIR} >> zipsource.bat"
   !system "zipsource.bat"
 !endif
 
