@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.2 2006/07/10 21:39:49 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.3 2006/07/10 22:51:40 ranametal Exp $ }
 
 interface
 
@@ -389,6 +389,8 @@ Resourcestring
 
   sNoCambiarFechaMoroso = 'No se puede cambiar la fecha de devolución porque el cliente %s ' +
       'está moroso.';
+
+  sDefaultFactHeader = 'Gracias por preferirnos' + sLineBreak + 'Fact Nº: %.5d';    
 
 implementation
 

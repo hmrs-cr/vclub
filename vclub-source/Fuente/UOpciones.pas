@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.23.2.17 2005/06/20 01:49:11 hm Exp $ }
+{ $Id: UOpciones.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -115,6 +115,8 @@ type
     ClassicCobroChk: TCheckBox;
     UseThemeManagerChk: TCheckBox;
     StaticText1: TStaticText;
+    GroupBox1: TGroupBox;
+    FactHeaderEdit: TMemo;
     procedure ExaminarBtnClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure Button1Click(Sender: TObject);
@@ -166,6 +168,7 @@ const
   SAutoCloseTables = 'Opciones|AutoCloseTables';
   MRUKey = 'SQLMRU|MRU';
   soptNoSelectAllEdit = 'Opciones|NSAE';
+  soptFacHeader = 'Tickete|Header';
 
   SAutoUpdateDaysCount = 'AutoUpdate|DaysCount';
   SAutoUpdateLastCheck = 'AutoUpdate|LastCheck';
@@ -252,6 +255,7 @@ begin
 
     FontDef(FontDlg.Font);
     ReadFont(STickFont, FontDlg.Font);
+    FactHeaderEdit.Text := ReadString(soptFacHeader, sDefaultFactHeader);
 
     rgPrint.ItemIndex := ReadInteger(SPrintPromp, ppNunca);
 {    ExtraDEdt.Text := FloatToStr(ReadFloat(SMontoExtraD, 200));
@@ -332,6 +336,7 @@ begin
       WriteInteger(SPrintPromp, rgPrint.ItemIndex);
       WriteFont(STickFont, FontDlg.Font);
       WriteString(STickPrinter, PrintList.Text);
+      WriteString(soptFacHeader, FactHeaderEdit.Text);
 
 //      WriteBool(SAutoCobrarAfiliacion, CobrarAfiliacionChk.Checked);
 

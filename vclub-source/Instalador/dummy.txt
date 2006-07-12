@@ -1,0 +1,1 @@
+Contiene los archovs instaladores generados por los scripts automticos

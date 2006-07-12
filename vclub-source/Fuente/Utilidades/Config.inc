@@ -19,10 +19,9 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config.inc,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: Config.inc,v 1.2 2006/07/10 21:39:49 ranametal Exp $ }
 
-
-{$DEFINE VCLUB_CUSTOM_BUILD_VIDEO_CENTRO}
+{$DEFINE VCLUB_OFFICIAL_BUILD}
 
 //  Habilita el uso de MS Word como motor de impresión, si no se define
 //   se usará solo el método HTML

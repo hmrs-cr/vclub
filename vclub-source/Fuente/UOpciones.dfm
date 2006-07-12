@@ -188,11 +188,8 @@ object OpcionesFrm: TOpcionesFrm
           Width = 15
           Height = 21
           Associate = AADCEdit
-          Min = 0
           Max = 32767
-          Position = 0
           TabOrder = 7
-          Wrap = False
         end
         object StaticText9: TStaticText
           Left = 8
@@ -216,11 +213,8 @@ object OpcionesFrm: TOpcionesFrm
           Width = 15
           Height = 21
           Associate = Edit1
-          Min = 0
           Max = 32767
-          Position = 0
           TabOrder = 10
-          Wrap = False
         end
         object StaticText10: TStaticText
           Left = 227
@@ -523,10 +517,7 @@ object OpcionesFrm: TOpcionesFrm
             Width = 15
             Height = 21
             Associate = DiasEdt
-            Min = 0
-            Position = 0
             TabOrder = 5
-            Wrap = False
           end
         end
         object NewGroupBox2: TNewGroupBox
@@ -676,7 +667,7 @@ object OpcionesFrm: TOpcionesFrm
         end
         object rgPrint: TRadioGroup
           Left = 8
-          Top = 160
+          Top = 152
           Width = 225
           Height = 89
           Font.Charset = DEFAULT_CHARSET
@@ -697,10 +688,7 @@ object OpcionesFrm: TOpcionesFrm
           Width = 15
           Height = 21
           Associate = AnchoEdt
-          Min = 0
-          Position = 0
           TabOrder = 6
-          Wrap = False
         end
         object StaticText1: TStaticText
           Left = 8
@@ -712,6 +700,27 @@ object OpcionesFrm: TOpcionesFrm
             'Para que los cambios tengan efecto debe cerrar y volver a abrir ' +
             'HM VClub'
           TabOrder = 7
+        end
+        object GroupBox1: TGroupBox
+          Left = 8
+          Top = 253
+          Width = 345
+          Height = 108
+          Hint = 
+            'Las l'#237'neas que ingrese aqu'#237' se imprimen debajo del encabezado pr' +
+            'incipal. Los caracteres  "%d" son reemplazados por el n'#250'mero de ' +
+            'de secuencia de la factura.'
+          Caption = 'Encabezado'
+          TabOrder = 8
+          object FactHeaderEdit: TMemo
+            Left = 8
+            Top = 20
+            Width = 329
+            Height = 81
+            ScrollBars = ssBoth
+            TabOrder = 0
+            WordWrap = False
+          end
         end
       end
       object UpdateTabSheet: TTabSheet
@@ -740,11 +749,8 @@ object OpcionesFrm: TOpcionesFrm
           Width = 15
           Height = 21
           Associate = AutoUpdateEdt
-          Min = 0
           Max = 365
-          Position = 0
           TabOrder = 2
-          Wrap = False
         end
         object StaticText13: TStaticText
           Left = 282
@@ -819,10 +825,7 @@ object OpcionesFrm: TOpcionesFrm
           Width = 15
           Height = 21
           Associate = FlushLimitEdt
-          Min = 0
-          Position = 0
           TabOrder = 3
-          Wrap = False
         end
         object StaticText12: TStaticText
           Left = 8
@@ -853,7 +856,6 @@ object OpcionesFrm: TOpcionesFrm
           Min = 1
           Position = 1
           TabOrder = 6
-          Wrap = False
         end
         object AutoBackupEdt: TEdit
           Left = 128
@@ -885,8 +887,6 @@ object OpcionesFrm: TOpcionesFrm
     Font.Name = 'MS Sans Serif'
     Font.Style = []
     Device = fdPrinter
-    MinFontSize = 0
-    MaxFontSize = 0
     Left = 496
   end
 end

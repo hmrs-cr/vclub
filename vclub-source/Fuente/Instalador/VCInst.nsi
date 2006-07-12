@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.26.2.15 2005/05/09 21:38:32 hm Exp $
+; $Id: VCInst.nsi,v 1.1 2005/08/11 19:47:49 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
@@ -37,8 +37,8 @@
   !system "echo rem Por favor NO editar. Este archivo es generado automaticamente. > zipsource.bat"
   !system "echo cd ..\..\Instalador >> zipsource.bat"
   !system "echo start /w ${SOURCE_EXE_NAME} /S >> zipsource.bat"
-  !system "echo 7za a -ttar ${SOURCE_INSTDIR}.tar -r ${SOURCE_INSTDIR}/* >> zipsource.bat"
-  !system "echo 7za a -tbzip2 ${SOURCE_INSTDIR}.tar.bz2 -r ${SOURCE_INSTDIR}.tar >> zipsource.bat"
+  !system "echo 7z a -ttar ${SOURCE_INSTDIR}.tar -r ${SOURCE_INSTDIR}/* >> zipsource.bat"
+  !system "echo 7z a -tbzip2 ${SOURCE_INSTDIR}.tar.bz2 -r ${SOURCE_INSTDIR}.tar >> zipsource.bat"
   !system "echo del ${SOURCE_INSTDIR}.tar >> zipsource.bat"
   !system "echo deltree /y ${SOURCE_INSTDIR} >> zipsource.bat"
   !system "zipsource.bat"

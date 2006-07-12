@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.22.2.6 2005/05/09 21:38:25 hm Exp $ }
+{ $Id: UCobrar.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -137,7 +137,7 @@ function GetPeliculaMulta(const PeliculaId: string; const Devolucion: TDate): Do
 implementation
 
 uses Printers, UModulo, UOpciones, UPrinsipal, HMConsts, ShellAPI,
-  HMRegistry, VClubConsts;
+  HMRegistry, VClubConsts, IniFiles;
 
 {$R *.DFM}
 
@@ -248,6 +248,17 @@ end;
 var
   gPrintFontInited: Boolean = False;
 
+function GetFactNum: integer;
+begin
+  with TIniFile.Create(IncludeTrailingPathDelimiter(DataDir) + 'settings.conf') do
+  try
+     Result := ReadInteger('FactSetttings', 'FactConta', 0);
+     WriteInteger('FactSetttings', 'FactConta', Result + 1);
+  finally
+    Free;
+  end;
+end;
+
 procedure InitPrinterFont;
 begin
   if not gPrintFontInited then
@@ -291,6 +302,12 @@ begin
   try
     Strs.Add(UpperCase(CentrarStr(VC2MainForm.Caption)));
     Strs.Add(CentrarStr(DateToStr(Date) + ' - ' + TimeToStr(Time)));
+    Strs.Add('');
+    try
+      Strs.Add(Format(Reg.ReadString(soptFacHeader, sDefaultFactHeader), [GetFactNum]));
+    except
+      // nada
+    end;
     Strs.Add('');
     Strs.Add(Modulo.tblClientesNombre.Value + ' (' + Modulo.tblClientesCarned.Value + ')');
     Strs.Add(StringOfChar('-', Ancho));

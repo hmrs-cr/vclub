@@ -26,7 +26,6 @@ object CobrarFrm: TCobrarFrm
     Width = 409
     Height = 193
     ActivePage = SinPagarPage
-    TabIndex = 0
     TabOrder = 5
     object SinPagarPage: TTabSheet
       Caption = 'Pel'#237'culas sin pagar'
@@ -241,7 +240,7 @@ object CobrarFrm: TCobrarFrm
     object Label1: TStaticText
       Left = 16
       Top = 72
-      Width = 152
+      Width = 151
       Height = 17
       Caption = 'Sub total:                       '
       Font.Charset = DEFAULT_CHARSET
@@ -255,7 +254,7 @@ object CobrarFrm: TCobrarFrm
     object Label4: TStaticText
       Left = 16
       Top = 128
-      Width = 140
+      Width = 139
       Height = 17
       Caption = '&Porcentaje descuento:'
       FocusControl = DescuentoEdt
@@ -270,7 +269,7 @@ object CobrarFrm: TCobrarFrm
     object Label5: TStaticText
       Left = 224
       Top = 131
-      Width = 18
+      Width = 17
       Height = 20
       Caption = '%'
       Font.Charset = DEFAULT_CHARSET
@@ -284,7 +283,7 @@ object CobrarFrm: TCobrarFrm
     object Label7: TStaticText
       Left = 16
       Top = 160
-      Width = 158
+      Width = 157
       Height = 17
       Caption = 'P&aga con                       '
       FocusControl = PagaConEdt
@@ -299,7 +298,7 @@ object CobrarFrm: TCobrarFrm
     object Label6: TStaticText
       Left = 16
       Top = 208
-      Width = 85
+      Width = 84
       Height = 17
       Caption = 'Total a pagar:'
       Font.Charset = DEFAULT_CHARSET
@@ -313,7 +312,7 @@ object CobrarFrm: TCobrarFrm
     object TotalAPagarLbl: TStaticText
       Left = 184
       Top = 208
-      Width = 92
+      Width = 91
       Height = 17
       Caption = 'TotalAPagarLbl'
       Font.Charset = DEFAULT_CHARSET
@@ -327,7 +326,7 @@ object CobrarFrm: TCobrarFrm
     object Label8: TStaticText
       Left = 16
       Top = 232
-      Width = 50
+      Width = 49
       Height = 17
       Caption = 'Cambio:'
       Font.Charset = DEFAULT_CHARSET
@@ -355,7 +354,7 @@ object CobrarFrm: TCobrarFrm
     object Label2: TStaticText
       Left = 16
       Top = 96
-      Width = 152
+      Width = 151
       Height = 17
       Caption = 'Monto extra:                   '
       FocusControl = DescuentoEdt
@@ -370,7 +369,7 @@ object CobrarFrm: TCobrarFrm
     object Label3: TStaticText
       Left = 16
       Top = 24
-      Width = 63
+      Width = 62
       Height = 17
       Caption = 'Concepto:'
       Font.Charset = DEFAULT_CHARSET

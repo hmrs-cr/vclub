@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: Config.nsh,v 1.19.2.13 2005/05/30 17:31:29 hm Exp $
+; $Id: Config.nsh,v 1.1 2005/08/11 19:47:49 ranametal Exp $
 
 !macro VCLUB_DEFINE DEFINE_NAME DEFINE_VAL
   !ifndef "${DEFINE_NAME}"
@@ -27,8 +27,8 @@
 
 !insertmacro VCLUB_DEFINE NOMBREPROD "VClub"
 !insertmacro VCLUB_DEFINE VERMAY "4" # de version MAYOR
-!insertmacro VCLUB_DEFINE VERMIN "7" # de version menor
-!insertmacro VCLUB_DEFINE VERREV "1" # de revision
+!insertmacro VCLUB_DEFINE VERMIN "8" # de version menor
+!insertmacro VCLUB_DEFINE VERREV "0" # de revision
 !insertmacro VCLUB_DEFINE VERSION "${VERMAY}.${VERMIN}.${VERREV}"
 !insertmacro VCLUB_DEFINE EXE_NAME "vclub-${VERMAY}-${VERMIN}-${VERREV}.exe"
 !insertmacro VCLUB_DEFINE SOURCE_EXE_NAME "vclub-${VERMAY}-${VERMIN}-${VERREV}-src.exe"
