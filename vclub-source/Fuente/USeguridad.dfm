@@ -16,7 +16,6 @@ object SeguridadFrm: TSeguridadFrm
   Position = poScreenCenter
   OnCloseQuery = FormCloseQuery
   OnCreate = FormCreate
-  OnMouseMove = FormMouseMove
   PixelsPerInch = 96
   TextHeight = 13
   object Button1: TButton

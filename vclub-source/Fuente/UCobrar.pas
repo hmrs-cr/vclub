@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.2 2006/07/12 21:13:35 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.3 2006/07/17 21:30:00 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -746,14 +746,17 @@ begin
     qrySinPagar.Open;
     qryMultasSinPagar.Open;
 
+
     MultasSinPagarPage.TabVisible := (qryMultasSinPagar.RecordCount > 0);
     SinPagarPage.TabVisible := (qrySinPagar.RecordCount > 0);
     if SinPagarPage.TabVisible then
       PageControl.ActivePage := SinPagarPage
     else if MultasSinPagarPage.TabVisible then
       PageControl.ActivePage := MultasSinPagarPage
-    else
+    else begin
+      TotalCompraEdt.ReadOnly := False;
       PageControl.ActivePage := nil;
+    end;
 
     if Reg.ReadBool(SClassicCobroWin, False) or ((qrySinPagar.RecordCount = 0) and
       (qryMultasSinPagar.RecordCount = 0)) then

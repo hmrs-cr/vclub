@@ -113,8 +113,8 @@ RootDir=
 IncludeVerInfo=1
 AutoIncBuild=0
 MajorVer=4
-MinorVer=7
-Release=1
+MinorVer=9
+Release=0
 Build=0
 Debug=0
 PreRelease=0
@@ -126,13 +126,13 @@ CodePage=1252
 [Version Info Keys]
 CompanyName=Hector Mauricio Rodriguez
 FileDescription=Base de datos para Video Clubs
-FileVersion=4.7.1.0
+FileVersion=4.9.0.0
 InternalName=
 LegalCopyright=(c) 2002-2005 Hector Mauricio Rodriguez
 LegalTrademarks=
 OriginalFilename=VClub2.exe
 ProductName=HM VClub
-ProductVersion=4.7.1
+ProductVersion=4.9.0
 [HistoryLists\hlUnitAliases]
 Count=1
 Item0=WinTypes=Windows;WinProcs=Windows;DbiTypes=BDE;DbiProcs=BDE;DbiErrs=BDE;

@@ -28,7 +28,7 @@ unit USeguridad;
   y que investigue un poco el código le sera muy fácil romper la "seguridad"
 }
 
-{ $Id: USeguridad.pas,v 1.2 2006/07/10 21:39:49 ranametal Exp $ }
+{ $Id: USeguridad.pas,v 1.3 2006/07/17 21:30:00 ranametal Exp $ }
 
 interface
 
@@ -76,8 +76,6 @@ type
     SecOptinsList: TListView;
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure EncryptDBChkClick(Sender: TObject);
-    procedure FormMouseMove(Sender: TObject; Shift: TShiftState; X,
-      Y: Integer);
     procedure FormCreate(Sender: TObject);
   private
     { Private declarations }
@@ -363,13 +361,6 @@ begin
   end else
     DBPdxPasswordEdt.ParentColor := True;
 end;
-
-procedure TSeguridadFrm.FormMouseMove(Sender: TObject; Shift: TShiftState;
-  X, Y: Integer);
-begin
-  Caption := IntToStr(SecOptinsList.Items.Count)
-end;
-
 
 procedure TSeguridadFrm.FormCreate(Sender: TObject);
 var
