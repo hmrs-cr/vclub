@@ -19,7 +19,12 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config.inc,v 1.2 2006/07/10 21:39:49 ranametal Exp $ }
+{ $Id: Config.inc,v 1.3 2006/07/12 21:13:35 ranametal Exp $ }
+
+
+// Para compilar ELIMINAR LA SIGUIE LINEA:
+{$I mincs.inc}
+
 
 {$DEFINE VCLUB_OFFICIAL_BUILD}
 
@@ -39,7 +44,7 @@
 // http://prdownloads.sourceforge.net/synedit/SynEdit1.0.zip?download esto porque es
 // mas pequeña que las versiones posteriores.). Pero sino tiene SynEdit o sin desea usarlo
 // Debe quitar esta la siguiente línea:
-{$DEFINE VCLUB_USE_SYNEDIT}
+{x$DEFINE VCLUB_USE_SYNEDIT}
 
 {$IFDEF VCLUB_USE_SYNEDIT}
    // Si se usa una version reciente de SynEdit (por ejemplo alguna CVS)

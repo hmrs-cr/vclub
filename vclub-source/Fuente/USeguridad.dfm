@@ -1,6 +1,6 @@
 object SeguridadFrm: TSeguridadFrm
-  Left = 315
-  Top = 121
+  Left = 401
+  Top = 186
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Opciones de seguridad'
@@ -16,6 +16,7 @@ object SeguridadFrm: TSeguridadFrm
   Position = poScreenCenter
   OnCloseQuery = FormCloseQuery
   OnCreate = FormCreate
+  OnMouseMove = FormMouseMove
   PixelsPerInch = 96
   TextHeight = 13
   object Button1: TButton
@@ -168,52 +169,12 @@ object SeguridadFrm: TSeguridadFrm
             Caption = 'Marque las opciones que pueden ser realizadas por el operador:'
             TabOrder = 0
           end
-          object DoBackupChk: TCheckBox
-            Left = 32
-            Top = 48
-            Width = 257
-            Height = 17
-            Caption = 'Hacer copias de seguridad.'
-            TabOrder = 1
-          end
-          object RestoreBackupChk: TCheckBox
-            Left = 32
-            Top = 72
-            Width = 257
-            Height = 17
-            Caption = 'Restaurar copias de seguridad.'
-            TabOrder = 2
-          end
-          object AddDeudasChk: TCheckBox
-            Left = 32
-            Top = 96
-            Width = 257
-            Height = 17
-            Caption = 'Agregar deudas de clientes.'
-            TabOrder = 3
-          end
-          object DelDeudasChk: TCheckBox
-            Left = 32
-            Top = 120
-            Width = 249
-            Height = 17
-            Caption = 'Eliminar deudas de clientes.'
-            TabOrder = 4
-          end
-          object ModOpChk: TCheckBox
-            Left = 32
-            Top = 144
-            Width = 249
-            Height = 17
-            Caption = 'Modificar opciones del programa'
-            TabOrder = 5
-          end
           object NewGroupBox5: TNewGroupBox
             Left = 8
             Top = 216
             Width = 281
             Height = 105
-            TabOrder = 6
+            TabOrder = 1
             object EncryptDBChk: TCheckBox
               Left = 8
               Top = 0
@@ -245,13 +206,36 @@ object SeguridadFrm: TSeguridadFrm
               TabOrder = 2
             end
           end
-          object OpModificaFechaDevolucionChk: TCheckBox
-            Left = 32
-            Top = 168
-            Width = 257
-            Height = 17
-            Caption = 'Modificar la fecha de devoluci'#243'n de las pel'#237'culas'
-            TabOrder = 7
+          object SecOptinsList: TListView
+            Left = 8
+            Top = 40
+            Width = 281
+            Height = 161
+            Checkboxes = True
+            Columns = <
+              item
+                Width = 277
+              end>
+            Items.Data = {
+              CF0100000900000000000000FFFFFFFFFFFFFFFF00000000000000001A486163
+              657220636F70696173206465207365677572696461642E00000000FFFFFFFFFF
+              FFFFFF00000000000000001E52657374617572617220636F7069617320646520
+              7365677572696461642E00000000FFFFFFFFFFFFFFFF00000000000000001B41
+              6772656761722064657564617320646520636C69656E7465732E00000000FFFF
+              FFFFFFFFFFFF00000000000000001C456C696D696E6172206465756461732064
+              6520636C69656E7465732E00000000FFFFFFFFFFFFFFFF00000000000000001F
+              4D6F64696669636172206F7063696F6E65732064656C2070726F6772616D6100
+              000000FFFFFFFFFFFFFFFF0000000000000000314D6F64696669636172206C61
+              206665636861206465206465766F6C756369F36E206465206C61732070656CED
+              63756C617300000000FFFFFFFFFFFFFFFF00000000000000001E4D6F64696669
+              63617220737562746F74616C657320646520636F62726F2E00000000FFFFFFFF
+              FFFFFFFF00000000000000001A4D6F64696669636172206D6F6E746F73206465
+              206D756C74612E00000000FFFFFFFFFFFFFFFF00000000000000001341706C69
+              636172206465736375656E746F732E}
+            ReadOnly = True
+            ShowColumnHeaders = False
+            TabOrder = 2
+            ViewStyle = vsReport
           end
         end
         object TabSheet3: TTabSheet

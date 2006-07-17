@@ -1,6 +1,6 @@
 object CobrarFrm: TCobrarFrm
-  Left = 297
-  Top = 5
+  Left = 164
+  Top = 8
   HelpContext = 50
   BorderStyle = bsDialog
   BorderWidth = 8

@@ -28,7 +28,7 @@ unit USeguridad;
   y que investigue un poco el código le sera muy fácil romper la "seguridad"
 }
 
-{ $Id: USeguridad.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: USeguridad.pas,v 1.2 2006/07/10 21:39:49 ranametal Exp $ }
 
 interface
 
@@ -65,11 +65,6 @@ type
     NewGroupBox4: TNewGroupBox;
     TabSheet5: TTabSheet;
     StaticText1: TStaticText;
-    DoBackupChk: TCheckBox;
-    RestoreBackupChk: TCheckBox;
-    AddDeudasChk: TCheckBox;
-    DelDeudasChk: TCheckBox;
-    ModOpChk: TCheckBox;
     NewGroupBox5: TNewGroupBox;
     EncryptDBChk: TCheckBox;
     StaticText2: TStaticText;
@@ -78,14 +73,15 @@ type
     PeliculasFieldList: TListView;
     StaticText3: TStaticText;
     StaticText4: TStaticText;
-    OpModificaFechaDevolucionChk: TCheckBox;
+    SecOptinsList: TListView;
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
-    procedure FormCreate(Sender: TObject);
     procedure EncryptDBChkClick(Sender: TObject);
+    procedure FormMouseMove(Sender: TObject; Shift: TShiftState; X,
+      Y: Integer);
+    procedure FormCreate(Sender: TObject);
   private
     { Private declarations }
   public
-    { Public declarations }
   end;
 
 
@@ -116,7 +112,10 @@ type
     ClientesModFields: TSetOfInteger;
     PeliculasModFields: TSetOfInteger;
     OpModificaFechaDevolucion: Boolean;
-    Dummy: String[64];
+    OpChanSubTotal: Boolean;
+    OpChanMulta: Boolean;
+    OpApDesc: Boolean;
+    Dummy: String[61];
   end;
 
 var
@@ -140,6 +139,9 @@ var
       ClientesModFields: [];
       PeliculasModFields: [];
       OpModificaFechaDevolucion: True;
+      OpChanSubTotal: False;
+      OpChanMulta: False;
+      OpApDesc: False;
       Dummy: '');
 
 function SaveSequirityOptions: Boolean;
@@ -311,12 +313,16 @@ begin
     SequirityOptions.PasswordToStart := SolicitarClaveChk.Checked;
     SequirityOptions.StartAsAdmin := AdminChk.Checked;
 
-    SequirityOptions.OpDoBackup := DoBackupChk.Checked;
-    SequirityOptions.OpRestoreBackup := RestoreBackupChk.Checked;
-    SequirityOptions.OpAddDeudas := AddDeudasChk.Checked;
-    SequirityOptions.OpDelDeudas := DelDeudasChk.Checked;
-    SequirityOptions.OpModOpciones := ModOpChk.Checked;
-    SequirityOptions.OpModificaFechaDevolucion := OpModificaFechaDevolucionChk.Checked;
+    SequirityOptions.OpDoBackup := SecOptinsList.Items[0].Checked;
+    SequirityOptions.OpRestoreBackup := SecOptinsList.Items[1].Checked;
+    SequirityOptions.OpAddDeudas := SecOptinsList.Items[2].Checked;
+    SequirityOptions.OpDelDeudas := SecOptinsList.Items[3].Checked;
+    SequirityOptions.OpModOpciones := SecOptinsList.Items[4].Checked;
+    SequirityOptions.OpModificaFechaDevolucion := SecOptinsList.Items[5].Checked;
+    SequirityOptions.OpChanSubTotal := SecOptinsList.Items[6].Checked;
+    SequirityOptions.OpChanMulta := SecOptinsList.Items[7].Checked;
+    SequirityOptions.OpApDesc := SecOptinsList.Items[8].Checked;
+
 
     if EncryptDBChk.Checked then
       SequirityOptions.DBPdxPassword := DBPdxPasswordEdt.Text
@@ -344,6 +350,26 @@ begin
     CanClose := True;
   end;
 end;
+
+procedure TSeguridadFrm.EncryptDBChkClick(Sender: TObject);
+begin
+  StaticText2.Enabled := EncryptDBChk.Checked;
+  DBPdxPasswordEdt.Enabled := EncryptDBChk.Checked;
+  if DBPdxPasswordEdt.Enabled then
+  begin
+    DBPdxPasswordEdt.Color := clWindow;
+    if (PageControl1.ActivePageIndex = 1) and (PageControl2.ActivePageIndex = 0) then
+      DBPdxPasswordEdt.SetFocus;
+  end else
+    DBPdxPasswordEdt.ParentColor := True;
+end;
+
+procedure TSeguridadFrm.FormMouseMove(Sender: TObject; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  Caption := IntToStr(SecOptinsList.Items.Count)
+end;
+
 
 procedure TSeguridadFrm.FormCreate(Sender: TObject);
 var
@@ -390,29 +416,20 @@ begin
   OpAddPelisChk.Checked := SequirityOptions.OpAgregaPeliculas;
   OpDelPelisChk.Checked := SequirityOptions.OpBorraPeliculas;
 
-  DoBackupChk.Checked := SequirityOptions.OpDoBackup;
-  RestoreBackupChk.Checked :=  SequirityOptions.OpRestoreBackup;
-  AddDeudasChk.Checked := SequirityOptions.OpAddDeudas;
-  DelDeudasChk.Checked := SequirityOptions.OpDelDeudas;
-  ModOpChk.Checked := SequirityOptions.OpModOpciones;
-  OpModificaFechaDevolucionChk.Checked := SequirityOptions.OpModificaFechaDevolucion;
+  SecOptinsList.HandleNeeded;
+  SecOptinsList.Items[0].Checked := SequirityOptions.OpDoBackup;
+  SecOptinsList.Items[1].Checked := SequirityOptions.OpRestoreBackup;
+  SecOptinsList.Items[2].Checked := SequirityOptions.OpAddDeudas;
+  SecOptinsList.Items[3].Checked := SequirityOptions.OpDelDeudas;
+  SecOptinsList.Items[4].Checked := SequirityOptions.OpModOpciones;
+  SecOptinsList.Items[5].Checked := SequirityOptions.OpModificaFechaDevolucion;
+  SecOptinsList.Items[6].Checked := SequirityOptions.OpChanSubTotal;
+  SecOptinsList.Items[7].Checked := SequirityOptions.OpChanMulta;
+  SecOptinsList.Items[8].Checked := SequirityOptions.OpApDesc;
 
   DBPdxPasswordEdt.Text := SequirityOptions.DBPdxPassword;
   EncryptDBChk.Checked := SequirityOptions.DBPdxPassword <> '';
   EncryptDBChkClick(EncryptDBChk);
-end;
-
-procedure TSeguridadFrm.EncryptDBChkClick(Sender: TObject);
-begin
-  StaticText2.Enabled := EncryptDBChk.Checked;
-  DBPdxPasswordEdt.Enabled := EncryptDBChk.Checked;
-  if DBPdxPasswordEdt.Enabled then
-  begin
-    DBPdxPasswordEdt.Color := clWindow;
-    if (PageControl1.ActivePageIndex = 1) and (PageControl2.ActivePageIndex = 0) then
-      DBPdxPasswordEdt.SetFocus;
-  end else
-    DBPdxPasswordEdt.ParentColor := True;
 end;
 
 initialization

@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.2 2006/07/12 21:13:35 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -137,7 +137,7 @@ function GetPeliculaMulta(const PeliculaId: string; const Devolucion: TDate): Do
 implementation
 
 uses Printers, UModulo, UOpciones, UPrinsipal, HMConsts, ShellAPI,
-  HMRegistry, VClubConsts, IniFiles;
+  HMRegistry, VClubConsts, IniFiles, USeguridad;
 
 {$R *.DFM}
 
@@ -402,6 +402,9 @@ begin
   Label1.Caption := Label1.Caption + CurrencyString;
   Label2.Caption := Label2.Caption + CurrencyString;
   Label7.Caption := Label7.Caption + CurrencyString;
+  TotalCompraEdt.ReadOnly := (not EsAdministrador) and (not SequirityOptions.OpChanSubTotal);
+  ExtraEdt.ReadOnly := (not EsAdministrador) and (not SequirityOptions.OpChanMulta);
+  DescuentoEdt.ReadOnly := (not EsAdministrador) and (not SequirityOptions.OpApDesc);
 end;
 
 procedure TCobrarFrm.AceptarBtnClick(Sender: TObject);
