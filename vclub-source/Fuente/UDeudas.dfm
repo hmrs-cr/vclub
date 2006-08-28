@@ -1,6 +1,6 @@
 object DeudasFrm: TDeudasFrm
-  Left = 95
-  Top = 118
+  Left = 175
+  Top = 123
   BorderStyle = bsDialog
   BorderWidth = 8
   ClientHeight = 322
@@ -31,7 +31,6 @@ object DeudasFrm: TDeudasFrm
     Width = 577
     Height = 297
     ActivePage = DeudasSheet
-    TabIndex = 0
     TabOrder = 1
     OnChange = PageControl1Change
     object DeudasSheet: TTabSheet
@@ -207,13 +206,8 @@ object DeudasFrm: TDeudasFrm
           Hint = 
             'Seleccione la fecha|Seleccione la fecha para las pel'#237'culas que d' +
             'esea ver'
-          CalAlignment = dtaLeft
-          Date = 37402.458525463
-          Time = 37402.458525463
-          DateFormat = dfShort
-          DateMode = dmComboBox
-          Kind = dtkDate
-          ParseInput = False
+          Date = 37402.458525463000000000
+          Time = 37402.458525463000000000
           TabOrder = 0
           OnChange = PagosFecha1Change
         end
@@ -233,13 +227,8 @@ object DeudasFrm: TDeudasFrm
           Hint = 
             'Seleccione la fecha|Seleccione la fecha para las pel'#237'culas que d' +
             'esea ver'
-          CalAlignment = dtaLeft
-          Date = 37402.458525463
-          Time = 37402.458525463
-          DateFormat = dfShort
-          DateMode = dmComboBox
-          Kind = dtkDate
-          ParseInput = False
+          Date = 37402.458525463000000000
+          Time = 37402.458525463000000000
           TabOrder = 1
           OnChange = PagosFecha1Change
         end
@@ -357,6 +346,9 @@ object DeudasFrm: TDeudasFrm
     object qryDeudasSelected: TBooleanField
       FieldName = 'Selected'
       Origin = 'VCLUBDB."Deudas.DB".Selected'
+    end
+    object qryDeudasId: TIntegerField
+      FieldName = 'Id'
     end
   end
   object dsDeudas: TDataSource

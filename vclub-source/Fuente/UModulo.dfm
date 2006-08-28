@@ -1,8 +1,8 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 63
-  Top = 71
+  Left = 101
+  Top = 109
   Height = 551
   Width = 711
   object Database: TDatabase
@@ -411,6 +411,10 @@ object Modulo: TModulo
       item
         Name = 'MultaSelected'
         DataType = ftBoolean
+      end
+      item
+        Name = 'ContaIds'
+        DataType = ftMemo
       end>
     IndexDefs = <
       item
@@ -797,6 +801,10 @@ object Modulo: TModulo
     object qryAlquiladasClientesFecha: TDateTimeField
       FieldName = 'Fecha'
       Origin = 'VCLUBDB."Alquiladas.DB".Fecha'
+    end
+    object qryAlquiladasClientesContaIds: TMemoField
+      FieldName = 'ContaIds'
+      BlobType = ftMemo
     end
   end
   object qryAlquiladasPeliculas: TQuery

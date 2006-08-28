@@ -18,9 +18,11 @@ unit UDeudas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UDeudas.pas,v 1.7.2.7 2005/05/09 21:38:25 hm Exp $ }
+{ $Id: UDeudas.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
 
 interface
+
+{$I Config.inc}
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
@@ -66,6 +68,7 @@ type
     ToolButton1: TToolButton;
     ToolButton2: TToolButton;
     AbonoBtn: TButton;
+    qryDeudasId: TIntegerField;
     procedure FormCreate(Sender: TObject);
     procedure CancelarBtnClick(Sender: TObject);
     procedure DeudasGridCellClick(Column: TColumn);
@@ -149,6 +152,27 @@ begin
   MostrarTodasChkClick(MostrarTodasChk);
 end;
 
+procedure UpdateAlquiladaDeudaId(DeudaId, ContaEntryId: Integer);
+begin
+  with TQuery.Create(nil) do
+  try
+    DatabaseName := Modulo.Database.DatabaseName;
+    SQL.Text := Format('SELECT * FROM alquiladas WHERE DeudaId=%d', [DeudaId]);
+    RequestLive := True;
+    Open;
+    if RecordCount > 0 then
+    begin
+      Edit;
+      FieldByName('ContaIds').AsString  := FieldByName('ContaIds').AsString +
+         IntToStr(ContaEntryId) + sLineBreak;
+      Post;
+    end;
+    Close;
+  finally
+    Free;
+  end;
+end;
+
 procedure TDeudasFrm.CancelarBtnClick(Sender: TObject);
 begin
   with TCancelDeudadFrm.Create(Self) do
@@ -158,8 +182,26 @@ begin
     if ShowModal <> mrOK then
       Exit;
 
-    Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
-      StrToFloat(TotalCompraEdt.Text));
+    qryDeudas.DisableControls;
+    try
+      qryDeudas.First;
+      while not qryDeudas.Eof do
+      begin
+        if qryDeudasSelected.Value then
+        begin
+          UpdateAlquiladaDeudaId(qryDeudasId.Value,
+
+         Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
+            qryDeudasMonto.Value));
+          qryDeudas.Next;
+        end;
+      end;
+      qryDeudas.First;
+    finally
+      qryDeudas.EnableControls;
+    end;
+
+
     DeleteSelected;
 
     Self.ModalResult := mrOK;
@@ -392,9 +434,11 @@ begin
   PrintGrid(PagosGrid, Caption);
 end;
 
+
 procedure TDeudasFrm.AbonoBtnClick(Sender: TObject);
 var
   Diff, Abono: Double;
+  ContaEntryId: Integer;
 begin
   with TAbonoDeudasFrm.Create(Self) do
   try
@@ -405,8 +449,6 @@ begin
       Exit;
 
     Abono := StrToFloat(PagaConEdt.Text);
-    Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
-      Abono);
 
     qryDeudas.DisableControls;
     try
@@ -418,6 +460,9 @@ begin
           Diff := qryDeudasMonto.Value - Abono;
           if Diff <= 0 then
           begin
+            ContaEntryId := Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
+               Abono);
+            UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
             Abono := Abono - qryDeudasMonto.Value;
             qryDeudas.Delete;
           end else
@@ -425,6 +470,9 @@ begin
             EditRec(qryDeudas);
             qryDeudasMonto.Value := Diff;
             PostRec(qryDeudas);
+            ContaEntryId := Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
+               Abono);
+            UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
             Break;
           end;
         end else
@@ -443,5 +491,7 @@ begin
   qryPagos.Close;
   qryPagos.Open;
 end;
+
+initialization
 
 end.

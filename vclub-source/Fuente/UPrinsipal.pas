@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.2 2005/12/13 16:23:10 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.3 2006/07/10 21:39:49 ranametal Exp $ }
 
 interface
 
@@ -2573,33 +2573,48 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
   procedure AnularAlquilerPagado;
   var
     NewValue: Double;
+    C: Integer;
   begin
     with Modulo do
     begin
-      if qryAlquiladasClientesContaId.Value <> 0 then
-      begin
-        tblConta.Open;
-        tblConta.DisableControls;
-        tblConta.Filtered := False;
-        try
-          if tblConta.Locate(tblContaId.FieldName, qryAlquiladasClientesContaId.Value, []) then
-          begin
-            NewValue := tblContaIngreso.Value - qryAlquiladasClientesPrecio.Value;
-            if NewValue > 0.0 then
+      tblConta.Open;
+      tblConta.DisableControls;
+      tblConta.Filtered := False;
+      try
+        if qryAlquiladasClientesContaId.Value <> 0 then
+        begin
+            if tblConta.Locate(tblContaId.FieldName, qryAlquiladasClientesContaId.Value, []) then
             begin
-              tblConta.Edit;
-              tblContaIngreso.Value := NewValue;
-              PostRec(tblConta);
-            end else
-              tblConta.Delete;
+              NewValue := tblContaIngreso.Value - qryAlquiladasClientesPrecio.Value;
+              if NewValue > 0.0 then
+              begin
+                tblConta.Edit;
+                tblContaIngreso.Value := NewValue;
+                PostRec(tblConta);
+              end else
+              begin
+                //while tblConta.Locate(tblContaId.FieldName, qryAlquiladasClientesContaId.Value, []) do
+                  tblConta.Delete;
+              end;
+            end;
+        end;// else
+        with TStringList.Create do
+        try
+          Text := qryAlquiladasClientesContaIds.Value;
+          for C := 0 to Count - 1 do
+          begin
+            if tblConta.Locate(tblContaId.FieldName, Strings[C], []) then
+               tblConta.Delete;
           end;
         finally
-          tblConta.EnableControls;
-          tblConta.Filtered := True;
-          if VC2MainForm.AutoCloseTables then
-            tblConta.Close;
+          Free;
         end;
-      end else
+      finally
+            tblConta.EnableControls;
+            tblConta.Filtered := True;
+            if VC2MainForm.AutoCloseTables then
+              tblConta.Close;
+      end;
       if qryAlquiladasClientesDeudaId.Value <> 0 then
       begin
         tblDeudas.Open;
@@ -2613,7 +2628,8 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
             PostRec(tblDeudas);
           end else
           begin
-            tblDeudas.Delete;
+            //while tblDeudas.Locate(tblDeudasId.FieldName, qryAlquiladasClientesDeudaId.Value, []) do
+              tblDeudas.Delete;
             UpdateDeudosos;
             UpdateMorosoLabel;
           end;

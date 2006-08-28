@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.2 2006/07/10 22:51:40 ranametal Exp $ }
 
 interface
 
@@ -148,6 +148,7 @@ type
     tblFormatosMulta: TFloatField;
     tblFormatosFormato: TStringField;
     qryAutorizaFoto: TStringField;
+    qryAlquiladasClientesContaIds: TMemoField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
