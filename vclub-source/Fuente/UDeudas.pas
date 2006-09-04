@@ -18,7 +18,7 @@ unit UDeudas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UDeudas.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UDeudas.pas,v 1.2 2006/08/28 20:50:40 ranametal Exp $ }
 
 interface
 
@@ -182,7 +182,10 @@ begin
     if ShowModal <> mrOK then
       Exit;
 
-    qryDeudas.DisableControls;
+
+    Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
+        StrToFloat(TotalCompraEdt.Text));
+ (*   qryDeudas.DisableControls;
     try
       qryDeudas.First;
       while not qryDeudas.Eof do
@@ -199,7 +202,7 @@ begin
       qryDeudas.First;
     finally
       qryDeudas.EnableControls;
-    end;
+    end;*)
 
 
     DeleteSelected;
