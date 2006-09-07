@@ -18,7 +18,7 @@ unit UDeudas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UDeudas.pas,v 1.2 2006/08/28 20:50:40 ranametal Exp $ }
+{ $Id: UDeudas.pas,v 1.3 2006/09/04 18:53:07 ranametal Exp $ }
 
 interface
 
@@ -440,7 +440,7 @@ end;
 
 procedure TDeudasFrm.AbonoBtnClick(Sender: TObject);
 var
-  Diff, Abono: Double;
+  ContaEntryMonto, SaveDeudasMonto, Diff, Abono: Double;
   ContaEntryId: Integer;
 begin
   with TAbonoDeudasFrm.Create(Self) do
@@ -463,19 +463,26 @@ begin
           Diff := qryDeudasMonto.Value - Abono;
           if Diff <= 0 then
           begin
-            ContaEntryId := Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
-               Abono);
-            UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
-            Abono := Abono - qryDeudasMonto.Value;
-            qryDeudas.Delete;
+             ContaEntryId := Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
+               qryDeudasMonto.Value);
+             UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
+             qryDeudas.Delete;
+             Abono := Abs(Abono - qryDeudasMonto.Value);
+             if Diff = 0 then
+               Break;
           end else
           begin
+            SaveDeudasMonto := qryDeudasMonto.Value;
             EditRec(qryDeudas);
             qryDeudasMonto.Value := Diff;
             PostRec(qryDeudas);
-            ContaEntryId := Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
-               Abono);
-            UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
+            ContaEntryMonto := SaveDeudasMonto - Diff;
+            if ContaEntryMonto > 0 then
+            begin
+              ContaEntryId := Modulo.AddContaEntry('ULTIMO', Modulo.tblClientesCarned.Value,
+                 ContaEntryMonto);
+              UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
+            end;
             Break;
           end;
         end else
