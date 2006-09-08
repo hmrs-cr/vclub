@@ -18,7 +18,7 @@ unit UDeudas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UDeudas.pas,v 1.3 2006/09/04 18:53:07 ranametal Exp $ }
+{ $Id: UDeudas.pas,v 1.4 2006/09/07 19:03:52 ranametal Exp $ }
 
 interface
 
@@ -466,8 +466,8 @@ begin
              ContaEntryId := Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
                qryDeudasMonto.Value);
              UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
+             Abono := (Abono - qryDeudasMonto.Value);
              qryDeudas.Delete;
-             Abono := Abs(Abono - qryDeudasMonto.Value);
              if Diff = 0 then
                Break;
           end else
@@ -479,7 +479,7 @@ begin
             ContaEntryMonto := SaveDeudasMonto - Diff;
             if ContaEntryMonto > 0 then
             begin
-              ContaEntryId := Modulo.AddContaEntry('ULTIMO', Modulo.tblClientesCarned.Value,
+              ContaEntryId := Modulo.AddContaEntry(ConseptoEdt.Text, Modulo.tblClientesCarned.Value,
                  ContaEntryMonto);
               UpdateAlquiladaDeudaId(qryDeudasId.Value, ContaEntryId);
             end;

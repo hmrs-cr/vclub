@@ -94,7 +94,7 @@ OutputDir=..
 UnitOutputDir=
 PackageDLLOutputDir=
 PackageDCPOutputDir=
-SearchPath=Componentes;Utilidades;..\..\Comps\SynEdit1.0\Source
+SearchPath=Componentes;Utilidades;..\..\Comps\SynEdit\Source
 Packages=VCL50;VCLX50;VCLSMP50;QRPT50;VCLDB50;VCLBDE50;VCLDBX50;TEEUI50;TEEDB50;TEE50;TEEQR50;VCLIB50;VCLIE50;INETDB50;INET50;NMFAST50;dclocx50;tb2k_d5;tbx_d5;SynEdit_D5;SYNEDIT_R5;MyComps;MyDBComps
 Conditionals=
 DebugSourceDirs=
@@ -137,8 +137,9 @@ ProductVersion=4.9.0
 Count=1
 Item0=WinTypes=Windows;WinProcs=Windows;DbiTypes=BDE;DbiProcs=BDE;DbiErrs=BDE;
 [HistoryLists\hlSearchPath]
-Count=1
-Item0=Componentes;Utilidades;..\..\Comps\SynEdit1.0\Source
+Count=2
+Item0=Componentes;Utilidades;..\..\Comps\SynEdit\Source
+Item1=Componentes;Utilidades;..\..\Comps\SynEdit1.0\Source
 [HistoryLists\hlOutputDirectorry]
 Count=1
 Item0=..
