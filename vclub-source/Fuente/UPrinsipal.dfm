@@ -1,6 +1,6 @@
 object VC2MainForm: TVC2MainForm
-  Left = 0
-  Top = 0
+  Left = 108
+  Top = 86
   Width = 800
   Height = 572
   Color = clBtnFace
@@ -213,7 +213,7 @@ object VC2MainForm: TVC2MainForm
           Font.Height = -11
           Font.Name = 'MS Sans Serif'
           Font.Style = []
-          Options = [dgTitles, dgColLines, dgTabs, dgRowSelect, dgAlwaysShowSelection, dgConfirmDelete, dgCancelOnExit]
+          Options = [dgTitles, dgColLines, dgTabs, dgRowSelect, dgAlwaysShowSelection, dgConfirmDelete, dgCancelOnExit, dgMultiSelect]
           ParentFont = False
           PopupMenu = AlquiladasPeliculasPopup
           ReadOnly = True
@@ -476,7 +476,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -503,10 +503,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas

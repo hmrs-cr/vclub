@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.3 2006/07/17 21:30:00 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.4 2006/07/17 22:04:54 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -151,6 +151,8 @@ Begin
   with TCobrarFrm.Create(nil) do
   Try
     Prepare(aConsepto, aMonto);
+    if TotalAPagar = 0 then
+      Exit;
     Result := ShowModal;
   Finally
     Free;

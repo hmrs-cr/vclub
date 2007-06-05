@@ -19,14 +19,14 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config.inc,v 1.3 2006/07/12 21:13:35 ranametal Exp $ }
+{ $Id: Config.inc,v 1.4 2006/07/17 21:30:02 ranametal Exp $ }
 
 
 // Para compilar ELIMINAR LA SIGUIE LINEA:
-{$I mincs.inc}
+{.$I mincs.inc}
 
 
-{$DEFINE VCLUB_OFFICIAL_BUILD}
+{$DEFINE VCLUB_CUSTOM_BUILD_VIDEO_CENTRO}
 
 //  Habilita el uso de MS Word como motor de impresión, si no se define
 //   se usará solo el método HTML

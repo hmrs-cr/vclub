@@ -1,3 +1,56 @@
+{$A8,B-,C+,D+,E-,F-,G+,H+,I+,J+,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1}
+{$MINSTACKSIZE $00004000}
+{$MAXSTACKSIZE $00100000}
+{$IMAGEBASE $00400000}
+{$APPTYPE GUI}
+{$WARN SYMBOL_DEPRECATED ON}
+{$WARN SYMBOL_LIBRARY ON}
+{$WARN SYMBOL_PLATFORM ON}
+{$WARN UNIT_LIBRARY ON}
+{$WARN UNIT_PLATFORM ON}
+{$WARN UNIT_DEPRECATED ON}
+{$WARN HRESULT_COMPAT ON}
+{$WARN HIDING_MEMBER ON}
+{$WARN HIDDEN_VIRTUAL ON}
+{$WARN GARBAGE ON}
+{$WARN BOUNDS_ERROR ON}
+{$WARN ZERO_NIL_COMPAT ON}
+{$WARN STRING_CONST_TRUNCED ON}
+{$WARN FOR_LOOP_VAR_VARPAR ON}
+{$WARN TYPED_CONST_VARPAR ON}
+{$WARN ASG_TO_TYPED_CONST ON}
+{$WARN CASE_LABEL_RANGE ON}
+{$WARN FOR_VARIABLE ON}
+{$WARN CONSTRUCTING_ABSTRACT ON}
+{$WARN COMPARISON_FALSE ON}
+{$WARN COMPARISON_TRUE ON}
+{$WARN COMPARING_SIGNED_UNSIGNED ON}
+{$WARN COMBINING_SIGNED_UNSIGNED ON}
+{$WARN UNSUPPORTED_CONSTRUCT ON}
+{$WARN FILE_OPEN ON}
+{$WARN FILE_OPEN_UNITSRC ON}
+{$WARN BAD_GLOBAL_SYMBOL ON}
+{$WARN DUPLICATE_CTOR_DTOR ON}
+{$WARN INVALID_DIRECTIVE ON}
+{$WARN PACKAGE_NO_LINK ON}
+{$WARN PACKAGED_THREADVAR ON}
+{$WARN IMPLICIT_IMPORT ON}
+{$WARN HPPEMIT_IGNORED ON}
+{$WARN NO_RETVAL ON}
+{$WARN USE_BEFORE_DEF ON}
+{$WARN FOR_LOOP_VAR_UNDEF ON}
+{$WARN UNIT_NAME_MISMATCH ON}
+{$WARN NO_CFG_FILE_FOUND ON}
+{$WARN MESSAGE_DIRECTIVE ON}
+{$WARN IMPLICIT_VARIANTS ON}
+{$WARN UNICODE_TO_LOCALE ON}
+{$WARN LOCALE_TO_UNICODE ON}
+{$WARN IMAGEBASE_MULTIPLE ON}
+{$WARN SUSPICIOUS_TYPECAST ON}
+{$WARN PRIVATE_PROPACCESSOR ON}
+{$WARN UNSAFE_TYPE OFF}
+{$WARN UNSAFE_CODE OFF}
+{$WARN UNSAFE_CAST OFF}
 unit UPrinsipal;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
@@ -20,7 +73,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.3 2006/07/10 21:39:49 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.4 2006/08/28 20:50:40 ranametal Exp $ }
 
 interface
 
@@ -2254,6 +2307,7 @@ end;
 procedure TVC2MainForm.CobrarCommandExecute(Sender: TObject);
 begin
   CheckNoBasia(Modulo.tblClientes, SNoLista);
+//  CheckNoBasia(Modulo.qryAlquiladasClientes);
   with Modulo do
   begin
     qryAlquiladasClientes.DisableControls;
@@ -2966,6 +3020,8 @@ end;
 procedure TVC2MainForm.Cambiarfechadedevolucin1Click(Sender: TObject);
 var
   Fecha: TDate;
+  Current: TBookmark;
+  C: Integer;
 begin
   if (not SequirityOptions.OpModificaFechaDevolucion) then
     CheckIfAdmin;
@@ -2979,9 +3035,28 @@ begin
   Fecha := Modulo.qryAlquiladasClientesDevolucion.Value;
   if SeleccionarFecha(Fecha) then
   begin
-    Modulo.qryAlquiladasClientes.Edit;
-    Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
-    Modulo.qryAlquiladasClientes.Post;
+    if PeliculasGrd.SelectedRows.Count > 1 then
+    begin
+      Current := Modulo.qryAlquiladasClientes.GetBookmark;
+      Modulo.qryAlquiladasClientes.DisableControls;
+      try
+        for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+        begin
+          Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
+          Modulo.qryAlquiladasClientes.Edit;
+          Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
+          Modulo.qryAlquiladasClientes.Post;
+        end;
+      finally
+        Modulo.qryAlquiladasClientes.GotoBookmark(Current);
+        Modulo.qryAlquiladasClientes.EnableControls;
+      end;
+    end else
+    begin
+      Modulo.qryAlquiladasClientes.Edit;
+      Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
+      Modulo.qryAlquiladasClientes.Post;
+    end;
     UpdateMorosoLabel;
   end;
 end;
