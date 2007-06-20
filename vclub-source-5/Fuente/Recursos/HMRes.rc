@@ -1,0 +1,5 @@
+Script RCDATA "Backup.nsi"
+RESPICON ICON "backupicon.ico"
+REBUILDER ICON "rebuilder.ico"
+WORLD ICON "Communication.ico"
+TOOLIMAGES BITMAP "ToolImages.bmp"

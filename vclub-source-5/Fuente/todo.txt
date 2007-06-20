@@ -1,0 +1,14 @@
+En un futuro próximo (cosas que yo puedo hacer ahora)
+
+	Imprimir un verdadero tickete de caja (no como la cochinada que hace ahora)
+	Uso de dispositivos externos como cajas de dinero, etc.
+	Escribir documentación para usuarios (espero voluntarios) y desarrolladores.
+
+En un futuro lejano (cosas que ahora no puedo hacer por falta de herramientas y que haré 
+hasta que actualice mis herramientas de desarrollo (acepto donaciones :) )
+
+	Portar el programa a versiones recientes de Delphi.
+	Cambiar la BDE por MySQL o algún otro servidor de base de datos libre.
+	Portarlo a Linux usando Kylix
+
+$Id: todo.txt,v 1.1 2005/08/11 19:47:50 ranametal Exp $
