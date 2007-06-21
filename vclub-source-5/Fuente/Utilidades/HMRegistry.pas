@@ -24,7 +24,7 @@ unit HMRegistry;
   VClub a Linux :)
 }
 
-{ $Id: HMRegistry.pas,v 1.2 2006/07/10 21:39:49 ranametal Exp $ }
+{ $Id: HMRegistry.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
 
 interface
 
@@ -74,7 +74,7 @@ type
 
 const
 {$IFNDEF VCLUB_USE_INIFILES}
-  regKey = 'Software\HM Software\VClub';
+  regKey = 'Software\HM Software\VClub\v5';
 {$ENDIF}  
   MaxMRU = 7;
 

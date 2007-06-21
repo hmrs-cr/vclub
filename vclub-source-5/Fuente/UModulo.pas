@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.3 2006/08/28 20:50:40 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.1 2007/06/20 23:05:31 ranametal Exp $ }
 
 interface
 
@@ -533,9 +533,13 @@ begin
       DBConnection.HostName := ReadString(srDBHostName,  DBConnection.HostName);
       DBConnection.User := ReadString(srDBUserName, DBConnection.User);
       DBConnection.Password := ReadString(srDBPassword, DBConnection.Password);
-      DBConnection.Database := ReadString(srDBDatabaseName, DBConnection.Database);
       DBConnection.Port := ReadInteger(srDBPort, DBConnection.Port);
       DBConnection.Protocol := ReadString(srDBDriver, DBConnection.Protocol);
+      if DBConnection.Protocol = 'sqlite-3' then
+        DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
+          IncludeTrailingPathDelimiter(DataBaseDir) + 'hmvclub.s3db')
+      else
+        DBConnection.Database := ReadString(srDBDatabaseNameMySQL, DBConnection.Database);
     end;
     DBConnection.Connect;
   except

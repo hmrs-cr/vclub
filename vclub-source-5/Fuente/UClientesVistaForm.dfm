@@ -1,8 +1,8 @@
 object ClientesVistaForm: TClientesVistaForm
   Left = 0
   Top = 0
-  Width = 443
-  Height = 277
+  Width = 722
+  Height = 405
   HorzScrollBar.Tracking = True
   VertScrollBar.Tracking = True
   Align = alClient
@@ -32,7 +32,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label1: TStaticText
     Left = 200
     Top = 8
-    Width = 53
+    Width = 52
     Height = 17
     Caption = '&Carnet:'
     FocusControl = CarnedEdt
@@ -47,7 +47,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label2: TStaticText
     Left = 195
     Top = 40
-    Width = 59
+    Width = 58
     Height = 17
     Caption = '&Nombre:'
     FocusControl = NombreEdt
@@ -62,7 +62,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label3: TStaticText
     Left = 183
     Top = 72
-    Width = 70
+    Width = 69
     Height = 17
     Caption = '&Direcci'#243'n:'
     FocusControl = DireccionEdt
@@ -77,7 +77,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label4: TStaticText
     Left = 198
     Top = 104
-    Width = 55
+    Width = 54
     Height = 17
     Caption = 'C'#233'du&la:'
     FocusControl = CedulaEdt
@@ -92,7 +92,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label5: TStaticText
     Left = 174
     Top = 136
-    Width = 72
+    Width = 71
     Height = 17
     Caption = 'Nacimiento:'
     Font.Charset = DEFAULT_CHARSET
@@ -106,7 +106,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label6: TStaticText
     Left = 520
     Top = 136
-    Width = 66
+    Width = 65
     Height = 17
     Caption = '&Tel'#233'fono:'
     FocusControl = TelefenoEdt
@@ -121,7 +121,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label7: TStaticText
     Left = 8
     Top = 168
-    Width = 49
+    Width = 48
     Height = 17
     Caption = 'N&otas:'
     FocusControl = NotasEdt
@@ -136,7 +136,7 @@ object ClientesVistaForm: TClientesVistaForm
   object Label9: TStaticText
     Left = 536
     Top = 104
-    Width = 50
+    Width = 49
     Height = 17
     Caption = '&E-mail:'
     FocusControl = EmailEdt
@@ -151,7 +151,7 @@ object ClientesVistaForm: TClientesVistaForm
   object MorosoLbl: TStaticText
     Left = 424
     Top = 8
-    Width = 12
+    Width = 11
     Height = 24
     Caption = '*'
     Font.Charset = DEFAULT_CHARSET
@@ -239,7 +239,7 @@ object ClientesVistaForm: TClientesVistaForm
     Width = 161
     Height = 21
     Hint = 'E-mail|Direcci'#243'n de correo electr'#243'nico del cliente'
-    DataField = 'E-mail'
+    DataField = 'Email'
     DataSource = Modulo.dsClientes
     TabOrder = 4
     OnKeyPress = PasarSiguienteControl
@@ -270,22 +270,17 @@ object ClientesVistaForm: TClientesVistaForm
     Width = 153
     Height = 21
     Hint = 'Fecha de nacimiento|Cumplea'#241'os del cliente'
-    CalAlignment = dtaLeft
-    Date = 37646.3655017361
-    Time = 37646.3655017361
-    DateFormat = dfShort
-    DateMode = dmComboBox
+    Date = 37646.365501736100000000
+    Time = 37646.365501736100000000
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -11
     Font.Name = 'MS Sans Serif'
     Font.Style = []
-    Kind = dtkDate
-    ParseInput = False
     ParentFont = False
     TabOrder = 5
     OnKeyPress = PasarSiguienteControl
-    DataField = 'Fecha de nacimiento'
+    DataField = 'Nacimiento'
     DataSource = Modulo.dsClientes
   end
   object Button1: TButton

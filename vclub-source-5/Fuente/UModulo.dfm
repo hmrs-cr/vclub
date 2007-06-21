@@ -21,7 +21,7 @@ object Modulo: TModulo
     AfterDelete = GuardarCambios
     OnPostError = tblClientesPostError
     OnNewRecord = tblClientesNewRecord
-    TableName = 'Clientes.db'
+    TableName = 'Clientes'
     Left = 28
     Top = 72
     object tblClientesCarned: TStringField
@@ -35,12 +35,12 @@ object Modulo: TModulo
       Size = 64
     end
     object tblClientesDireccion: TStringField
-      DisplayLabel = 'Direcci'#243'n'
+      DisplayLabel = 'Dirección'
       FieldName = 'Direccion'
       Size = 128
     end
     object tblClientesTelefono: TStringField
-      DisplayLabel = 'Tel'#233'fono'
+      DisplayLabel = 'Teléfono'
       FieldName = 'Telefono'
       Size = 64
     end
@@ -49,11 +49,11 @@ object Modulo: TModulo
       Size = 32
     end
     object tblClientesEMail: TStringField
-      FieldName = 'E-Mail'
+      FieldName = 'EMail'
       Size = 64
     end
     object tblClientesNacimiento: TDateField
-      FieldName = 'Fecha de nacimiento'
+      FieldName = 'Nacimiento'
     end
     object tblClientesFoto: TStringField
       FieldKind = fkCalculated
@@ -99,17 +99,17 @@ object Modulo: TModulo
     BeforeDelete = tblPeliculasBeforeDelete
     AfterDelete = GuardarCambios
     OnPostError = tblPeliculasPostError
-    TableName = 'Peliculas.db'
+    TableName = 'Peliculas'
     Left = 312
     Top = 72
     object tblPeliculasCodigo: TStringField
-      DisplayLabel = 'C'#243'digo'
+      DisplayLabel = 'Código'
       FieldName = 'Codigo'
       OnChange = tblPeliculasCodigoChange
       Size = 16
     end
     object tblPeliculasTitulo: TStringField
-      DisplayLabel = 'T'#237'tulo'
+      DisplayLabel = 'Título'
       FieldName = 'Titulo'
       Size = 64
     end
@@ -122,7 +122,7 @@ object Modulo: TModulo
       Size = 8
     end
     object tblPeliculasDuracion: TStringField
-      DisplayLabel = 'Duraci'#243'n'
+      DisplayLabel = 'Duración'
       FieldName = 'Duracion'
       Size = 8
     end
@@ -134,11 +134,11 @@ object Modulo: TModulo
       FieldName = 'Disponible'
     end
     object tblPeliculasAno: TStringField
-      FieldName = 'A'#241'o'
+      FieldName = 'Ano'
       Size = 8
     end
     object tblPeliculasActorPrincipal: TStringField
-      FieldName = 'Actor principal'
+      FieldName = 'Actor'
       Size = 32
     end
     object tblPeliculasDirector: TStringField
@@ -174,7 +174,7 @@ object Modulo: TModulo
     OnFilterRecord = tblAlquiladasFilterRecord
     AfterPost = GuardarCambios
     AfterDelete = GuardarCambios
-    TableName = 'Alquiladas.db'
+    TableName = 'Alquiladas'
     Left = 176
     Top = 160
     object tblAlquiladasId: TStringField
@@ -250,7 +250,7 @@ object Modulo: TModulo
     AfterPost = GuardarCambios
     AfterDelete = GuardarCambios
     OnPostError = tblContaPostError
-    TableName = 'Conta.db'
+    TableName = 'Conta'
     Left = 176
     Top = 264
     object tblContaHora: TTimeField
@@ -325,7 +325,7 @@ object Modulo: TModulo
     BeforeClose = MantenerTabla
     AfterPost = GuardarCambios
     AfterDelete = GuardarCambios
-    TableName = 'Autoriza.DB'
+    TableName = 'Autoriza'
     MasterFields = 'Carned'
     MasterSource = dsClientes
     Left = 17
@@ -342,7 +342,7 @@ object Modulo: TModulo
     BeforeClose = MantenerTabla
     AfterPost = GuardarCambios
     AfterDelete = GuardarCambios
-    TableName = 'Vistas.db'
+    TableName = 'Vistas'
     Left = 208
     Top = 344
   end
@@ -374,26 +374,26 @@ object Modulo: TModulo
       end>
     object qryAlquiladasClientesId: TStringField
       FieldName = 'Id'
-      Origin = 'VCLUBDB."Alquiladas.DB".Id'
+      Origin = '"Alquiladas".Id'
       Size = 32
     end
     object qryAlquiladasClientesClienteId: TStringField
       FieldName = 'ClienteId'
-      Origin = 'VCLUBDB."Alquiladas.DB".ClienteId'
+      Origin = 'VCLUBDB."Alquiladas".ClienteId'
       Size = 16
     end
     object qryAlquiladasClientesPeliculaId: TStringField
       FieldName = 'PeliculaId'
-      Origin = 'VCLUBDB."Alquiladas.DB".PeliculaId'
+      Origin = '"Alquiladas".PeliculaId'
       Size = 16
     end
     object qryAlquiladasClientesDevolucion: TDateField
       FieldName = 'Devolucion'
-      Origin = 'VCLUBDB."Alquiladas.DB".Devolucion'
+      Origin = '"Alquiladas".Devolucion'
     end
     object qryAlquiladasClientesPrecio: TFloatField
       FieldName = 'Precio'
-      Origin = 'VCLUBDB."Alquiladas.DB".Precio'
+      Origin = '"Alquiladas".Precio'
     end
     object qryAlquiladasClientesPelicula: TStringField
       FieldKind = fkLookup
@@ -412,27 +412,27 @@ object Modulo: TModulo
     end
     object qryAlquiladasClientesPagada: TBooleanField
       FieldName = 'Pagada'
-      Origin = 'VCLUBDB."Alquiladas.DB".Pagada'
+      Origin = '"Alquiladas".Pagada'
     end
     object qryAlquiladasClientesMultaCancelada: TBooleanField
       FieldName = 'MultaCancelada'
-      Origin = 'VCLUBDB."Alquiladas.DB".MultaCancelada'
+      Origin = '"Alquiladas".MultaCancelada'
     end
     object qryAlquiladasClientesDeudaId: TIntegerField
       FieldName = 'DeudaId'
-      Origin = 'VCLUBDB."Alquiladas.DB".DeudaId'
+      Origin = '"Alquiladas".DeudaId'
     end
     object qryAlquiladasClientesContaId: TIntegerField
       FieldName = 'ContaId'
-      Origin = 'VCLUBDB."Alquiladas.DB".ContaId'
+      Origin = '"Alquiladas".ContaId'
     end
     object qryAlquiladasClientesCortesia: TBooleanField
       FieldName = 'Cortesia'
-      Origin = 'VCLUBDB."Alquiladas.DB".Cortesia'
+      Origin = '"Alquiladas".Cortesia'
     end
     object qryAlquiladasClientesFecha: TDateTimeField
       FieldName = 'Fecha'
-      Origin = 'VCLUBDB."Alquiladas.DB".Fecha'
+      Origin = '"Alquiladas".Fecha'
     end
     object qryAlquiladasClientesContaIds: TMemoField
       FieldName = 'ContaIds'
@@ -472,34 +472,34 @@ object Modulo: TModulo
     end
     object qryAlquiladasPeliculasId: TStringField
       FieldName = 'Id'
-      Origin = 'VCLUBDB."Alquiladas.DB".Id'
+      Origin = '"Alquiladas".Id'
       Size = 32
     end
     object qryAlquiladasPeliculasClienteId: TStringField
       FieldName = 'ClienteId'
-      Origin = 'VCLUBDB."Alquiladas.DB".ClienteId'
+      Origin = '"Alquiladas".ClienteId'
       Size = 16
     end
     object qryAlquiladasPeliculasPeliculaId: TStringField
       FieldName = 'PeliculaId'
-      Origin = 'VCLUBDB."Alquiladas.DB".PeliculaId'
+      Origin = '"Alquiladas".PeliculaId'
       Size = 16
     end
     object qryAlquiladasPeliculasDevolucion: TDateField
       FieldName = 'Devolucion'
-      Origin = 'VCLUBDB."Alquiladas.DB".Devolucion'
+      Origin = '"Alquiladas".Devolucion'
     end
     object qryAlquiladasPeliculasPrecio: TFloatField
       FieldName = 'Precio'
-      Origin = 'VCLUBDB."Alquiladas.DB".Precio'
+      Origin = '"Alquiladas".Precio'
     end
     object qryAlquiladasPeliculasPagada: TBooleanField
       FieldName = 'Pagada'
-      Origin = 'VCLUBDB."Alquiladas.DB".Pagada'
+      Origin = '"Alquiladas".Pagada'
     end
     object qryAlquiladasPeliculasFecha: TDateTimeField
       FieldName = 'Fecha'
-      Origin = 'VCLUBDB."Alquiladas.DB".Fecha'
+      Origin = '"Alquiladas".Fecha'
     end
   end
   object dsAlquiladasPeliculas: TDataSource
@@ -519,7 +519,7 @@ object Modulo: TModulo
     AfterPost = GuardarCambios
     AfterDelete = GuardarCambios
     OnPostError = tblDeudasPostError
-    TableName = 'Deudas.db'
+    TableName = 'Deudas'
     Left = 56
     Top = 328
     object tblDeudasFecha: TDateField
@@ -561,7 +561,7 @@ object Modulo: TModulo
     Top = 384
     object qryDeudososClienteId: TStringField
       FieldName = 'ClienteId'
-      Origin = 'VCLUBDB."Deudas.DB".ClienteId'
+      Origin = '"Deudas".ClienteId'
       Size = 16
     end
     object qryDeudososClienteNombre: TStringField
@@ -576,7 +576,7 @@ object Modulo: TModulo
     end
     object qryDeudososTotal: TFloatField
       FieldName = 'Total'
-      Origin = 'VCLUBDB."Deudas.DB".Monto'
+      Origin = '"Deudas".Monto'
       currency = True
     end
   end
@@ -617,24 +617,24 @@ object Modulo: TModulo
       end>
     object qryAutorizaClienteId: TStringField
       FieldName = 'ClienteId'
-      Origin = 'VCLUBDB."Autoriza.DB".ClienteId'
+      Origin = '"Autoriza".ClienteId'
       Size = 16
     end
     object qryAutorizaNombre: TStringField
       FieldName = 'Nombre'
-      Origin = 'VCLUBDB."Autoriza.DB".Nombre'
+      Origin = '"Autoriza".Nombre'
       OnChange = AutorizaFieldChange
       Size = 64
     end
     object qryAutorizaCedula: TStringField
       FieldName = 'Cedula'
-      Origin = 'VCLUBDB."Autoriza.DB".Cedula'
+      Origin = '"Autoriza".Cedula'
       OnChange = AutorizaFieldChange
       Size = 32
     end
     object qryAutorizaRelacion: TStringField
       FieldName = 'Relacion'
-      Origin = 'VCLUBDB."Autoriza.DB".Relacion'
+      Origin = '"Autoriza".Relacion'
       OnChange = AutorizaFieldChange
       Size = 32
     end
@@ -655,7 +655,7 @@ object Modulo: TModulo
     BeforeDelete = tblFormatosBeforeDelete
     AfterDelete = GuardarCambios
     OnPostError = tblFormatosPostError
-    TableName = 'Formatos.db'
+    TableName = 'Formatos'
     Left = 344
     Top = 336
     object tblFormatosFormato: TStringField
