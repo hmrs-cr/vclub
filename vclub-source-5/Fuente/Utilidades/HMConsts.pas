@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.4 2006/07/12 21:13:35 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
 
 interface
 
@@ -181,22 +181,23 @@ Resourcestring
 
 
   SEnglisDateFormat = 'mm/dd/yyyy';
+  SSQLDateFormat = 'yyyy/mm/dd';
 
   { SQL Queries }
 
   // Obtiene la lista de clientes morosos
-  SSQLMorosos = 'SELECT DISTINCT ClienteId FROM Alquiladas.db WHERE ' +
+  SSQLMorosos = 'SELECT DISTINCT ClienteId FROM Alquiladas WHERE ' +
     'Devolucion < "%s" ORDER BY ClienteId';
     
   // Obtiene el total de registros del historial de alquileres de sierto cliente o
   // pelicula
-  SSQLTotalVistas = 'SELECT Count(%s) AS Total FROM Vistas.db WHERE %s="%s"';
+  SSQLTotalVistas = 'SELECT Count(%s) AS Total FROM Vistas WHERE %s="%s"';
 
   // Obtiene el historial de alquiler de sierto cliente
-  SSQLVistasClientes = 'SELECT * FROM Vistas.db WHERE ClienteId="%s" ORDER BY LastDate DESC';
+  SSQLVistasClientes = 'SELECT * FROM Vistas WHERE ClienteId="%s" ORDER BY LastDate DESC';
 
   // Obtiene el historial de alquiler de sierta pelicula
-  SSQLVistasPeliculas = 'SELECT * FROM Vistas.db WHERE PeliculaId="%s" ORDER BY LastDate DESC';
+  SSQLVistasPeliculas = 'SELECT * FROM Vistas WHERE PeliculaId="%s" ORDER BY LastDate DESC';
 
   SSQLPeliCountByCliente = 'SELECT SUM(Vistas."Count") AS Total FROM Vistas WHERE ClienteId="%s"';
 
@@ -208,14 +209,14 @@ Resourcestring
 
   SSQLPelisConMulta = 'SELECT PeliculaId, Precio, MultaCancelada, MultaSelected, ' +
     'Fecha, Devolucion, DeudaId, ContaId FROM Alquiladas WHERE ClienteId = "%s" AND ' +
-    'MultaCancelada = FALSE AND Devolucion < "%s" ORDER BY Fecha DESC';
+    'MultaCancelada = "N" AND Devolucion < "%s" ORDER BY Fecha DESC';
 
   SSQLInsertIntoVistas = 'INSERT INTO Vistas VALUES (''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
   SSQLSelectFromVistas = 'SELECT * FROM Vistas WHERE ClienteId=''%s'' AND PeliculaId=''%s''';    
 
   SSQLPelisSinPagar = 'SELECT PeliculaId, Precio, Pagada, Selected, Fecha, DeudaId, ContaId ' +
-   'FROM Alquiladas WHERE ClienteId = "%s" AND  Pagada = FALSE AND ' +
-   'Cortesia = FALSE ORDER BY Fecha DESC';
+   'FROM Alquiladas WHERE ClienteId = "%s" AND  Pagada = "N" AND ' +
+   'Cortesia = "N" ORDER BY Fecha DESC';
 
   sSQLDeleteConta = 'DELETE FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")'; 
   

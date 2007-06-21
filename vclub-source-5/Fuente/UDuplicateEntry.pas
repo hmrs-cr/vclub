@@ -19,7 +19,7 @@ unit UDuplicateEntry;
 }
 
 
-{ $Id: UDuplicateEntry.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UDuplicateEntry.pas,v 1.1 2007/06/20 23:05:29 ranametal Exp $ }
 
 interface
 
@@ -27,7 +27,8 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, DB, ZDataSet, Grids, DBGrids, HMDBGrid;
+  Dialogs, StdCtrls, DB, ZDataSet, Grids, DBGrids, HMDBGrid,
+  ZAbstractRODataset, ZAbstractDataset;
 
 type
   TCheckKind = (ckCedula, ckNombre);

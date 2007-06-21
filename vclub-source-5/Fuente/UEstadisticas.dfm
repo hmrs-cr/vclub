@@ -13,7 +13,6 @@ object EstadisticasFrm: TEstadisticasFrm
     Height = 277
     ActivePage = TabSheet1
     Align = alClient
-    TabIndex = 0
     TabOrder = 0
     object TabSheet1: TTabSheet
       Caption = 'Estad'#237'sticas de clientes'
@@ -71,7 +70,6 @@ object EstadisticasFrm: TEstadisticasFrm
           Min = 2
           Position = 5
           TabOrder = 2
-          Wrap = False
         end
         object StaticText4: TStaticText
           Left = 100
@@ -99,7 +97,6 @@ object EstadisticasFrm: TEstadisticasFrm
           Min = 1
           Position = 7
           TabOrder = 4
-          Wrap = False
         end
         object ClientesMetricLst: TComboBox
           Left = 314
@@ -155,11 +152,11 @@ object EstadisticasFrm: TEstadisticasFrm
           BarStyle = bsRectGradient
           XValues.DateTime = False
           XValues.Name = 'X'
-          XValues.Multiplier = 1
+          XValues.Multiplier = 1.000000000000000000
           XValues.Order = loAscending
           YValues.DateTime = False
           YValues.Name = 'Bar'
-          YValues.Multiplier = 1
+          YValues.Multiplier = 1.000000000000000000
           YValues.Order = loNone
         end
       end
@@ -221,7 +218,6 @@ object EstadisticasFrm: TEstadisticasFrm
           Min = 2
           Position = 5
           TabOrder = 2
-          Wrap = False
         end
         object StaticText2: TStaticText
           Left = 100
@@ -249,7 +245,6 @@ object EstadisticasFrm: TEstadisticasFrm
           Min = 1
           Position = 7
           TabOrder = 4
-          Wrap = False
         end
         object PeliculasMetricLst: TComboBox
           Left = 338
@@ -305,25 +300,26 @@ object EstadisticasFrm: TEstadisticasFrm
           BarStyle = bsRectGradient
           XValues.DateTime = False
           XValues.Name = 'X'
-          XValues.Multiplier = 1
+          XValues.Multiplier = 1.000000000000000000
           XValues.Order = loAscending
           YValues.DateTime = False
           YValues.Name = 'Bar'
-          YValues.Multiplier = 1
+          YValues.Multiplier = 1.000000000000000000
           YValues.Order = loNone
         end
       end
     end
   end
   object qryClientes: TZQuery
-    DatabaseName = 'VClubDB'
+    Connection = Modulo.DBConnection
+    Params = <>
     Left = 12
     Top = 57
     object qryClientesClienteId: TStringField
       FieldName = 'ClienteId'
       Size = 16
     end
-    object qryClientesTotal: TIntegerField
+    object qryClientesTotal: TStringField
       FieldName = 'Total'
     end
     object qryClientesClienteNombre: TStringField
@@ -345,14 +341,14 @@ object EstadisticasFrm: TEstadisticasFrm
     Top = 56
   end
   object qryPeliculas: TZQuery
-    DatabaseName = 'VClubDB'
+    Params = <>
     Left = 12
     Top = 92
     object qryPeliculasPeliculaId: TStringField
       FieldName = 'PeliculaId'
       Size = 16
     end
-    object qryPeliculasTotal: TIntegerField
+    object qryPeliculasTotal: TStringField
       FieldName = 'Total'
     end
     object qryPeliculasPeliculaTitulo: TStringField

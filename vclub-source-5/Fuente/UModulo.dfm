@@ -1,8 +1,8 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 101
-  Top = 109
+  Left = 185
+  Top = 138
   Height = 551
   Width = 711
   object tblClientes: TZTable
@@ -35,12 +35,12 @@ object Modulo: TModulo
       Size = 64
     end
     object tblClientesDireccion: TStringField
-      DisplayLabel = 'Dirección'
+      DisplayLabel = 'Direcci'#243'n'
       FieldName = 'Direccion'
       Size = 128
     end
     object tblClientesTelefono: TStringField
-      DisplayLabel = 'Teléfono'
+      DisplayLabel = 'Tel'#233'fono'
       FieldName = 'Telefono'
       Size = 64
     end
@@ -64,7 +64,6 @@ object Modulo: TModulo
     object tblClientesNotas: TMemoField
       FieldName = 'Notas'
       BlobType = ftMemo
-      Size = 1
     end
     object tblClientesAltamenteMoroso: TBooleanField
       DisplayLabel = 'Altamente Moroso'
@@ -103,13 +102,13 @@ object Modulo: TModulo
     Left = 312
     Top = 72
     object tblPeliculasCodigo: TStringField
-      DisplayLabel = 'Código'
+      DisplayLabel = 'C'#243'digo'
       FieldName = 'Codigo'
       OnChange = tblPeliculasCodigoChange
       Size = 16
     end
     object tblPeliculasTitulo: TStringField
-      DisplayLabel = 'Título'
+      DisplayLabel = 'T'#237'tulo'
       FieldName = 'Titulo'
       Size = 64
     end
@@ -122,7 +121,7 @@ object Modulo: TModulo
       Size = 8
     end
     object tblPeliculasDuracion: TStringField
-      DisplayLabel = 'Duración'
+      DisplayLabel = 'Duraci'#243'n'
       FieldName = 'Duracion'
       Size = 8
     end
@@ -359,7 +358,7 @@ object Modulo: TModulo
       'ORDER BY Fecha DESC')
     Params = <
       item
-        DataType = ftString
+        DataType = ftUnknown
         Name = 'Carned'
         ParamType = ptUnknown
       end>
@@ -368,7 +367,7 @@ object Modulo: TModulo
     Top = 208
     ParamData = <
       item
-        DataType = ftString
+        DataType = ftUnknown
         Name = 'Carned'
         ParamType = ptUnknown
       end>
@@ -443,11 +442,11 @@ object Modulo: TModulo
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
     SQL.Strings = (
-      'SELECT * FROM Alquiladas WHERE PeliculaId = :Codigo '
+      'SELECT * FROM Alquiladas WHERE PeliculaId = :Codigo'
       'ORDER BY Fecha DESC')
     Params = <
       item
-        DataType = ftString
+        DataType = ftUnknown
         Name = 'Codigo'
         ParamType = ptUnknown
       end>
@@ -456,7 +455,7 @@ object Modulo: TModulo
     Top = 208
     ParamData = <
       item
-        DataType = ftString
+        DataType = ftUnknown
         Name = 'Codigo'
         ParamType = ptUnknown
       end>
@@ -574,10 +573,9 @@ object Modulo: TModulo
       Size = 64
       Lookup = True
     end
-    object qryDeudososTotal: TFloatField
+    object qryDeudososTotal2: TStringField
       FieldName = 'Total'
-      Origin = '"Deudas".Monto'
-      currency = True
+      Size = 255
     end
   end
   object dsDeudosos: TDataSource
@@ -675,7 +673,10 @@ object Modulo: TModulo
   object DBConnection: TZConnection
     Protocol = 'sqlite-3'
     HostName = 'vclub'
-    Database = 'hmvclub'
+    Database = 
+      'C:\Documents and Settings\hm\Mis documentos\proyectos\My-vclub-s' +
+      'ource\Data\hmvclub.s3db'
+    Connected = True
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
     Left = 200

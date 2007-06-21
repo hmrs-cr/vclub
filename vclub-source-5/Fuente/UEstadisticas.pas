@@ -1,13 +1,13 @@
 unit UEstadisticas;
 
-{ $Id: UEstadisticas.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UEstadisticas.pas,v 1.1 2007/06/20 23:05:30 ranametal Exp $ }
 
 interface
 
 uses 
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   ExtCtrls, Db, ZDataSet, TeEngine, Series, TeeProcs, Chart, StdCtrls,
-  ComCtrls, ToolWin;
+  ComCtrls, ToolWin, ZAbstractRODataset, ZAbstractDataset;
 
 type
   TEstadisticasFrm = class(TFrame)
@@ -16,7 +16,7 @@ type
     TabSheet2: TTabSheet;
     qryClientes: TZQuery;
     qryClientesClienteId: TStringField;
-    qryClientesTotal: TIntegerField;
+    qryClientesTotal: TStringField;
     qryClientesClienteNombre: TStringField;
     ToolBar1: TToolBar;
     StaticText3: TStaticText;
@@ -45,7 +45,7 @@ type
     PeliculasSeries: TBarSeries;
     qryPeliculas: TZQuery;
     qryPeliculasPeliculaId: TStringField;
-    qryPeliculasTotal: TIntegerField;
+    qryPeliculasTotal: TStringField;
     qryPeliculasPeliculaTitulo: TStringField;
     procedure ClientesUpdateQuery(Sender: TObject);
     procedure ClientesUpdateBars(Sender: TObject);
@@ -143,7 +143,7 @@ begin
   while not qryClientes.Eof do
   begin
     Inc(C);
-    ClientesSeries.AddBar(qryClientesTotal.Value, qryClientesClienteNombre.Value, clTeeColor);
+    ClientesSeries.AddBar(qryClientesTotal.AsInteger, qryClientesClienteNombre.Value, clTeeColor);
     if C >= ClientesCountEdt.Position then
       Exit;
     qryClientes.Next;
@@ -190,8 +190,8 @@ end;
 procedure TEstadisticasFrm.PeliculasUpdateQuery(Sender: TObject);
 begin
   qryPeliculas.Close;
-  qryPeliculas.Sql.Text := Format(SPeliculasStaticsSQL, [FormatDateTime(SEnglisDateFormat,
-    GetStartDate), FormatDateTime(SEnglisDateFormat, Date)]);
+  qryPeliculas.Sql.Text := Format(SPeliculasStaticsSQL, [FormatDateTime(SSQLDateFormat,
+    GetStartDate), FormatDateTime(SSQLDateFormat, Date)]);
   qryPeliculas.Open;
   PeliculasUpdateBars(nil);
 end;
@@ -214,7 +214,7 @@ begin
   while not qryPeliculas.Eof do
   begin
     Inc(C);
-    PeliculasSeries.AddBar(qryPeliculasTotal.Value, qryPeliculasPeliculaTitulo.Value, clTeeColor);
+    PeliculasSeries.AddBar(qryPeliculasTotal.AsInteger, qryPeliculasPeliculaTitulo.Value, clTeeColor);
     if C >= PeliculasCountEdt.Position then
       Exit;
     qryPeliculas.Next;

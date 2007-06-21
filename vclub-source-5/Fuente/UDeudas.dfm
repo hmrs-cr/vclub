@@ -307,6 +307,7 @@ object DeudasFrm: TDeudasFrm
     end
   end
   object qryDeudas: TZQuery
+    Connection = Modulo.DBConnection
     SQL.Strings = (
       'SELECT * FROM Deudas WHERE ClienteId = :Carned ')
     Params = <
@@ -361,6 +362,7 @@ object DeudasFrm: TDeudasFrm
     Top = 96
   end
   object qryPagos: TZQuery
+    Connection = Modulo.DBConnection
     AfterOpen = qryPagosAfterOpen
     OnFilterRecord = qryPagosFilterRecord
     SQL.Strings = (

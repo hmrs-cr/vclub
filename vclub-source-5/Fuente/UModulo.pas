@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.1 2007/06/20 23:05:31 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.2 2007/06/21 00:28:56 ranametal Exp $ }
 
 interface
 
@@ -122,7 +122,6 @@ type
     tblDeudasSelected: TBooleanField;
     qryDeudosos: TZQuery;
     qryDeudososClienteId: TStringField;
-    qryDeudososTotal: TFloatField;
     qryDeudososClienteNombre: TStringField;
     dsDeudosos: TDataSource;
     tblAlquiladasDeudaId: TIntegerField;
@@ -150,6 +149,7 @@ type
     qryAutorizaFoto: TStringField;
     qryAlquiladasClientesContaIds: TMemoField;
     DBConnection: TZConnection;
+    qryDeudososTotal2: TStringField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -1777,7 +1777,7 @@ begin
     qryDeudosos.First;
     while not qryDeudosos.Eof do
     begin
-      TodalDeudosos := qryDeudososTotal.Value + TodalDeudosos;
+      TodalDeudosos := qryDeudososTotal2.AsFloat + TodalDeudosos;
       qryDeudosos.Next;
     end;
     qryDeudosos.GotoBookmark(SavePos);

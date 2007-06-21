@@ -84,10 +84,11 @@ object DuplicateEntryFrm: TDuplicateEntryFrm
     TabOrder = 2
   end
   object Query: TZQuery
-    DatabaseName = 'VClubDB'
+    Connection = Modulo.DBConnection
     OnFilterRecord = QueryFilterRecord
     SQL.Strings = (
       'SELECT Carned, Nombre, Cedula FROM Clientes WHERE %s="%s"')
+    Params = <>
     Left = 8
     Top = 200
     object QueryCarned: TStringField

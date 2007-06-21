@@ -1,8 +1,8 @@
 object PeliculasVistaForm: TPeliculasVistaForm
   Left = 0
   Top = 0
-  Width = 443
-  Height = 277
+  Width = 779
+  Height = 279
   HorzScrollBar.Tracking = True
   VertScrollBar.Tracking = True
   Align = alClient
@@ -12,7 +12,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label1: TStaticText
     Left = 176
     Top = 8
-    Width = 55
+    Width = 54
     Height = 17
     Caption = '&C'#243'digo:'
     FocusControl = CodigoEdt
@@ -27,7 +27,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label2: TStaticText
     Left = 181
     Top = 40
-    Width = 50
+    Width = 49
     Height = 17
     Caption = '&T'#237'tulo:'
     FocusControl = TituloEdt
@@ -42,7 +42,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label3: TStaticText
     Left = 174
     Top = 72
-    Width = 57
+    Width = 56
     Height = 17
     Caption = '&G'#233'nero:'
     FocusControl = GeneroEdt
@@ -57,7 +57,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label4: TStaticText
     Left = 570
     Top = 104
-    Width = 61
+    Width = 60
     Height = 17
     Caption = '&Formato:'
     FocusControl = PrecioEdt
@@ -72,7 +72,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label5: TStaticText
     Left = 570
     Top = 72
-    Width = 52
+    Width = 51
     Height = 17
     Caption = '&Precio:'
     FocusControl = FormatoEdt
@@ -87,7 +87,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label6: TStaticText
     Left = 164
     Top = 104
-    Width = 67
+    Width = 66
     Height = 17
     Caption = '&Duraci'#243'n:'
     FocusControl = DuracionEdt
@@ -102,7 +102,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label7: TStaticText
     Left = 178
     Top = 136
-    Width = 54
+    Width = 53
     Height = 17
     Caption = 'C&opias:'
     FocusControl = CopiasEdt
@@ -117,7 +117,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label8: TStaticText
     Left = 318
     Top = 136
-    Width = 81
+    Width = 80
     Height = 17
     Caption = 'D&isponibles:'
     FocusControl = DisponibleEdt
@@ -132,7 +132,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label9: TStaticText
     Left = 594
     Top = 136
-    Width = 38
+    Width = 37
     Height = 17
     Caption = '&A'#241'o:'
     FocusControl = AnoEdt
@@ -147,7 +147,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label10: TStaticText
     Left = 24
     Top = 168
-    Width = 136
+    Width = 135
     Height = 17
     Caption = 'Acto&r/Actriz principal:'
     FocusControl = ActorEdt
@@ -162,7 +162,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label11: TStaticText
     Left = 112
     Top = 200
-    Width = 49
+    Width = 48
     Height = 17
     Caption = '&Notas:'
     FocusControl = NotasEdt
@@ -177,7 +177,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
   object Label12: TStaticText
     Left = 474
     Top = 168
-    Width = 61
+    Width = 60
     Height = 17
     Caption = 'Dir&ector:'
     FocusControl = DirectorEdt
@@ -228,7 +228,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Width = 97
     Height = 21
     Hint = 'A'#241'o|A'#241'o de estreno de la pel'#237'cula'
-    DataField = 'A'#241'o'
+    DataField = 'Ano'
     DataSource = Modulo.dsPeliculas
     TabOrder = 8
     OnKeyPress = PasarSiguienteControl
@@ -327,7 +327,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Width = 289
     Height = 21
     Hint = 'Actores|Actores que protagonizan la pel'#237'cula'
-    DataField = 'Actor principal'
+    DataField = 'Actor'
     DataSource = Modulo.dsPeliculas
     TabOrder = 9
     OnKeyPress = PasarSiguienteControl
