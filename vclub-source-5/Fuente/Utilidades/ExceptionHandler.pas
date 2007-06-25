@@ -20,7 +20,7 @@ unit ExceptionHandler;
 
 { Manejador de errores y excepciones }
 
-{ $Id: ExceptionHandler.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: ExceptionHandler.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
 
 interface
 uses
@@ -51,9 +51,6 @@ procedure LogToFile(const S, FileName: string);
 procedure RaiseSilentException(E: Exception);
 implementation
 
-uses
-  ZDataSet;
-  
 procedure RaiseSilentException(E: Exception);
 begin  
   raise EVClubSilentException.Create(E.ClassName + ': ' + E.Message);
@@ -118,12 +115,13 @@ begin
     CurrentDateTime := Now;
     ShowException := True;
 
-{   No se por que pero en ciertas ocasiones al cerrar el programa tblAlquiladas
+  { No se por que pero en ciertas ocasiones al cerrar el programa tblAlquiladas
     lanza una EConvertError sin que aparentemente altere el funcionamiento del
     programa, solo se  muestra el incomodo mensaje de error. Lo que se hace aquí
     es ignorar esta excepción y no mostrar el mensaje, solo se loggea al
     registro silenciosamente.                                                  }
-    { TODO : Revisar codigo }
+
+    { Ya no es cierto porque se usan los ZeosDBO en lugar de BDE }
     {if ((E is EConvertError) and (Sender is TZTable) and
       (TZTable(Sender).Name = 'tblAlquiladas')) then
         begin

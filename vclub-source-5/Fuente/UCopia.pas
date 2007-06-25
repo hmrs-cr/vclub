@@ -20,7 +20,7 @@ unit UCopia;
 
 { Manejo de copias de seguridad de la base de datos, así como también restauración de datos }
 
-{ $Id: UCopia.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UCopia.pas,v 1.1 2007/06/20 23:05:29 ranametal Exp $ }
 
 
 interface
@@ -105,6 +105,7 @@ type
     function Restaurar(const Dir: String): Boolean;
     procedure WriteRegData;
     { TODO : Revisar codigo }
+    //TBatchMode = (batAppend, batUpdate, batAppendUpdate, batDelete, batCopy);
     //function GetBatchMode: TBatchMode;
   public
     { Public declarations }
@@ -144,7 +145,7 @@ uses UModulo, UPrinsipal, HMConsts, UOpciones, ShellAPI, URespCompConfig,
   USeguridad, HMRegistry, VClubConsts, UClientesVistaForm,
   UPeliculasVistaForm, UClientesAdicional;
 
-{$R *.DFM}
+{$R *.dfm}
 
 procedure RestoreFotos(const FromDir: string);
 begin
@@ -153,7 +154,7 @@ begin
     ForceDirectories(Modulo.ImagesPath);
     FileOperation(IncludeTrailingPathDelimiter(FromDir) + '*.*',
       Modulo.ImagesPath, FO_COPY, FOF_NOCONFIRMATION or FOF_NOCONFIRMMKDIR or FOF_SILENT);
-    // Se actualiza la vista de las imagenes  
+    // Se actualiza la vista de las imagenes
     if ClientesVistaFormCurInst <> nil then
       ClientesVistaFormCurInst.CargarFoto;
     if PeliculasVistaFormCurInst <> nil then

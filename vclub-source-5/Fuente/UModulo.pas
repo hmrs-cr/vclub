@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.3 2007/06/21 23:24:37 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.4 2007/06/25 19:34:11 ranametal Exp $ }
 
 interface
 
@@ -539,7 +539,7 @@ begin
       DBConnection.Protocol := ZeozDriverNames[FDBEngine];
       case FDBEngine of
         dbeSQLite: DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
-          IncludeTrailingPathDelimiter(DataBaseDir) + 'hmvclub.s3db');
+          IncludeTrailingPathDelimiter(DataBaseDir) + 'hmvclub.vcdb');
         dbeMySQL: DBConnection.Database := ReadString(srDBDatabaseNameMySQL, DBConnection.Database);
       end;
     end;
@@ -1183,56 +1183,79 @@ begin
   end;
 end;   }
 
-
-{ TODO : Revisar codigo CopiarRegistros }
 procedure TModulo.CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
   Log: Boolean = True);
 var
   Bookmark: TBookmark;
+  FileStream: TFileStream;
+  Field: TField;
+  C: Integer;
+  SQLStatament, ColumnNames, ColumnValues: string;
 begin
-  {if MismoDir(Tabla.Database.Directory, Dir) then
+  if MismoDir(DatabaseDirectory, Dir) then
     DataBaseError(SMismoDir);
 
   if not DirectoryExists(Dir) then
     ForceDirectories(Dir);
 
   if Tabla.Active then
-  With TBatchMove.Create(nil) do
-  Try
-    Mode := batCopy;
-    Source := Tabla;
-    Destination := TZTable.Create(nil);
+  begin
+    Bookmark := Tabla.GetBookmark;
     try
-      Destination.DatabaseName := Dir;
-      Destination.TableName := Tabla.TableName;
-      Bookmark := Tabla.GetBookmark;
+      FileStream := TFileStream.Create(IncludeTrailingPathDelimiter(Dir) +
+        ChangeFileExt(Tabla.TableName, '.vcsql'), fmCreate);
       try
+        {S := '';
+        FileStream.Write(PChar(S)^, Length(S));}
         Tabla.First;
-        Execute;
-        if Tabla.BookmarkValid(Bookmark) then
-          Tabla.GotoBookmark(Bookmark);
+        while not Tabla.Eof do
+        begin
+          ColumnNames := '';
+          ColumnValues := '';
+          for C := 0 to Tabla.FieldCount - 1 do
+          begin
+            Field := Tabla.Fields[C];
+            if Field.FieldKind = fkData then
+            begin
+              ColumnNames := ColumnNames + Field.FieldName;
+              { TODO : Arreglar esto para que sea mas compatible con los diferentes
+                       tipos de datos }
+              ColumnValues := ColumnValues + Format('''%s''', [Field.AsString]);
+              if C <> Tabla.FieldCount - 1 then
+              begin
+                ColumnNames := ColumnNames + ', ';
+                ColumnValues := ColumnValues + ', ';
+              end;
+            end;
+          end;
+          SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
+            [Tabla.TableName, ColumnNames, ColumnValues]) + sLineBreak;
+          FileStream.Write(PChar(SQLStatament)^, Length(SQLStatament));
+          Tabla.Next;
+        end;
       finally
-        Tabla.FreeBookmark(Bookmark);
+        FileStream.Free;
       end;
-      if Log then
-      With TStringList.Create do
-      Try
+      if Tabla.BookmarkValid(Bookmark) then
+        Tabla.GotoBookmark(Bookmark);
+    finally
+      Tabla.FreeBookmark(Bookmark);
+    end;
+
+    if Log then
+      with TStringList.Create do
+      try
         with Tabla do
         Begin
-          Text := Format(STablaCopiada, [TableName, Database.Directory,
+          Text := Format(STablaCopiada, [TableName, DatabaseDirectory,
             FormatDateTime(LongDateFormat, Date), TimeToStr(SysUtils.Time), RecordCount]);
         end;
         SaveToFile(IncludeTrailingPathDelimiter(Dir) +
           ChangeFileExt(Tabla.TableName, '.txt'));
-      Finally
+      finally
         Free;
       end;
-    Finally
-      Destination.Free;
-    end;
-  Finally
-    Free;
-  end;  }
+  end;
 end;
 
 
@@ -1884,8 +1907,7 @@ end;
 
 function TModulo.ImagesPath: string;
 begin
-  { TODO : Agregar un campo binario a la tabla para que almasene la imagen }
-  Result := IncludeTrailingPathDelimiter(DatabaseDirectory) + 'images';
+  Result := IncludeTrailingPathDelimiter(DatabaseDirectory) + 'images\';
 end;
 
 procedure TModulo.ExecuteSQL(const aSQL: string);

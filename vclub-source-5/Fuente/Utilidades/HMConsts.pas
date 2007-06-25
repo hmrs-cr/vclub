@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.2 2007/06/21 23:24:38 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.3 2007/06/25 19:34:13 ranametal Exp $ }
 
 interface
 
@@ -188,8 +188,6 @@ Resourcestring
   { SQL Queries }
 
   // Obtiene la lista de clientes morosos
-  { DONE : Revisar todas las consultas que tengan criterios de seleccion por fecha
-    para hacerlas compatibles con SQLite y MySQL }
   SSQLMorosos = 'SELECT DISTINCT ClienteId FROM Alquiladas WHERE ' +
     'Devolucion < ''%s'' ORDER BY ClienteId';
     
@@ -205,13 +203,11 @@ Resourcestring
 
   SSQLPeliCountByCliente = 'SELECT SUM(Vistas."Count") AS Total FROM Vistas WHERE ClienteId="%s"';
 
-  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
-    con SQLite y MySQL }
+  
   SSQLTotalIngresosDate = 'SELECT SUM(%s) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
   sSQLTotalIngresosAll = 'SELECT SUM(%s) as Total FROM Conta';
   sSQLTotalIngresByCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE (CarnedCliente = "%s")';
-  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
-    con SQLite y MySQL }
+  
   sSQLTotalIngresByDateCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE ' +
     '(Fecha BETWEEN "%s" AND "%s") AND (CarnedCliente = "%s")';
 
@@ -226,8 +222,7 @@ Resourcestring
    'FROM Alquiladas WHERE ClienteId = "%s" AND  Pagada = "N" AND ' +
    'Cortesia = "N" ORDER BY Fecha DESC';
 
-  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
-    con SQLite y MySQL }
+  
   sSQLDeleteConta = 'DELETE FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
   
   {----}
@@ -287,8 +282,7 @@ Resourcestring
   SClientesChartTitle = 'Los %d clientes más activos en %s %d %s';
   SPeliculasChartTitle = 'Las %d películas más solicitadas en %s %d %s';
   SEstadisticas = 'Estadísticas';
-  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
-    con SQLite y MySQL }
+  
   SClientesStaticsSQL = 'SELECT ClienteId, COUNT(ClienteId) AS Total FROM Vistas ' +
     'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY ClienteId ORDER BY Total DESC';
   SPeliculasStaticsSQL = 'SELECT PeliculaId, COUNT(PeliculaId) AS Total FROM Vistas ' +
