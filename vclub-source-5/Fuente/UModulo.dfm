@@ -1,8 +1,8 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 185
-  Top = 138
+  Left = 278
+  Top = 141
   Height = 551
   Width = 711
   object tblClientes: TZTable
@@ -25,7 +25,6 @@ object Modulo: TModulo
     Left = 28
     Top = 72
     object tblClientesCarned: TStringField
-      DisplayLabel = 'Carnet'
       FieldName = 'Carned'
       OnChange = tblClientesCarnedChange
       Size = 16
@@ -45,14 +44,17 @@ object Modulo: TModulo
       Size = 64
     end
     object tblClientesCedula: TStringField
+      DisplayLabel = 'N'#250'mero de identificaci'#243'n'
       FieldName = 'Cedula'
       Size = 32
     end
     object tblClientesEMail: TStringField
+      DisplayLabel = 'E-Mail'
       FieldName = 'EMail'
       Size = 64
     end
     object tblClientesNacimiento: TDateField
+      DisplayLabel = 'Fecha de nacimiento'
       FieldName = 'Nacimiento'
     end
     object tblClientesFoto: TStringField
@@ -120,10 +122,28 @@ object Modulo: TModulo
       FieldName = 'Formato'
       Size = 8
     end
+    object tblPeliculasPrecio: TFloatField
+      FieldName = 'Precio'
+      currency = True
+    end
     object tblPeliculasDuracion: TStringField
       DisplayLabel = 'Duraci'#243'n'
       FieldName = 'Duracion'
       Size = 8
+    end
+    object tblPeliculasAno: TStringField
+      DisplayLabel = 'A'#241'o'
+      FieldName = 'Ano'
+      Size = 8
+    end
+    object tblPeliculasActorPrincipal: TStringField
+      DisplayLabel = 'Actor prinsipal'
+      FieldName = 'Actor'
+      Size = 32
+    end
+    object tblPeliculasDirector: TStringField
+      FieldName = 'Director'
+      Size = 32
     end
     object tblPeliculasCopias: TSmallintField
       FieldName = 'Copias'
@@ -131,18 +151,6 @@ object Modulo: TModulo
     end
     object tblPeliculasDisponible: TSmallintField
       FieldName = 'Disponible'
-    end
-    object tblPeliculasAno: TStringField
-      FieldName = 'Ano'
-      Size = 8
-    end
-    object tblPeliculasActorPrincipal: TStringField
-      FieldName = 'Actor'
-      Size = 32
-    end
-    object tblPeliculasDirector: TStringField
-      FieldName = 'Director'
-      Size = 32
     end
     object tblPeliculasFoto: TStringField
       FieldKind = fkCalculated
@@ -154,10 +162,6 @@ object Modulo: TModulo
       FieldName = 'Notas'
       BlobType = ftMemo
       Size = 1
-    end
-    object tblPeliculasPrecio: TFloatField
-      FieldName = 'Precio'
-      currency = True
     end
   end
   object dsPeliculas: TDataSource
@@ -676,7 +680,6 @@ object Modulo: TModulo
     Database = 
       'C:\Documents and Settings\hm\Mis documentos\proyectos\My-vclub-s' +
       'ource\Data\hmvclub.s3db'
-    Connected = True
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
     Left = 200

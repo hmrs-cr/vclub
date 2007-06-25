@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.5 2007/06/05 20:08:23 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.1 2007/06/20 23:05:28 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -464,6 +464,12 @@ begin
           qrySinPagarContaId.Value := ContaId;
           MustUpdateqryAlquiladas := True;
           qrySinPagar.Post;
+
+          { Cuanado se usaba la BDE no era nesesario el "Next" porque la BDE
+            automatica eleminaba el registro al actualizar el valor de la consulta,
+            ZeosDBO no hace esto automaticamente lo que ocasiona que se quede
+            en un ciclo infinito y el programa se "pegue" }
+          Next;
         end else
           Next;
       end;
@@ -487,6 +493,12 @@ begin
           qryMultasSinPagarContaId.Value := ContaId;
           MustUpdateqryAlquiladas := True;
           qryMultasSinPagar.Post;
+
+          { Cuanado se usaba la BDE no era nesesario el "Next" porque la BDE
+            automatica eleminaba el registro al actualizar el valor de la consulta,
+            ZeosDBO no hace esto automaticamente lo que ocasiona que se quede
+            en un ciclo infinito y el programa se "pegue" }
+          Next;
         end else
           Next;
       end;
@@ -530,7 +542,7 @@ procedure TCobrarFrm.qryMultasSinPagarBeforeOpen(DataSet: TDataSet);
 begin
   Modulo.DataSetBeforeOpen(qryMultasSinPagar);
   qryMultasSinPagar.SQL.Text := Format(SSQLPelisConMulta,
-    [Modulo.tblClientesCarned.Value, Date2BDEDate(Date)]);
+    [Modulo.tblClientesCarned.Value, Date2SQLDate(Date)]);
 end;
 
 procedure TCobrarFrm.DeudasGridCellClick(Column: TColumn);

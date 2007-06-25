@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
 
 interface
 
@@ -103,6 +103,7 @@ function SysDir: String;
 Function IncPunto(const S: String): String;
 Function GetShellFolder(Const Folder: String): String;
 function StrToFloatDef(const S: String; Def: Extended): Extended;
+function MyStrToFloat(const S: string): Extended;
 function FormatNum(const Valor: Extended): String;
 procedure SaveAsJpg(const SrcImg, DestJpg: String; const X, Y: Integer);
 
@@ -920,6 +921,7 @@ begin
       end;
       Jpg := TJPEGImage.Create;
       try
+        Jpg.CompressionQuality := 60;
         Jpg.Assign(Bmp);
         Jpg.SaveToFile(DestJpg);
       finally
@@ -933,6 +935,37 @@ end;
 function FormatNum(const Valor: Extended): String;
 begin
   Result := FloatToStrF(Valor, ffCurrency, 15, CurrencyDecimals);
+end;
+
+function MyStrToFloat(const S: string): Extended;
+var
+  FormatSettings: TFormatSettings;
+  StartChar, LastChar: PChar;
+begin
+  if S = '' then
+  begin
+    Result := 0;
+    Exit;
+  end;
+  
+  GetLocaleFormatSettings(GetThreadLocale, FormatSettings);
+  FormatSettings.DecimalSeparator := '.';
+  // Localisa el primer caracter  que no sea un digito numerico
+  // Esto con tal de "adivinar" cual es el caracter usado como
+  // punto decimal
+  StartChar := PChar(S);
+  LastChar := AnsiLastChar(S);
+  if LastChar <> nil then
+    while LastChar <> StartChar do
+    begin
+      if not (LastChar^ in ['0'..'9']) then
+      begin
+        FormatSettings.DecimalSeparator := LastChar^;
+        Break;
+      end;
+      Dec(LastChar);
+    end;
+  Result := StrToFloat(S, FormatSettings);
 end;
 
 function StrToFloatDef(const S: String; Def: Extended): Extended;

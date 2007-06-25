@@ -476,7 +476,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -503,10 +503,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -744,7 +744,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 17
+              Height = 22
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -1297,8 +1297,8 @@ object VC2MainForm: TVC2MainForm
           object SQLLbl: TStaticText
             Left = 0
             Top = 31
-            Width = 4
-            Height = 4
+            Width = 776
+            Height = 411
             Align = alClient
             Alignment = taCenter
             Font.Charset = DEFAULT_CHARSET
@@ -1308,6 +1308,29 @@ object VC2MainForm: TVC2MainForm
             Font.Style = [fsBold]
             ParentFont = False
             TabOrder = 2
+          end
+          object ConsultaGrd: THMDBGrid
+            Left = 0
+            Top = 31
+            Width = 776
+            Height = 411
+            Hint = 'Resultado de la consulta|'
+            Align = alClient
+            DataSource = dsConsulta
+            Font.Charset = DEFAULT_CHARSET
+            Font.Color = clWindowText
+            Font.Height = -11
+            Font.Name = 'MS Sans Serif'
+            Font.Style = []
+            ParentFont = False
+            TabOrder = 1
+            TitleFont.Charset = DEFAULT_CHARSET
+            TitleFont.Color = clWindowText
+            TitleFont.Height = -11
+            TitleFont.Name = 'MS Sans Serif'
+            TitleFont.Style = [fsBold]
+            Visible = False
+            OnDblClick = ConsultaGrdDblClick
           end
           object ConsultaHerBar: TToolBar
             Left = 0
@@ -1373,29 +1396,6 @@ object VC2MainForm: TVC2MainForm
               ImageIndex = 13
               OnClick = EjecutarConsulta
             end
-          end
-          object ConsultaGrd: THMDBGrid
-            Left = 0
-            Top = 31
-            Width = 776
-            Height = 411
-            Hint = 'Resultado de la consulta|'
-            Align = alClient
-            DataSource = dsConsulta
-            Font.Charset = DEFAULT_CHARSET
-            Font.Color = clWindowText
-            Font.Height = -11
-            Font.Name = 'MS Sans Serif'
-            Font.Style = []
-            ParentFont = False
-            TabOrder = 1
-            TitleFont.Charset = DEFAULT_CHARSET
-            TitleFont.Color = clWindowText
-            TitleFont.Height = -11
-            TitleFont.Name = 'MS Sans Serif'
-            TitleFont.Style = [fsBold]
-            Visible = False
-            OnDblClick = ConsultaGrdDblClick
           end
         end
       end

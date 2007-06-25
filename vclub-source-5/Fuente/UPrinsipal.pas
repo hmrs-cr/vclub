@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.5 2007/06/05 20:08:23 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.1 2007/06/20 23:05:32 ranametal Exp $ }
 
 interface
 
@@ -806,6 +806,20 @@ var
     Result := StringReplace(S, '$WINDIR', WinDir, [rfReplaceAll]);
   end;
 {$ENDIF}
+
+ procedure AddFieldListToStringList(DataSet: TDataSet; StringList: TStrings;
+   Limit: Integer = 0);
+ var
+   I: Integer;
+  begin
+    if (Limit = 0) or (Limit >= DataSet.FieldCount) then
+      Limit := DataSet.FieldCount - 1;
+    for I := 0 to Limit do
+      if (DataSet.Fields[I].FieldKind = fkData) and
+       (DataSet.Fields[I].DisplayName <> '-') then
+          StringList.AddObject(DataSet.Fields[I].DisplayName, DataSet.Fields[I]);
+  end;
+
 begin
   if not Assigned(Application.OnException) then
     Application.OnException := ApplicationException;
@@ -844,36 +858,25 @@ begin
   // Esto asegura que la barra de herramientas estará donde debe.
   ConsultaHerBar.Top := -1;
 
-  with Modulo do
-  begin
-    { TODO : Revisar codigo }
-    //tblPeliculas.GetIndexNames(PeliculasIndex.Items);
-    with PeliculasCampos do
-    Begin
-      Clear;
-      for I := 0 to tblPeliculas.FieldCount - 1 do
-        if (tblPeliculas.Fields[I].FieldKind = fkData) and
-         (tblPeliculas.Fields[I].DisplayName <> '-') then
-            Items.AddObject(tblPeliculas.Fields[I].DisplayName, tblPeliculas.Fields[I]);
-      Items.Insert(0, SFiltroAvanzado);
-      Items.Insert(0, SNoFiltro);
-      ItemIndex := 0;
-    end;
 
-    { TODO : Revisar codigo }
-    //tblClientes.GetIndexNames(ClientesIndex.Items);
-    with ClientesCampos do
-    Begin
-      Clear;
-      for I := 0 to tblClientes.FieldCount - 1 do
-        if (tblClientes.Fields[I].FieldKind = fkData) and
-          (tblClientes.Fields[I].DisplayName <> '-') then
-            Items.AddObject(tblClientes.Fields[I].DisplayName, tblClientes.Fields[I]);
-      Items.Insert(0, SFiltroAvanzado);
-      Items.Insert(0, SNoFiltro);
-      ItemIndex := 0;
-    end;
-  end;
+  PeliculasIndex.Clear;
+  AddFieldListToStringList(Modulo.tblPeliculas, PeliculasIndex.Items, 10);
+
+  PeliculasCampos.Items.CLear;
+  AddFieldListToStringList(Modulo.tblPeliculas, PeliculasCampos.Items);
+  PeliculasCampos.Items.Insert(0, SFiltroAvanzado);
+  PeliculasCampos.Items.Insert(0, SNoFiltro);
+  PeliculasCampos.ItemIndex := 0;
+
+  ClientesIndex.Clear;
+  AddFieldListToStringList(Modulo.tblClientes, ClientesIndex.Items);
+
+  ClientesCampos.Clear;
+  AddFieldListToStringList(Modulo.tblClientes, ClientesCampos.Items);
+  ClientesCampos.Items.Insert(0, SFiltroAvanzado);
+  ClientesCampos.Items.Insert(0, SNoFiltro);
+  ClientesCampos.ItemIndex := 0;
+
 
   SQLStatus := SNoConsulta;
   PV := True;
@@ -1313,16 +1316,28 @@ begin
   ParseCommandLine();
 end;
 
+function DataSetLocateComboBox(DataSet: TDataSet; ComboBox: TComboBox;
+  const Text: string; Options: TLocateOptions = [loCaseInsensitive, loPartialKey]): Boolean;
+begin
+  Result := DataSet.Locate(TField(ComboBox.Items.Objects[ComboBox.ItemIndex]).FieldName,
+    Text, Options);
+end;
+
 procedure TVC2MainForm.BuscarRegistro(Sender: TObject);
 begin
   if (Sender = BuscarClienteEdt) and (BuscarClienteEdt.Text <> '') then
   with Modulo do
-  Begin
+  begin
     if DSGuardarCambios(tblClientes) then
-    Begin
-       { TODO : Revisar codigo }
-      //tblClientes.FindNearest([BuscarClienteEdt.Text]);
-      tblClientesAfterScroll(tblClientes);
+    begin
+      try
+        DataSetLocateComboBox(tblClientes, ClientesIndex, BuscarClienteEdt.Text);
+      except
+        on E: EDatabaseError do
+          { nada }
+        else
+          raise;
+      end;
     end;
   end else
   if (Sender = BuscarPeliculaEdt) and (BuscarPeliculaEdt.Text <> '') then
@@ -1331,15 +1346,13 @@ begin
     if DSGuardarCambios(tblPeliculas) then
     begin
       try
-        { TODO : Revisar codigo }
-        //tblPeliculas.FindNearest([BuscarPeliculaEdt.Text]);
+        DataSetLocateComboBox(tblPeliculas, PeliculasIndex, BuscarPeliculaEdt.Text);
       except
         on E: EDatabaseError do
           { nada }
         else
           raise;
       end;
-      tblPeliculasAfterScroll(tblPeliculas);
     end;
   end;
   ApplicationHint;
@@ -1407,15 +1420,15 @@ end;
 procedure TVC2MainForm.SetTblsIndex(Sender: TObject);
 begin
   if Sender = PeliculasIndex then
-  Begin
-    { TODO : Revisar codigo }
-    //Modulo.tblPeliculas.IndexName := PeliculasIndex.Items[PeliculasIndex.ItemIndex];
+  begin
+    Modulo.tblPeliculas.IndexFieldNames :=
+       TField(PeliculasIndex.Items.Objects[PeliculasIndex.ItemIndex]).FieldName;
     BuscarRegistro(BuscarPeliculaEdt);
   end else
   if Sender = ClientesIndex then
-  Begin
-    { TODO : Revisar codigo }
-    //Modulo.tblClientes.IndexName := ClientesIndex.Items[ClientesIndex.ItemIndex];
+  begin
+    Modulo.tblClientes.IndexFieldNames :=
+      TField(ClientesIndex.Items.Objects[ClientesIndex.ItemIndex]).FieldName;
     BuscarRegistro(BuscarClienteEdt);
   end;
   ApplicationHint;
@@ -1652,16 +1665,27 @@ procedure TVC2MainForm.ContaFecha1Change(Sender: TObject);
       SQL.Text := Format(SSQLTotalIngresosAll, [Modulo.tblContaIngreso.FieldName]);
       if ContaFiltByClientChk.Checked and ContaFiltByDateChk.Checked then
         SQL.Text := Format(sSQLTotalIngresByDateCliente, [Modulo.tblContaIngreso.FieldName,
-          Date2BDEDate(ContaFecha1.Date), Date2BDEDate(ContaFecha2.Date), CarnedClienteEdt.Text])
+          Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
       else if ContaFiltByDateChk.Checked then
         SQL.Text := Format(SSQLTotalIngresosDate, [Modulo.tblContaIngreso.FieldName,
-          Date2BDEDate(ContaFecha1.Date), Date2BDEDate(ContaFecha2.Date)])
+          Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date)])
       else if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
         SQL.Text := Format(sSQLTotalIngresByCliente, [Modulo.tblContaIngreso.FieldName,
           CarnedClienteEdt.Text]);
       Open;
 
-      Result := FieldByName('Total').AsFloat;
+      try
+        { Debido a que SQLite debuelve algunos valores como string en lugar
+          integer o float hay que tomar algunas precauciones antes de trabajar con es
+          tipo de valores }
+        Result := MyStrToFloat(FieldByName('Total').AsString);
+      except
+        try
+          Result := FieldByName('Total').AsInteger;
+        except
+          Result := 0;
+        end;
+      end;
     finally
       Free;
       Screen.Cursor := crDefault;
@@ -1735,20 +1759,16 @@ procedure TVC2MainForm.TryBuscarRegistro(Sender: TObject;
 begin
   if Key <> VK_RETURN then Exit;
   if Sender = BuscarClienteEdt then
-  Begin
-    with Modulo.tblClientes do
-    { TODO : Revisar codigo }
-    {if not FindKey([BuscarClienteEdt.Text]) then
-      AtencionDlg(Format(SNoCliente, [Copy(IndexName, Pos(' ', IndexName) + 1,
-        MaxInt), BuscarClienteEdt.Text]));}
+  begin
+    if not DataSetLocateComboBox(Modulo.tblClientes, ClientesIndex,
+      BuscarClienteEdt.Text, [loCaseInsensitive]) then
+        AtencionDlg(Format(SNoCliente, [ClientesIndex.Text, BuscarClienteEdt.Text]));
   end else
   if Sender = BuscarPeliculaEdt then
-  Begin
-    with Modulo.tblPeliculas do
-    { TODO : Revisar codigo }
-    {if not FindKey([BuscarPeliculaEdt.Text]) then
-      AtencionDlg(Format(SNoPelicula, [Copy(IndexName, Pos(' ', IndexName) + 1,
-         MaxInt), BuscarPeliculaEdt.Text]));}
+  begin
+    if not DataSetLocateComboBox(Modulo.tblPeliculas, PeliculasIndex,
+      BuscarPeliculaEdt.Text, [loCaseInsensitive]) then
+        AtencionDlg(Format(SNoPelicula, [PeliculasIndex.Text, BuscarPeliculaEdt.Text]));
   end;
   if not Reg.ReadBool(soptNoSelectAllEdit, False) then
   begin
@@ -1818,6 +1838,7 @@ procedure TVC2MainForm.EjecutarConsulta(Sender: TObject);
   const
     DangerousKeys = 'CREATE'#13'ALTER'#13'DROP'#13'DELETE'#13;
     AdminKeys = 'INSERT'#13'UPDATE'#13 + DangerousKeys;
+    NoResultKeys = AdminKeys;
 
     function HaveWord(List: string): Boolean;
     // Una manera lenta e inficente pero funciona :)
@@ -1856,30 +1877,23 @@ begin
 {$ENDIF}
     qryConsulta.Close;
     qryConsulta.SQL.Text := SQLEdt.Text;
-    { TODO : Revisar codigo }
-    {qryConsulta.RequestLive := (not (GetKeyState(VK_SHIFT) >= 0)) and
-      EsAdministrador;}
+    qryConsulta.ReadOnly := not EsAdministrador;
     try
       qryConsulta.Open;
-    except
-      { TODO : Revisar codigo }
-      {on E1: Exception do
+      { Si el resultado no tiene campos quiere decir que fue una consulta
+        sin resultados (CREATE, ALTER, DROP, etc) por lo tanto no es nesesario
+        mostrar el DBGrid }
+      if qryConsulta.FieldCount = 0 then
       begin
-        if (E1 is ENoResultSet) then
-        begin
-          try
-            qryConsulta.ExecSQL;
-            SQLStatus := SExecSQLDone;
-            MessageBeep(MB_ICONINFORMATION);
-          except
-            on E2: Exception do
-            begin
-              ShowError(E2);
-              Abort;
-            end;
-          end;
-        end else ShowError(E1);
-      end;                      }
+        SQLStatus := SExecSQLDone;
+        MessageBeep(MB_ICONINFORMATION);
+        qryConsulta.Close;
+      end;
+    except
+      on E1: Exception do
+      begin
+        ShowError(E1);
+      end;
     end;
   finally
     Screen.Cursor := crDefault;

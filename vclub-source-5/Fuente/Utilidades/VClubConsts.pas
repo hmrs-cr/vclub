@@ -18,7 +18,7 @@ unit VClubConsts;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: VClubConsts.pas,v 1.7 2007/06/05 20:08:23 ranametal Exp $ }
+{ $Id: VClubConsts.pas,v 1.1 2007/06/20 23:05:39 ranametal Exp $ }
 
 interface
 
@@ -28,13 +28,12 @@ uses
   Messages, Windows;
 
 const
-  // Estas se mantienen igual por compativilidad con versiones anteriores.
-  HMAppInstCtrlClassName = 'THMInstCtrl_VCLUB2';
-  HMAppInstCtrlTitle = 'Control de instancias de HM VCLUB 2.2';
+  HMAppInstCtrlClassName = 'THMInstCtrl_VCLUB-5';
+  HMAppInstCtrlTitle = 'Control de instancias de HM VCLUB 5';
 const
-  // Un valor unico para que no aigan confictos a la hora de buscar esta ventana.
-  sUpdateFormClassName = 'THMVCUF-53730318fd87f096bc71fbc3ad2d51b9';
-  sWaitFormClassName = 'THMVCWF-7dbb265c3790121a812445455031abe1';
+  // Un valor unico para que no hayan confictos a la hora de buscar esta ventana.
+  sUpdateFormClassName = 'THMV5CUF-53730318fd87f096bc71fbc3ad2d51b9';
+  sWaitFormClassName = 'THMVC5WF-7dbb265c3790121a812445455031abe1';
 
 
 const

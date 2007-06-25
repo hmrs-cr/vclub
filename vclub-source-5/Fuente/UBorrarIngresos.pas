@@ -18,7 +18,7 @@ unit UBorrarIngresos;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UBorrarIngresos.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UBorrarIngresos.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
 interface
 
 uses
@@ -64,8 +64,8 @@ begin
     with Modulo do
     begin
       C := tblConta.RecordCount;
-      ExecuteSQL(Format(sSQLDeleteConta, [Date2BDEDate(Picker1.Date),
-        Date2BDEDate(Picker2.Date)]));
+      ExecuteSQL(Format(sSQLDeleteConta, [Date2SQLDate(Picker1.Date),
+        Date2SQLDate(Picker2.Date)]));
       tblConta.Refresh;
       Dec(C, tblConta.RecordCount);
     end;

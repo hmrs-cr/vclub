@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.2 2007/06/21 23:24:38 ranametal Exp $ }
 
 interface
 
@@ -143,7 +143,8 @@ Resourcestring
   SSQLAborted = 'Acción SQL cancelada.';
   SActualizando = 'Actualizando datos...';
   SEnEjecucion = 'En ejecución desde: ';
-  SDataDir = 'Directorio de datos: ';
+  SDataDir = 'Base de datos: ';
+  SMySQLDataDir = 'MySQL en %s como %s';
   SWorkDir = 'Directorio de trabajo: ';
   SRegName = 'Registrado a nombre de ';
   SRestructurando = 'Reestructurando...';
@@ -181,13 +182,16 @@ Resourcestring
 
 
   SEnglisDateFormat = 'mm/dd/yyyy';
-  SSQLDateFormat = 'yyyy/mm/dd';
+  { TODO: Revisar formato de fecha mara SQLite y MySQL }
+  SSQLDateFormat = 'yyyy-mm-dd';
 
   { SQL Queries }
 
   // Obtiene la lista de clientes morosos
+  { DONE : Revisar todas las consultas que tengan criterios de seleccion por fecha
+    para hacerlas compatibles con SQLite y MySQL }
   SSQLMorosos = 'SELECT DISTINCT ClienteId FROM Alquiladas WHERE ' +
-    'Devolucion < "%s" ORDER BY ClienteId';
+    'Devolucion < ''%s'' ORDER BY ClienteId';
     
   // Obtiene el total de registros del historial de alquileres de sierto cliente o
   // pelicula
@@ -201,9 +205,13 @@ Resourcestring
 
   SSQLPeliCountByCliente = 'SELECT SUM(Vistas."Count") AS Total FROM Vistas WHERE ClienteId="%s"';
 
+  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
+    con SQLite y MySQL }
   SSQLTotalIngresosDate = 'SELECT SUM(%s) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
   sSQLTotalIngresosAll = 'SELECT SUM(%s) as Total FROM Conta';
   sSQLTotalIngresByCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE (CarnedCliente = "%s")';
+  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
+    con SQLite y MySQL }
   sSQLTotalIngresByDateCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE ' +
     '(Fecha BETWEEN "%s" AND "%s") AND (CarnedCliente = "%s")';
 
@@ -218,7 +226,9 @@ Resourcestring
    'FROM Alquiladas WHERE ClienteId = "%s" AND  Pagada = "N" AND ' +
    'Cortesia = "N" ORDER BY Fecha DESC';
 
-  sSQLDeleteConta = 'DELETE FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")'; 
+  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
+    con SQLite y MySQL }
+  sSQLDeleteConta = 'DELETE FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
   
   {----}
   SIngKeyCaption = 'Esta operación requiere clave de administrador';
@@ -277,6 +287,8 @@ Resourcestring
   SClientesChartTitle = 'Los %d clientes más activos en %s %d %s';
   SPeliculasChartTitle = 'Las %d películas más solicitadas en %s %d %s';
   SEstadisticas = 'Estadísticas';
+  { DONE : Cambiar todos los SELECT con rango de fecha (BETWEEN) para que sean compatibles
+    con SQLite y MySQL }
   SClientesStaticsSQL = 'SELECT ClienteId, COUNT(ClienteId) AS Total FROM Vistas ' +
     'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY ClienteId ORDER BY Total DESC';
   SPeliculasStaticsSQL = 'SELECT PeliculaId, COUNT(PeliculaId) AS Total FROM Vistas ' +

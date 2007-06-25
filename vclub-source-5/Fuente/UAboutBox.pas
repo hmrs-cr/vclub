@@ -20,7 +20,7 @@ unit UAboutBox;
 
 { Dialogo de Acerca de..}
 
-{ $Id: UAboutBox.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UAboutBox.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
 
 interface
 
@@ -97,8 +97,13 @@ begin
   Label10.Caption := WebSite;
   ExeLbl.Hint := ParamStr(0);
   ExeLbl.Caption := SEnEjecucion + ExeLbl.Hint;
-  { TODO : Revisar codigo }
-  //DataDirLbl.Hint := Modulo.tblClientes.Database.Directory;
+  case Modulo.FDBEngine of
+    dbeSQLite:
+        DataDirLbl.Hint := Modulo.DBConnection.Database;
+    dbeMySQL:
+        DataDirLbl.Hint := Format(SMySQLDataDir, [Modulo.DBConnection.HostName,
+          Modulo.DBConnection.User]);
+  end;
   DataDirLbl.Caption := SDataDir + DataDirLbl.Hint;
   WorkDirLbl.Hint := VClubWorkPath;
   WorkDirLbl.Caption := SWorkDir + WorkDirLbl.Hint;

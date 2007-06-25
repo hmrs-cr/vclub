@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.2 2007/06/21 00:28:56 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.3 2007/06/21 23:24:37 ranametal Exp $ }
 
 interface
 
@@ -29,9 +29,12 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Variants,Graphics,
   Controls, Forms, Dialogs, Db, ZDataSet, DBCtrls, DBGrids, HMUtils, ShellAPI,
-  ZAbstractRODataset, ZAbstractDataset, ZAbstractTable, ZConnection, ZSQLProcessor;
+  ZAbstractRODataset, ZAbstractDataset, ZAbstractTable, ZConnection, ZSQLProcessor,
+  ZPlainSqLiteDriver, ZDbcIntfs;
 
 type
+  TDBEngine = (dbeSQLite, dbeMySQL);
+
   TBatchMoveInfo = record
     ChangedCount: Integer;
     KeyViolCount: Integer;
@@ -218,6 +221,7 @@ type
     BackupDateTime: TDateTime;
     AutoBackupDir: string;
   public
+    FDBEngine: TDBEngine;
     TodalDeudosos: Double;
     DelOldAutobackups, Cerrando, DataExclusive,
     PeliCodigoModified, CliCarnedModified, AutorizaRecordModified: Boolean;
@@ -234,6 +238,8 @@ type
     procedure LlamarACliente;
     procedure MensajeACliente;
 
+    function IsKeyViolException(E: Exception): Boolean;
+
     procedure AgregarPeliculaACliente(Const Devolucion: TDateTime);
     Function BuscarPelicula(Const Id: String): Boolean;
     procedure CambiarNacimientoDeCliente(Const Fecha: TDate);
@@ -241,7 +247,7 @@ type
     function DSGuardarCambios(DS: TDataSet): Boolean;
     procedure CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
       Log: Boolean = True);
-    { TODO : Revisar codigo }
+    { TODO : Revisar codigo RestaurarRegistros }
     {function RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
       AMode: TBatchMode = batAppend; IndexName: string = ''): TBatchMoveInfo;}
     procedure AgregarALlaVistas;
@@ -285,6 +291,14 @@ const
   SCli = 'CLI';
   SPel = 'PEL';
 
+  sZeosDriverSQLite = 'sqlite-3';
+  sZeosDriverMySQL = 'mysql-5';
+  ZeozDriverNames: array[TDBEngine] of String = (sZeosDriverSQLite, sZeosDriverMySQL);
+
+  sRegDBDriverSQLite = 'SQLite';
+  sRegDBDriverMySQL = 'MySQL';
+  RegistryDriverValueNames: array[TDBEngine] of String = (sRegDBDriverSQLite, sRegDBDriverMySQL);
+
   SDataExclusive = 'Opciones|DataExclusive';
 
 var
@@ -310,8 +324,10 @@ procedure CheckNoBasia(DS: TDataSet; const Msg: String = '');
 function VarToDate(const V: Variant): TDate;
 procedure EditRec(const Ds: TDataSet);
 procedure PostRec(const Ds: TDataSet);
+
+{ RestructTable y InternalRestructTable ya no se usan con ZeozDBO
+  pero se mantiene su declaracion solo para referecias }
 procedure RestructTable(Table: TZTable);
-{ TODO : Revisar codigo }
 procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
   PassPhrase: string);
 
@@ -320,7 +336,7 @@ function DemoDataDir: String;
 function PrivDir: String;
 function GetBackUpDir: String;
 
-function Date2BDEDate(const Date: TDate): string;
+function Date2SQLDate(const Date: TDate): string;
 procedure ErrorFatal;
 implementation
 
@@ -333,15 +349,18 @@ uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
 
 
 { Rutanas utilitarias }
+
+function DName2DType(const DName: string): TDBEngine;
+begin
+  Result := dbeSQLite;
+  if SameText(DName, sZeosDriverSQLite) or SameText(DName, sRegDBDriverSQLite) then
+    Result := dbeSQLite
+  else if SameText(DName, sZeosDriverMySQL) or SameText(DName, sRegDBDriverMySQL) then
+    Result := dbeMySQL;
+end;
+
 var
   FNoSaveDataDir: Boolean;
-
-function IsKeyViolException(E: Exception): Boolean;
-begin
-  { TODO : Revisar codigo }
-{  Result := (E is EDBEngineError) and
-    (EDBEngineError(E).Errors[0].Errorcode = eKeyViol);}
-end;
 
 procedure ErrorFatal;
 begin
@@ -349,9 +368,9 @@ begin
   Halt(1);
 end;
 
-function Date2BDEDate(const Date: TDate): string;
+function Date2SQLDate(const Date: TDate): string;
 begin
-  Result := FormatDateTime(SEnglisDateFormat, Date);
+  Result := FormatDateTime(SSQLDateFormat, Date);
 end;
 
 function DataDir: String;
@@ -437,49 +456,31 @@ end;
 
 procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
   PassPhrase: string);
-{var
-  Props: CURProps;
-  hDb: hDBIDb;
-  TableDesc: CRTblDesc;
-  SaveExclusive: Boolean;}
 begin
-{  SaveExclusive := Table.Exclusive;
-  if not Table.Exclusive then
-  begin
-    Table.Close;
-    Table.Exclusive := True;
-    Table.Open;
-  end;
-  Check(DbiGetCursorProps(Table.Handle, Props));
-  if (Props.szTableType = szPARADOX) then
-  begin
-    FillChar(TableDesc, sizeof(TableDesc), 0);
-    Check(DbiGetObjFromObj(hDBIObj(Table.Handle), objDATABASE, hDBIObj(hDb)));
-    StrPCopy(TableDesc.szTblName, Table.TableName);
-    StrPCopy(TableDesc.szTblType, Props.szTableType);
-    TableDesc.bPack := Pack;
-    if PassPhrase <> '' then
-    begin
-      TableDesc.bProtected := True;
-      if Length(PassPhrase) > 15 then
-        SetLength(PassPhrase, 15);
-      StrPCopy(TableDesc.szPassword, PassPhrase);
-    end;
-    Table.Close;
-    Table.Exclusive := SaveExclusive;
-    Check(DbiDoRestructure(hDb, 1, @TableDesc, nil, nil, nil, False));
-  end else
-  if (Props.szTableType = szDBASE) then
-    Check(DbiPackTable(Table.DBHandle, Table.Handle, nil, szDBASE, True));}
+{ RestructTable y InternalRestructTable ya no se usan con ZeozDBO
+  pero se mantiene su declaracion solo para referecias }
 end;
 
-{ TODO : Revisar codigo }
 procedure RestructTable(Table: TZTable);
 begin
+{ RestructTable y InternalRestructTable ya no se usan con ZeozDBO
+  pero se mantiene su declaracion solo para referecias }
   InternalRestructTable(Table, True, SequirityOptions.DBPdxPassword);
 end;
 
  { TModulo }
+
+function TModulo.IsKeyViolException(E: Exception): Boolean;
+begin
+  Result := False;
+  case FDBEngine of
+    dbeSQLite:
+      Result := (E is EZDatabaseError) and
+        (EZDatabaseError(E).Errorcode = SQLITE_CONSTRAINT);
+    dbeMySQL:
+      { TODO : Agregar soporte para errores de MySQL } ;
+  end;
+end;
 
 procedure TModulo.SaltarACliente(ClienteId: String);
 begin
@@ -505,7 +506,7 @@ procedure TModulo.OpenSession;
       if Components[C] is TZTable then
         with TZTable(Components[C]) do
         begin
-          { TODO : Revisar codigo }
+          { TODO : Revisar codigo CheckTablesExists }
           //if not Exists then
           //  LostTables := LostTables + '    ' + TableName + sLineBreak;
         end;
@@ -534,40 +535,18 @@ begin
       DBConnection.User := ReadString(srDBUserName, DBConnection.User);
       DBConnection.Password := ReadString(srDBPassword, DBConnection.Password);
       DBConnection.Port := ReadInteger(srDBPort, DBConnection.Port);
-      DBConnection.Protocol := ReadString(srDBDriver, DBConnection.Protocol);
-      if DBConnection.Protocol = 'sqlite-3' then
-        DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
-          IncludeTrailingPathDelimiter(DataBaseDir) + 'hmvclub.s3db')
-      else
-        DBConnection.Database := ReadString(srDBDatabaseNameMySQL, DBConnection.Database);
+      FDBEngine := DName2DType(ReadString(srDBDriver, sRegDBDriverSQLite));
+      DBConnection.Protocol := ZeozDriverNames[FDBEngine];
+      case FDBEngine of
+        dbeSQLite: DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
+          IncludeTrailingPathDelimiter(DataBaseDir) + 'hmvclub.s3db');
+        dbeMySQL: DBConnection.Database := ReadString(srDBDatabaseNameMySQL, DBConnection.Database);
+      end;
     end;
     DBConnection.Connect;
   except
-    { TODO : Revisar codigo }
-    {on E: EDBEngineError do
-    begin
-      if FindCmdLineSwitch('nbdeinfo') or (ReadXOption('nbdeinfo', '0') = '1') then
-      begin
-        ErrorDlg(E.Message);
-        Halt(1);
-      end;
-
-      if (E.ErrorCount = 1) and (not Session.Active) then
-      begin
-        Msg := '';
-        case E.Errors[0].ErrorCode of
-          12033: Msg := SOldBDE + SOldNoBDESol
-        else
-          Msg := SNoBDE + SOldNoBDESol;
-        end;
-        if Msg <> '' then
-        begin
-          if ErrorDlg(E.Message + sLineBreak + sLineBreak + Msg, MB_ICONERROR or MB_YESNO) = mrYes then
-            ShellExecute(0, nil, PChar(DownloadURL+'#Problemas'), nil, nil, SW_NORMAL);
-          Halt(1);
-        end;
-      end;
-    end;}
+    { TODO : Agregar manejo inteligente de errores conosidos y mostrar al
+             usuario pasos a seguir para solucionar el problema }
   end;
 
   if FNotOpenTables then
@@ -601,13 +580,11 @@ var
   C: Cardinal;
   Tabla: TDataSet;
 begin
-  { TODO : Revisar codigo }
   for C := 0 to ComponentCount - 1 do
    if Components[C] is TDataSet then
    begin
      Tabla := TDataSet(Components[C]);
      if Tabla.Active then
-       { TODO : Revisar codigo }
        //Tabla.FlushBuffers
      else
        // Para que se ejecute el evento BeforeClose
@@ -680,9 +657,7 @@ begin
     BeforeOpen := DataSetBeforeOpen;
     SQL.Text := Format(SSQLSelectFromVistas,
       [tblClientesCarned.Value, qryAlquiladasClientesPeliculaId.Value]);
-    { TODO : Revisar codigo }
-    //RequestLive := True;
-    Open;
+   Open;
     if RecordCount > 0 then
     begin
       Edit;
@@ -695,11 +670,9 @@ begin
     end else
     begin
       Close;
-      { TODO : Revisar codigo }
-      //RequestLive := False;
       SQL.Text := Format(SSQLInsertIntoVistas, [tblClientesCarned.Value,
-       qryAlquiladasClientesPeliculaId.Value, Date2BDEDate(qryAlquiladasClientesFecha.Value), '1',
-         Date2BDEDate(Date)]);
+       qryAlquiladasClientesPeliculaId.Value, Date2SQLDate(qryAlquiladasClientesFecha.Value), '1',
+         Date2SQLDate(Date)]);
       ExecSQL;
       Close;
     end;
@@ -941,17 +914,9 @@ end;
 
 procedure TModulo.GuardarCambios(DataSet: TDataSet);
 begin
-  // Esto evita que se pierdan datos en caso de cortes de corriente electrica
-  { TODO : Revisar codigo }
-  {if DataSet.Tag = FlushLimit then
-  begin
-    if DataSet.Active and (Dataset is TBDEDataSet) then
-    begin
-      TBDEDataSet(DataSet).FlushBuffers;
-      DataSet.Tag := 0;
-    end;
-  end else
-    DataSet.Tag := DataSet.Tag + 1;}
+  { Al usar un gerstor de base de datos real ya no es nesesario guardar
+    los cambios manuelmente pero ses deja el metodo para refercia futura
+    pos si algun dia se vuelve a usar }
 end;
 
 procedure TModulo.tblContaFilterRecord(DataSet: TDataSet;
@@ -1118,9 +1083,9 @@ procedure TModulo.DataSetBeforeOpen(DataSet: TDataSet);
 begin
   if DataSet is TZAbstractRODataset then
     TZAbstractRODataset(DataSet).Connection := DBConnection;
-   { TODO : Revisar codigo } 
+  { Ya no se nesisata abrir la base de datos de manera exclusiba
   if DataSet is TZTable then
-    //TZTable(DataSet).Exclusive := DataExclusive;
+    TZTable(DataSet).Exclusive := DataExclusive; }
 end;
 
 procedure TModulo.AbrirTabla(const Tabla: TZTable; AbortIfNoOpen: Boolean = True);
@@ -1156,7 +1121,7 @@ begin
   end;
 end;
 
-{ TODO : Revisar codigo }
+{ TODO : Revisar codigo RestaurarRegistros implement }
 {function TModulo.RestaurarRegistros(const Tabla: TZTable; const Dir: String;
   AMode: TBatchMode = batAppend; IndexName: string = ''): TBatchMoveInfo;
 
@@ -1219,7 +1184,7 @@ begin
 end;   }
 
 
-{ TODO : Revisar codigo }
+{ TODO : Revisar codigo CopiarRegistros }
 procedure TModulo.CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
   Log: Boolean = True);
 var
@@ -1471,7 +1436,7 @@ end;
 procedure TModulo.qryMorososBeforeOpen(DataSet: TDataSet);
 begin
   DataSetBeforeOpen(DataSet);
-  qryMorosos.SQL.Text := Format(SSQLMorosos, [Date2BDEDate(Date)]);
+  qryMorosos.SQL.Text := Format(SSQLMorosos, [Date2SQLDate(Date)]);
 end;
 
 procedure TModulo.tblContaPostError(DataSet: TDataSet; E: EDatabaseError;
@@ -1518,6 +1483,9 @@ var
   C: Integer;
   Table: TZTable;
 begin
+  { TODO : Crear la base de datos segun el motor (SQLite o MySQL) y no depender
+            de los componentes TZTable que existan en el modulo, esto para crear
+            con trigger, views, etc }
   DisableAllControls;
   try
     if Trim(ADataBaseDir) <> '' then
@@ -1530,7 +1498,6 @@ begin
       begin
         Table := TZTable(Components[C]);
         DataSetBeforeOpen(Table);
-        { TODO : Revisar codigo }
         //try Table.DeleteTable; except {por si se esta creando nueva} end;
         //Table.CreateTable;
         if SequirityOptions.DBPdxPassword <> '' then
@@ -1545,8 +1512,11 @@ end;
 
 function TModulo.DatabaseDirectory: string;
 begin
-  { TODO : Revisar codigo }
-  //Result := Database.Directory;
+  Result := ExtractFilePath(ParamStr(0)) + 'Data';
+  case FDBEngine of
+    dbeSQLite: Result := ExtractFileDir(DBConnection.Database);
+    dbeMySQL: { Nada };
+  end;
 end;
 
 constructor TModulo.CreateNotOpen;
@@ -1557,14 +1527,8 @@ end;
 
 procedure TModulo.DBConnectionBeforeConnect(Sender: TObject);
 begin
-  { TODO : Revisar codigo }
-  {with Database do
-  begin   
-    Params.Values[szCFGDBPATH] := DatabaseDir;
-    Params.Values[szCFGDBENABLEBCD] := szCFGFALSE;
-    Params.Values[szCFGDEFDRV] := szPARADOX;
-  end;
-  Database.Exclusive := DataExclusive;}
+  { Con ZeozDBO ya no es nesesario este evente pero se mantiene para referncia
+    futara }
 end;
 
 procedure TModulo.qryAlquiladasClientesCalcFields(DataSet: TDataSet);
@@ -1621,7 +1585,8 @@ end;
 
 procedure TModulo.DBConnectionAfterConnect(Sender: TObject);
 begin
-  { TODO : Revisar codigo }
+  { Con ZeozDBO ya no es nesesario este evente pero se mantiene para referncia
+    futara }
 end;
 
 procedure TModulo.LockFields(DataSet: TDataSet; const Lock: Boolean);
@@ -1919,7 +1884,8 @@ end;
 
 function TModulo.ImagesPath: string;
 begin
-  { TODO : Revisar codigo }
+  { TODO : Agregar un campo binario a la tabla para que almasene la imagen }
+  Result := IncludeTrailingPathDelimiter(DatabaseDirectory) + 'images';
 end;
 
 procedure TModulo.ExecuteSQL(const aSQL: string);
@@ -1927,7 +1893,8 @@ begin
   with TZSQLProcessor.Create(nil) do
   try
     Connection := DBConnection;
-    ExecuteSQL(aSQL);
+    Script.Text := aSQL;
+    Execute;
   finally
     Free;
   end;
