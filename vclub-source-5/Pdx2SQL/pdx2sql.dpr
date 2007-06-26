@@ -2,7 +2,8 @@ program pdx2sql;
 
 uses
   Forms,
-  UMain in 'UMain.pas' {MainFrom};
+  UMain in 'UMain.pas' {MainFrom},
+  CreateDB in '..\Fuente\Utilidades\CreateDB.pas';
 
 {$R *.res}
 

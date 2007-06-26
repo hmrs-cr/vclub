@@ -41,7 +41,6 @@ type
     SaveDialog: TSaveDialog;
     SQLTable: TZTable;
     ZQuery1: TZQuery;
-    SQLProcessorCreateTriggers: TZSQLProcessor;
     procedure SQLDBTypeComboBoxChange(Sender: TObject);
     procedure Button4Click(Sender: TObject);
     procedure Button1Click(Sender: TObject);
@@ -282,7 +281,7 @@ begin
         SQLConnection.Database := SQLiteFileNameEdit.Text;
         SQLConnection.Connect;
         SQLProcessorCreateDB.Execute;
-        SQLProcessorCreateTriggers.Execute;
+//        SQLProcessorCreateTriggers.Execute;
 
 
         for C := 0 to PdxTablesListBox.Items.Count - 1 do

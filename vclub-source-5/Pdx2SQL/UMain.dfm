@@ -380,8 +380,8 @@ object MainFrom: TMainFrom
       ');')
     Connection = SQLConnection
     Delimiter = ';'
-    Left = 368
-    Top = 272
+    Left = 264
+    Top = 280
   end
   object PdxTable: TTable
     DatabaseName = 'PdxDB'
@@ -425,44 +425,5 @@ object MainFrom: TMainFrom
     Params = <>
     Left = 296
     Top = 320
-  end
-  object SQLProcessorCreateTriggers: TZSQLProcessor
-    ParamCheck = False
-    Params = <>
-    Script.Strings = (
-      'CREATE TRIGGER OnUpdateClienteId  UPDATE OF Carned ON Clientes'
-      'BEGIN'
-      
-        '  UPDATE Alquiladas SET ClienteId = NEW.Carned WHERE ClienteId =' +
-        ' OLD.Carned;'
-      
-        '  UPDATE Autoriza SET ClienteId = NEW.Carned WHERE ClienteId = O' +
-        'LD.Carned;'
-      
-        '  UPDATE Conta SET CarnedCliente = NEW.Carned WHERE CarnedClient' +
-        'e = OLD.Carned;'
-      
-        '  UPDATE Deudas SET ClienteId = NEW.Carned WHERE ClienteId = OLD' +
-        '.Carned;'
-      
-        '  UPDATE Vistas SET ClienteId = NEW.Carned WHERE ClienteId = OLD' +
-        '.Carned;'
-      'END;'
-      ''
-      'CREATE TRIGGER OnUpdatePeliculaId UPDATE OF Codigo ON Peliculas'
-      'BEGIN'
-      
-        '  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId' +
-        ' = OLD.Codigo;'
-      
-        '  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = O' +
-        'LD.Codigo;'
-      'END;'
-      '')
-    Connection = SQLConnection
-    Delimiter = ';'
-    OnError = SQLProcessorCreateTriggersError
-    Left = 368
-    Top = 304
   end
 end
