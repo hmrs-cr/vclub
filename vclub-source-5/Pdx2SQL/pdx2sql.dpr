@@ -2,8 +2,7 @@ program pdx2sql;
 
 uses
   Forms,
-  UMain in 'UMain.pas' {MainFrom},
-  Unit1 in 'Unit1.pas' {Form1};
+  UMain in 'UMain.pas' {MainFrom};
 
 {$R *.res}
 

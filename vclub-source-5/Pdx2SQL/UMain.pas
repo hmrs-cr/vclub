@@ -5,12 +5,12 @@ interface
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, ZSqlProcessor, ZConnection, StdCtrls, ExtCtrls, ComCtrls, DB,
-  DBTables;
+  DBTables, ZAbstractRODataset, ZAbstractDataset, ZAbstractTable, ZDataset;
 
 type
   TMainFrom = class(TForm)
     SQLConnection: TZConnection;
-    SQLProcessorCreate: TZSQLProcessor;
+    SQLProcessorCreateDB: TZSQLProcessor;
     GroupBox1: TGroupBox;
     Label1: TLabel;
     Button1: TButton;
@@ -39,15 +39,18 @@ type
     PdxDatabase: TDatabase;
     StatusBar: TStatusBar;
     SaveDialog: TSaveDialog;
-    SQLProcessorInsert: TZSQLProcessor;
-    Button6: TButton;
+    SQLTable: TZTable;
+    ZQuery1: TZQuery;
+    SQLProcessorCreateTriggers: TZSQLProcessor;
     procedure SQLDBTypeComboBoxChange(Sender: TObject);
     procedure Button4Click(Sender: TObject);
     procedure Button1Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure Button2Click(Sender: TObject);
     procedure Button3Click(Sender: TObject);
-    procedure Button6Click(Sender: TObject);
+    procedure SQLProcessorCreateTriggersError(Processor: TZSQLProcessor;
+      StatementIndex: Integer; E: Exception;
+      var ErrorHandleAction: TZErrorHandleAction);
   private
     procedure UpdatePdxDataDirCtrls(const Dir: string);
     procedure StatusMsg(const Msg: string);
@@ -61,7 +64,7 @@ var
 implementation
 
 uses
-  ActiveX, ComObj, ShlObj, ShellAPI, Registry, Unit1;
+  ActiveX, ComObj, ShlObj, ShellAPI, Registry;
 
 {$R *.dfm}
 
@@ -223,12 +226,50 @@ begin
 end;
 
 procedure TMainFrom.Button3Click(Sender: TObject);
+
+  function PdxField2SQLField(PdxField: TField): TField;
+  var
+    C: Integer;
+  begin
+    for C := 0 to SQLTable.FieldCount - 1 do
+    begin
+      Result :=  SQLTable.Fields[C];
+      if SameText(PdxField.FieldName, Result.FieldName) then
+        Exit
+    end;
+
+    try
+      if SameText(SQLTable.TableName, 'Clientes') then
+      begin
+        if SameText(PdxField.FieldName, 'E-mail') then
+        begin
+          Result := SQLTable.FieldByName('Email');
+          Exit;
+        end else
+        if SameText(PdxField.FieldName, 'Fecha de nacimiento') then
+        begin
+          Result := SQLTable.FieldByName('Nacimiento');
+          Exit;
+        end;
+      end else
+      if SameText(SQLTable.TableName, 'Peliculas') then
+      begin
+        if SameText(PdxField.FieldName, 'Actor principal') then
+        begin
+          Result := SQLTable.FieldByName('Actor');
+          Exit;
+        end;
+      end;
+    except
+
+    end;
+
+    Result := nil;
+  end;
+
 var
   C, I: Integer;
-  SQLStatament, ColumnNames, ColumnValues: string;
-  Field: TField;
-  ScriptFileName: string;
-  ScriptFile: TFileStream;
+  PdxField, SQLField: TField;
 begin
   case SQLDBTypeComboBox.ItemIndex of
     0:
@@ -240,7 +281,8 @@ begin
         SQLConnection.Protocol := 'sqlite-3';
         SQLConnection.Database := SQLiteFileNameEdit.Text;
         SQLConnection.Connect;
-        SQLProcessorCreate.Execute;
+        SQLProcessorCreateDB.Execute;
+        SQLProcessorCreateTriggers.Execute;
 
 
         for C := 0 to PdxTablesListBox.Items.Count - 1 do
@@ -248,68 +290,39 @@ begin
           StatusMsg('Exportando ' + PdxTablesListBox.Items[C] + '...');
           PdxTable.Close;
           PdxTable.TableName := PdxTablesListBox.Items[C];
+          SQLTable.Close;
+          SQLTable.TableName := ChangeFileExt(PdxTable.TableName, '');
+
           PdxTable.Open;
+          SQLTable.Open;
 
-          ColumnNames := '';
-          for I := 0 to PdxTable.FieldCount - 1 do
+          PdxTable.First;
+          while not PdxTable.Eof do
           begin
-            Field := PdxTable.Fields[I];
-            ColumnNames := ColumnNames + Field.FieldName;
-            if I <> PdxTable.FieldCount - 1 then
-              ColumnNames := ColumnNames + ', ';
-          end;
+            StatusMsg('Exportando ' + PdxTablesListBox.Items[C] + '... ' +
+              IntToStr(PdxTable.RecNo) + '/' + IntToStr(PdxTable.RecordCount));
 
-          SQLProcessorInsert.Script.Clear;
-
-          ScriptFileName := ExtractFilePath(ParamStr(0)) + PdxTable.TableName + '.sql';
-          ScriptFile := TFileStream.Create(ScriptFileName, fmCreate);
-          try
-            PdxTable.First;
-            while not PdxTable.Eof do
+            SQLTable.Append;  
+            for I := 0 to PdxTable.FieldCount - 1 do
             begin
-              StatusMsg('Exportando ' + PdxTablesListBox.Items[C] + '... ' +
-                IntToStr(PdxTable.RecNo) + '/' + IntToStr(PdxTable.RecordCount));
-              ColumnValues := '';
-              for I := 0 to PdxTable.FieldCount - 1 do
-              begin
-                Field := PdxTable.Fields[I];
-                case Field.DataType of
+              PdxField := PdxTable.Fields[I];
+              SQLField := PdxField2SQLField(PdxField);
+              if SQLField <> nil then
+                case PdxField.DataType of
                   ftSmallint, ftInteger, ftWord,
-                  ftLargeint:
-                    ColumnValues := ColumnValues + Format('%d', [Field.AsInteger]);
-                  ftFloat, ftCurrency:
-                    ColumnValues := ColumnValues + MyFloat2Str(Field.AsFloat);
-                  ftBoolean:
-                    if Field.AsBoolean then
-                      ColumnValues := ColumnValues + '''Y'''
-                    else
-                      ColumnValues := ColumnValues + '''N''';
-                  ftDate:
-                    ColumnValues := ColumnValues + Format('''%s''', [Date2SQLDate(Field.AsDateTime)]);
-                  ftTime:
-                    ColumnValues := ColumnValues + Format('''%s''', [Time2SQLTime(Field.AsDateTime)]);
-                  ftDateTime, ftTimeStamp:
-                    ColumnValues := ColumnValues + Format('''%s''', [DateTime2SQLDateTime(Field.AsDateTime)]);
+                  ftLargeint: SQLField.AsInteger := PdxField.AsInteger;
+                  ftFloat, ftCurrency: SQLField.AsFloat := PdxField.AsFloat;
+                  ftBoolean: SQLField.AsBoolean := PdxField.AsBoolean;
+                  ftDate, ftTime, ftDateTime, ftTimeStamp: SQLField.AsDateTime := PdxField.AsDateTime;
                 else
-                  ColumnValues := ColumnValues + StringReplace(Format('''%s''', [Trim(Field.AsString)]), sLineBreak, '\n', [rfReplaceAll, rfIgnoreCase]);
+                  SQLField.AsString := PdxField.AsString;
                 end;
-
-                if I <> PdxTable.FieldCount - 1 then
-                  ColumnValues := ColumnValues + ', ';
-               end;
-
-              SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
-                [ChangeFileExt(PdxTable.TableName, ''), ColumnNames, ColumnValues]) + sLineBreak;
-              ScriptFile.Write(PChar(SQLStatament)^, Length(SQLStatament));
-              PdxTable.Next;
             end;
-            PdxTable.Close;
-          finally
-            ScriptFile.Free;
+            SQLTable.Post;
+            PdxTable.Next;
           end;
-          StatusMsg('Cargando script...' + PdxTAble.TableName);
-          SQLProcessorInsert.LoadFromFile(ScriptFileName);
-          SQLProcessorInsert.Execute;
+          PdxTable.Close;
+          SQLTable.Close;
         end;
       end;
     1:
@@ -319,10 +332,11 @@ begin
   end;
 end;
 
-procedure TMainFrom.Button6Click(Sender: TObject);
+procedure TMainFrom.SQLProcessorCreateTriggersError(
+  Processor: TZSQLProcessor; StatementIndex: Integer; E: Exception;
+  var ErrorHandleAction: TZErrorHandleAction);
 begin
-  Form1.Memo1.Lines.Assign(SQLProcessorInsert.Script);
-  Form1.Show;
+     ShowMessage(IntTostr(StatementIndex));
 end;
 
 end.

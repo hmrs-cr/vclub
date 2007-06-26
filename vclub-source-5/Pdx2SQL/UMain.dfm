@@ -229,21 +229,13 @@ object MainFrom: TMainFrom
     Panels = <>
     SimplePanel = True
   end
-  object Button6: TButton
-    Left = 368
-    Top = 432
-    Width = 75
-    Height = 25
-    Caption = 'Button6'
-    TabOrder = 6
-    OnClick = Button6Click
-  end
   object SQLConnection: TZConnection
-    Protocol = 'mysql-5'
+    Protocol = 'sqlite-3'
+    Database = 'D:\Documents and Settings\hm\Escritorio\PRueba.vcdb'
     Left = 296
     Top = 280
   end
-  object SQLProcessorCreate: TZSQLProcessor
+  object SQLProcessorCreateDB: TZSQLProcessor
     ParamCheck = False
     Params = <>
     Script.Strings = (
@@ -385,46 +377,11 @@ object MainFrom: TMainFrom
       ''
       'CREATE INDEX PeliculasByGenero ON Peliculas('
       'Genero  ASC'
-      ');'
-      ''
-      '/*'
-      
-        'CREATE TRIGGER OnUpdateClienteId AFTER UPDATE OF CARNED ON Clien' +
-        'tes'
-      'BEGIN'
-      
-        '  UPDATE Alquiladas SET ClienteId = NEW.Carned WHERE ClienteId =' +
-        ' OLD.Carned;'
-      
-        '  UPDATE Autoriza SET ClienteId = NEW.Carned WHERE ClienteId = O' +
-        'LD.Carned;'
-      
-        '  UPDATE Conta SET CarnedCliente = NEW.Carned WHERE CarnedClient' +
-        'e = OLD.Carned;'
-      
-        '  UPDATE Deudas SET ClienteId = NEW.Carned WHERE ClienteId = OLD' +
-        '.Carned;'
-      
-        '  UPDATE Vistas SET ClienteId = NEW.Carned WHERE ClienteId = OLD' +
-        '.Carned;'
-      'END;'
-      ''
-      
-        'CREATE TRIGGER OnUpdatePeliculaId AFTER UPDATE OF CODIGO ON Peli' +
-        'culas'
-      'BEGIN'
-      
-        '  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId' +
-        ' = OLD.Codigo;'
-      
-        '  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = O' +
-        'LD.Codigo;'
-      'END;'
-      '*/')
+      ');')
     Connection = SQLConnection
     Delimiter = ';'
-    Left = 256
-    Top = 280
+    Left = 368
+    Top = 272
   end
   object PdxTable: TTable
     DatabaseName = 'PdxDB'
@@ -448,12 +405,64 @@ object MainFrom: TMainFrom
     Left = 296
     Top = 432
   end
-  object SQLProcessorInsert: TZSQLProcessor
+  object SQLTable: TZTable
+    Connection = SQLConnection
+    Left = 256
+    Top = 320
+  end
+  object ZQuery1: TZQuery
+    Connection = SQLConnection
+    SQL.Strings = (
+      'CREATE TRIGGER OnUpdatePeliculaId UPDATE OF Codigo ON Peliculas'
+      'BEGIN'
+      
+        '  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId' +
+        ' = OLD.Codigo;'
+      
+        '  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = O' +
+        'LD.Codigo;'
+      'END;')
+    Params = <>
+    Left = 296
+    Top = 320
+  end
+  object SQLProcessorCreateTriggers: TZSQLProcessor
     ParamCheck = False
     Params = <>
+    Script.Strings = (
+      'CREATE TRIGGER OnUpdateClienteId  UPDATE OF Carned ON Clientes'
+      'BEGIN'
+      
+        '  UPDATE Alquiladas SET ClienteId = NEW.Carned WHERE ClienteId =' +
+        ' OLD.Carned;'
+      
+        '  UPDATE Autoriza SET ClienteId = NEW.Carned WHERE ClienteId = O' +
+        'LD.Carned;'
+      
+        '  UPDATE Conta SET CarnedCliente = NEW.Carned WHERE CarnedClient' +
+        'e = OLD.Carned;'
+      
+        '  UPDATE Deudas SET ClienteId = NEW.Carned WHERE ClienteId = OLD' +
+        '.Carned;'
+      
+        '  UPDATE Vistas SET ClienteId = NEW.Carned WHERE ClienteId = OLD' +
+        '.Carned;'
+      'END;'
+      ''
+      'CREATE TRIGGER OnUpdatePeliculaId UPDATE OF Codigo ON Peliculas'
+      'BEGIN'
+      
+        '  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId' +
+        ' = OLD.Codigo;'
+      
+        '  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = O' +
+        'LD.Codigo;'
+      'END;'
+      '')
     Connection = SQLConnection
     Delimiter = ';'
-    Left = 256
-    Top = 312
+    OnError = SQLProcessorCreateTriggersError
+    Left = 368
+    Top = 304
   end
 end
