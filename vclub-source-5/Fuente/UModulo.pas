@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.4 2007/06/25 19:34:11 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.5 2007/06/25 23:18:14 ranametal Exp $ }
 
 interface
 
@@ -1207,25 +1207,30 @@ begin
       try
         {S := '';
         FileStream.Write(PChar(S)^, Length(S));}
+        ColumnNames := '';
+        for C := 0 to Tabla.FieldCount - 1 do
+        begin
+          Field := Tabla.Fields[C];
+          if Field.FieldKind = fkData then
+          begin
+            ColumnNames := ColumnNames + Field.FieldName;
+            ColumnNames := ColumnNames + ', ';
+          end;
+        end;
         Tabla.First;
         while not Tabla.Eof do
         begin
-          ColumnNames := '';
           ColumnValues := '';
           for C := 0 to Tabla.FieldCount - 1 do
           begin
             Field := Tabla.Fields[C];
             if Field.FieldKind = fkData then
             begin
-              ColumnNames := ColumnNames + Field.FieldName;
               { TODO : Arreglar esto para que sea mas compatible con los diferentes
                        tipos de datos }
               ColumnValues := ColumnValues + Format('''%s''', [Field.AsString]);
               if C <> Tabla.FieldCount - 1 then
-              begin
-                ColumnNames := ColumnNames + ', ';
                 ColumnValues := ColumnValues + ', ';
-              end;
             end;
           end;
           SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
