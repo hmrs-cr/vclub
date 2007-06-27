@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.5 2007/06/25 23:18:14 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.6 2007/06/26 19:36:38 ranametal Exp $ }
 
 interface
 
@@ -30,11 +30,9 @@ uses
   Windows, Messages, SysUtils, Classes, Variants,Graphics,
   Controls, Forms, Dialogs, Db, ZDataSet, DBCtrls, DBGrids, HMUtils, ShellAPI,
   ZAbstractRODataset, ZAbstractDataset, ZAbstractTable, ZConnection, ZSQLProcessor,
-  ZPlainSqLiteDriver, ZDbcIntfs;
+  ZPlainSqLiteDriver, ZDbcIntfs, CreateDB;
 
 type
-  TDBEngine = (dbeSQLite, dbeMySQL);
-
   TBatchMoveInfo = record
     ChangedCount: Integer;
     KeyViolCount: Integer;
@@ -290,10 +288,6 @@ const
 
   SCli = 'CLI';
   SPel = 'PEL';
-
-  sZeosDriverSQLite = 'sqlite-3';
-  sZeosDriverMySQL = 'mysql-5';
-  ZeozDriverNames: array[TDBEngine] of String = (sZeosDriverSQLite, sZeosDriverMySQL);
 
   sRegDBDriverSQLite = 'SQLite';
   sRegDBDriverMySQL = 'MySQL';

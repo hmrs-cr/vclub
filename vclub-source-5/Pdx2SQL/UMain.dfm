@@ -232,155 +232,8 @@ object MainFrom: TMainFrom
   object SQLConnection: TZConnection
     Protocol = 'sqlite-3'
     Database = 'D:\Documents and Settings\hm\Escritorio\PRueba.vcdb'
+    AutoCommit = False
     Left = 296
-    Top = 280
-  end
-  object SQLProcessorCreateDB: TZSQLProcessor
-    ParamCheck = False
-    Params = <>
-    Script.Strings = (
-      'CREATE TABLE Alquiladas ('
-      'Id VARCHAR(32)  UNIQUE NOT NULL PRIMARY KEY,'
-      'ClienteId VARCHAR(16)  NULL,'
-      'PeliculaId VARCHAR(16)  NULL,'
-      'Fecha TIMESTAMP  NULL,'
-      'Devolucion DATE  NULL,'
-      'Precio FLOAT  NULL,'
-      'Pagada BOOLEAN  NULL,'
-      'MultaCancelada BOOLEAN  NULL,'
-      'DeudaId INTEGER  NULL,'
-      'ContaId INTEGER  NULL,'
-      'Cortesia BOOLEAN  NULL,'
-      'Selected BOOLEAN  NULL,'
-      'MultaSelected BOOLEAN  NULL,'
-      'ContaIds TEXT  NULL'
-      ');'
-      ''
-      'CREATE TABLE Autoriza ('
-      'ClienteId VARCHAR(16)  NULL,'
-      'Nombre VARCHAR(64)  NULL,'
-      'Cedula VARCHAR(32)  NULL,'
-      'Relacion VARCHAR(32)  NULL'
-      ');'
-      ''
-      'CREATE TABLE Clientes ('
-      'Carned VARCHAR(16)  UNIQUE NOT NULL PRIMARY KEY,'
-      'Nombre VARCHAR(64)  NULL,'
-      'Direccion VARCHAR(128)  NULL,'
-      'Telefono VARCHAR(64)  NULL,'
-      'Cedula VARCHAR(32)  NULL,'
-      'Email VARCHAR(64)  NULL,'
-      'Nacimiento DATE  NULL,'
-      'AltamenteMoroso BOOLEAN  NULL,'
-      'CortesiaCount INTEGER  NULL,'
-      'AnuladasCount INTEGER  NULL,'
-      'Notas TEXT  NULL'
-      ');'
-      ''
-      'CREATE TABLE Conta ('
-      'Id INTEGER  NULL PRIMARY KEY,'
-      'Fecha DATE  NULL,'
-      'Hora TIME  NULL,'
-      'CarnedCliente VARCHAR(16)  NULL,'
-      'Ingreso fLOAT  NULL,'
-      'Consepto VARCHAR(48)  NULL'
-      ');'
-      ''
-      'CREATE TABLE Deudas ('
-      'Id INTEGER  UNIQUE NOT NULL PRIMARY KEY,'
-      'Fecha DATE  NULL,'
-      'Hora TIME  NULL,'
-      'ClienteId VARCHAR(16)  NULL,'
-      'Monto fLOAT  NULL,'
-      'Consepto VARCHAR(48)  NULL,'
-      'Selected BOOLEAN  NULL'
-      ');'
-      ''
-      'CREATE TABLE Formatos ('
-      'Formato VARCHAR(16)  UNIQUE NOT NULL PRIMARY KEY,'
-      'Multa fLOAT  NULL'
-      ');'
-      ''
-      'CREATE TABLE Peliculas ('
-      'Codigo VARCHAR(16)  UNIQUE NOT NULL PRIMARY KEY,'
-      'Titulo VARCHAR(64)  NULL,'
-      'Genero VARCHAR(16)  NULL,'
-      'Formato VARCHAR(8)  NULL,'
-      'Duracion VARCHAR(8)  NULL,'
-      'Precio FLOAT  NULL,'
-      'Copias INTEGER  NULL,'
-      'Disponible INTEGER  NULL,'
-      'Ano VARCHAR(8)  NULL,'
-      'Actor VARCHAR(32)  NULL,'
-      'Director VARCHAR(32)  NULL,'
-      'Notas TEXT  NULL'
-      ');'
-      ''
-      'CREATE TABLE Vistas ('
-      'ClienteId VARCHAR(16)  NULL,'
-      'PeliculaId VARCHAR(16)  NULL,'
-      'LastDate DATE  NULL,'
-      'Count INTEGER  NULL,'
-      'LastReturn DATE  NULL,'
-      'PRIMARY KEY (ClienteId,PeliculaId)'
-      ');'
-      ''
-      'CREATE INDEX AlquiladasByPeliId ON Alquiladas('
-      'PeliculaId  ASC'
-      ');'
-      ''
-      'CREATE INDEX AlquiladasByCliId ON Alquiladas('
-      'ClienteId  ASC'
-      ');'
-      ''
-      'CREATE INDEX AlquiladasByDeudaId ON Alquiladas('
-      'DeudaId  ASC'
-      ');'
-      ''
-      'CREATE INDEX AlquiladasByFecha ON Alquiladas('
-      'Fecha  ASC'
-      ');'
-      ''
-      'CREATE INDEX AutorizaByCliId ON Autoriza('
-      'ClienteId  ASC'
-      ');'
-      ''
-      'CREATE INDEX AutorizaByNombre ON Autoriza('
-      'Nombre  ASC'
-      ');'
-      ''
-      'CREATE INDEX ClientesByNombre ON Clientes('
-      'Nombre  ASC'
-      ');'
-      ''
-      'CREATE INDEX ContaByFechaHora ON Conta('
-      'Fecha  ASC,'
-      'Hora  ASC'
-      ');'
-      ''
-      'CREATE INDEX ContaByCliId ON Conta('
-      'CarnedCliente  ASC'
-      ');'
-      ''
-      'CREATE INDEX DeudasByFechaHora ON Deudas('
-      'Fecha  ASC,'
-      'Hora  ASC'
-      ');'
-      ''
-      'CREATE INDEX DeudasByClienteId ON Deudas('
-      'ClienteId  ASC'
-      ');'
-      ''
-      'CREATE INDEX PeliculasByTitulo ON Peliculas('
-      'Titulo  ASC'
-      ');'
-      ''
-      'CREATE INDEX PeliculasByGenero ON Peliculas('
-      'Genero  ASC'
-      ');')
-    Connection = SQLConnection
-    Delimiter = ';'
-    Left = 264
     Top = 280
   end
   object PdxTable: TTable
@@ -407,8 +260,8 @@ object MainFrom: TMainFrom
   end
   object SQLTable: TZTable
     Connection = SQLConnection
-    Left = 256
-    Top = 320
+    Left = 264
+    Top = 280
   end
   object ZQuery1: TZQuery
     Connection = SQLConnection
@@ -423,7 +276,7 @@ object MainFrom: TMainFrom
         'LD.Codigo;'
       'END;')
     Params = <>
-    Left = 296
-    Top = 320
+    Left = 336
+    Top = 280
   end
 end
