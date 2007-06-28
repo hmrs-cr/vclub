@@ -1,7 +1,7 @@
 program hmvclub;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@ program hmvclub;
 
 { Programa principal }
 
-{ $Id: VClub2.dpr,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: hmvclub.dpr,v 1.1 2007/06/20 23:05:35 ranametal Exp $ }
 
 {%File 'Utilidades\Config.inc'}
 {$R 'Recursos\HMRes.res' 'Recursos\HMRes.rc'}

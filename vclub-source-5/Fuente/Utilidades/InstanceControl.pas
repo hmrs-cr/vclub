@@ -21,7 +21,7 @@ unit InstanceControl;
 
 { Control de instancias }
 
-{ $Id: InstanceControl.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: InstanceControl.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
 
 interface
 uses
@@ -31,14 +31,7 @@ var
   InstForm: TObject = nil;
   ApplicationRunning: Boolean = False;
 
-const
-  SShutDownDone = 'ShutDownDone';
-  SCrashCount = 'CrashCount';
-
 function AppCorriendo(const AbortOnMultInst: Boolean): Boolean;
-function CheckShutDownDone: Boolean;
-procedure SetShutDownDone(const Value: Boolean);
-procedure RunDBRebuilder;
 implementation
 uses
  HMConsts,  HMUtils, UModulo, UPrinsipal, UWaitFrm, URestore, UOpciones, HMRegistry;
@@ -179,37 +172,10 @@ begin
      if InstForm = nil then InstForm := TInstCtrl.Create;
 end;
 
-function CheckShutDownDone: Boolean;
-begin
-  Result := False;
-  try
-    Result := Reg.ReadBool(SShutDownDone, True);
-    Reg.WriteBool(SShutDownDone, False);
-    if not Result then
-    begin
-      Reg.WriteInteger(SCrashCount, Reg.ReadInteger(SCrashCount, 0) + 1);
-      if (AtencionDlg(SNoShutDownDone, mbAtencionPregunta) = mrYes) then
-        RunDBRebuilder;
-    end;
-  except
-    Application.HandleException(Application);
-  end;
-end;
-
-procedure SetShutDownDone(const Value: Boolean);
-begin
-  try
-    Reg.WriteBool(SShutDownDone, Value);
-  except
-    Application.HandleException(Application);
-  end;
-end;
-
 initialization
+
 finalization
   try
-    if ApplicationRunning then
-      SetShutDownDone(True);
     FreeAndNil(InstForm);
   except
   end;

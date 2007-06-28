@@ -1,6 +1,6 @@
 /*
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2004  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: Config.nsh,v 1.2 2006/07/12 21:13:35 ranametal Exp $
+; $Id: Config.nsh,v 1.1 2007/06/20 23:05:25 ranametal Exp $
 
 !macro VCLUB_DEFINE DEFINE_NAME DEFINE_VAL
   !ifndef "${DEFINE_NAME}"
@@ -26,8 +26,8 @@
 !macroend
 
 !insertmacro VCLUB_DEFINE NOMBREPROD "VClub"
-!insertmacro VCLUB_DEFINE VERMAY "4" # de version MAYOR
-!insertmacro VCLUB_DEFINE VERMIN "8" # de version menor
+!insertmacro VCLUB_DEFINE VERMAY "5" # de version MAYOR
+!insertmacro VCLUB_DEFINE VERMIN "0" # de version menor
 !insertmacro VCLUB_DEFINE VERREV "0" # de revision
 !insertmacro VCLUB_DEFINE VERSION "${VERMAY}.${VERMIN}.${VERREV}"
 !insertmacro VCLUB_DEFINE EXE_NAME "vclub-${VERMAY}-${VERMIN}-${VERREV}.exe"

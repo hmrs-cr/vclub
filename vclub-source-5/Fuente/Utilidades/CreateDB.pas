@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: UModulo.pas,v 1.6 2007/06/26 19:36:38 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.3 2007/06/28 01:05:00 ranametal Exp $ }
 
 
 interface
@@ -48,9 +48,10 @@ type
     property DatabaseName: string read FDatabaseName write FDatabaseName;
     property DatabaseExists: Boolean read GetDatabaseExits;
 
-    function TableExists(const TableName: string): Boolean;
+    function TableExists(const Table: TVCTables): Boolean;
 
     procedure CreateDatabase;
+    procedure DeleteDatabase;
     procedure CreateTable(const VCTable: TVCTables);
     procedure CreateTrigger(const VCTrigger: TVCTriggers);
     procedure CreateTables;
@@ -93,10 +94,10 @@ const
     'MultaSelected BOOLEAN  NULL,' + sLineBreak +
     'ContaIds TEXT  NULL);' + sLineBreak +
 
-    'CREATE INDEX AlquiladasByPeliId ON Alquiladas(PeliculaId  ASC);' + sLineBreak +
-    'CREATE INDEX AlquiladasByCliId ON Alquiladas(ClienteId  ASC);' + sLineBreak +
-    'CREATE INDEX AlquiladasByDeudaId ON Alquiladas(DeudaId  ASC);' + sLineBreak +
-    'CREATE INDEX AlquiladasByFecha ON Alquiladas(Fecha  ASC);';
+    'CREATE INDEX IF NOT EXISTS AlquiladasByPeliId ON Alquiladas(PeliculaId  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS AlquiladasByCliId ON Alquiladas(ClienteId  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS AlquiladasByDeudaId ON Alquiladas(DeudaId  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS AlquiladasByFecha ON Alquiladas(Fecha  ASC);';
 
   sSQLCreateTableAutoriza =
     'CREATE TABLE IF NOT EXISTS Autoriza (' + sLineBreak +
@@ -105,8 +106,8 @@ const
     'Cedula VARCHAR(32)  NULL,' + sLineBreak +
     'Relacion VARCHAR(32)  NULL);'  + sLineBreak +
 
-    'CREATE INDEX AutorizaByCliId ON Autoriza(ClienteId  ASC);' + sLineBreak +
-    'CREATE INDEX AutorizaByNombre ON Autoriza(Nombre  ASC);';
+    'CREATE INDEX IF NOT EXISTS AutorizaByCliId ON Autoriza(ClienteId  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS AutorizaByNombre ON Autoriza(Nombre  ASC);';
 
   sSQLCreateTableClientes =
     'CREATE TABLE IF NOT EXISTS Clientes (' + sLineBreak +
@@ -122,7 +123,7 @@ const
     'AnuladasCount INTEGER  NULL,' + sLineBreak +
     'Notas TEXT  NULL);' + sLineBreak +
 
-    'CREATE INDEX ClientesByNombre ON Clientes(Nombre  ASC);';
+    'CREATE INDEX IF NOT EXISTS ClientesByNombre ON Clientes(Nombre  ASC);';
 
   sSQLCreateTableConta =
     'CREATE TABLE IF NOT EXISTS Conta (' + sLineBreak +
@@ -133,8 +134,8 @@ const
     'Ingreso FLOAT  NULL,' + sLineBreak +
     'Consepto VARCHAR(48)  NULL);' + sLineBreak +
 
-    'CREATE INDEX ContaByFechaHora ON Conta(Fecha  ASC,Hora  ASC);' + sLineBreak +
-    'CREATE INDEX ContaByCliId ON Conta(CarnedCliente  ASC);';
+    'CREATE INDEX IF NOT EXISTS ContaByFechaHora ON Conta(Fecha  ASC,Hora  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS ContaByCliId ON Conta(CarnedCliente  ASC);';
 
 
   sSQLCreateTableDeudas =
@@ -147,8 +148,8 @@ const
     'Consepto VARCHAR(48)  NULL,' + sLineBreak +
     'Selected BOOLEAN  NULL);' + sLineBreak +
 
-    'CREATE INDEX DeudasByFechaHora ON Deudas(Fecha  ASC,Hora  ASC);' + sLineBreak +
-    'CREATE INDEX DeudasByClienteId ON Deudas(ClienteId  ASC);';
+    'CREATE INDEX IF NOT EXISTS DeudasByFechaHora ON Deudas(Fecha  ASC,Hora  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS DeudasByClienteId ON Deudas(ClienteId  ASC);';
 
   sSQLCrateTableFormatos =
     'CREATE TABLE IF NOT EXISTS Formatos (' + sLineBreak +
@@ -170,8 +171,8 @@ const
     'Director VARCHAR(32)  NULL,' + sLineBreak +
     'Notas TEXT  NULL);' + sLineBreak +
 
-    'CREATE INDEX PeliculasByTitulo ON Peliculas(Titulo  ASC);' + sLineBreak +
-    'CREATE INDEX PeliculasByGenero ON Peliculas(Genero  ASC);';
+    'CREATE INDEX IF NOT EXISTS PeliculasByTitulo ON Peliculas(Titulo  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS PeliculasByGenero ON Peliculas(Genero  ASC);';
 
 
   sSQLCreteTableVistas =
@@ -231,6 +232,10 @@ begin
     FUserName := aUserName;
     FPassword := aPassword;
 
+    // En caso de que aDatabaseName sea un nombre de archivo
+    if FDBEngine = dbeMySQL then
+     FDatabaseName := ChangeFileExt(ExtractFileName(aDatabaseName), '');
+
     FSQLConnection.Protocol := ZeozDriverNames[FDBEngine];
     FSQLConnection.User := FUserName;
     FSQLConnection.HostName := FHostName;
@@ -244,12 +249,15 @@ var
 begin
   case FDBEngine of
     dbeSQLite:
-       with TFileStream.Create(FDatabaseName, fmCreate) do
-       try
-         { nada }
-       finally
-         Free;
-       end;
+      begin
+        ForceDirectories(ExtractFileDir(FDatabaseName));
+        with TFileStream.Create(FDatabaseName, fmCreate) do
+        try
+          { nada }
+        finally
+          Free;
+        end;
+      end;
     dbeMySQL:
       begin
         FSaveDataBaseName := FSQLConnection.Database;
@@ -311,6 +319,14 @@ begin
   end;
 end;
 
+procedure TDBCreator.DeleteDatabase;
+begin
+  case FDBEngine of
+    dbeSQLite: DeleteFile(FDatabaseName);
+    dbeMySQL: ExecuteQueryNoResult(Format('DROP DATABASE %s;', [FDatabaseName]));
+  end;
+end;
+
 destructor TDBCreator.Destroy;
 begin
   FSQLConnection.Free;
@@ -363,7 +379,7 @@ begin
   end;
 end;
 
-function TDBCreator.TableExists(const TableName: string): Boolean;
+function TDBCreator.TableExists(const Table: TVCTables): Boolean;
 var
   TableList: TStringList;
   I: Integer;
@@ -374,7 +390,7 @@ begin
   TableList := TStringList.Create;
   try
     FSQLConnection.GetTableNames('', TableList);
-    Result := TableList.Find(TableName, I);
+    Result := TableList.Find(VClubTableNames[Table], I);
   finally
     TableList.Free;
   end;

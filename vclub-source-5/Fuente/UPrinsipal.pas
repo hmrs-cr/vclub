@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.1 2007/06/20 23:05:32 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.2 2007/06/25 19:34:12 ranametal Exp $ }
 
 interface
 
@@ -720,8 +720,7 @@ begin
   if not FindCmdLineSwitch('NCR', SC, True) and ((Screen.Width < 800) and
     (Screen.Height < 600)) then AtencionDlg(SResolucion);
 
-  ApplicationRunning := True;  
-  CheckShutDownDone;  
+  ApplicationRunning := True;
 end;
 
 Procedure TVC2MainForm.CheckDemoDataCap;
@@ -2705,7 +2704,9 @@ begin
         Modulo.DisableAllControls;
         try
           Modulo.CloseSession;
-          RunDBRebuilder;
+          { TODO :Buscar otra manera de realizar el mantenimiento de
+            la abase de datos}
+          //RunDBRebuilder;
         finally
           Modulo.OpenSession;        
           Modulo.EnableAllControls;

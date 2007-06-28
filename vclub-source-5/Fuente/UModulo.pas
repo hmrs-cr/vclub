@@ -1,7 +1,7 @@
 unit UModulo;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.6 2007/06/26 19:36:38 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.7 2007/06/27 17:52:08 ranametal Exp $ }
 
 interface
 
@@ -221,11 +221,13 @@ type
   public
     FDBEngine: TDBEngine;
     TodalDeudosos: Double;
-    DelOldAutobackups, Cerrando, DataExclusive,
-    PeliCodigoModified, CliCarnedModified, AutorizaRecordModified: Boolean;
+    DelOldAutobackups, Cerrando, PeliCodigoModified,
+    CliCarnedModified, AutorizaRecordModified: Boolean;
     PeliCodigoOldValue, CliCarnedOldValue, AutorizaOldFotoValue: String;
 
     constructor CreateNotOpen;
+
+    function CreateDBCreator(aDataBaseName: string = ''): TDBCreator;
 
     procedure ExecuteSQL(const aSQL: string);
     procedure SaltarACliente(ClienteId: string);
@@ -255,7 +257,7 @@ type
     procedure EnableAllControls;
     procedure RefreshAllDataSets;
 
-    procedure CreateDataBase(const ADataBaseDir: string = '');
+    procedure CreateDataBase(const ADataBaseName: string);
 
     function DatabaseDirectory: string;
 
@@ -366,6 +368,17 @@ function Date2SQLDate(const Date: TDate): string;
 begin
   Result := FormatDateTime(SSQLDateFormat, Date);
 end;
+
+function Time2SQLTime(const Date: TTime): string;
+begin
+  Result := FormatDateTime(SSQLTimeFormat, Date);
+end;
+
+function DateTime2SQLDateTime(const Date: TDateTime): string;
+begin
+  Result := FormatDateTime(SSQLDateTimeFormat, Date);
+end;
+
 
 function DataDir: String;
 begin
@@ -493,19 +506,33 @@ procedure TModulo.OpenSession;
   procedure CheckTablesExists;
   var
     C: Integer;
-    LostTables: string;
+    Table: TVCTables;
+    DBCreator: TDBCreator;
+    LostTables: TStrings;
+    LostTablesStr: string;
   begin
-    LostTables := '';
-    for C := 0 to ComponentCount - 1 do
-      if Components[C] is TZTable then
-        with TZTable(Components[C]) do
+    DBCreator := CreateDBCreator;
+    LostTables := TStringList.Create;
+    try
+      for Table := Low(TVCTables) to High(TVCTables) do
+         if not DBCreator.TableExists(Table) then
+           LostTables.AddObject(VClubTableNames[Table], TObject(Table));
+      if LostTables.Count > 0 then
+      begin
+        LostTablesStr := '';
+        for C := 0 to LostTables.Count - 1 do
+          LostTablesStr := LostTablesStr + '      ' + LostTables[C] + sLineBreak;
+        if ErrorDlg(Format(SFaltanTablas, [LostTablesStr]),
+          MB_YESNO or MB_ICONERROR) = mrYes then
         begin
-          { TODO : Revisar codigo CheckTablesExists }
-          //if not Exists then
-          //  LostTables := LostTables + '    ' + TableName + sLineBreak;
+          for C := 0 to LostTables.Count - 1 do
+            DBCreator.CreateTable(TVCTables(LostTables.Objects[C]));
         end;
-    if (LostTables <> '') and (ErrorDlg(Format(SFaltanTablas, [LostTables]),
-      MB_YESNO or MB_ICONERROR) = mrYes) then RunDBRebuilder;
+      end;
+    finally
+      LostTables.Free;
+      DBCreator.Free;
+    end;
   end;
 
 var
@@ -514,7 +541,6 @@ begin
   Cerrando := False;
   DelOldAutobackups := False;
 
-  DataExclusive := Reg.ReadBool(SDataExclusive, False);
   try
     if DemoData then
       DatabaseDir := DemoDataDir
@@ -533,10 +559,26 @@ begin
       DBConnection.Protocol := ZeozDriverNames[FDBEngine];
       case FDBEngine of
         dbeSQLite: DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
-          IncludeTrailingPathDelimiter(DataBaseDir) + 'hmvclub.vcdb');
+          IncludeTrailingPathDelimiter(DataBaseDir) + 'default-data.vcdb');
         dbeMySQL: DBConnection.Database := ReadString(srDBDatabaseNameMySQL, DBConnection.Database);
       end;
     end;
+
+    with CreateDBCreator do
+    try
+      if not DataBaseExists then
+      begin
+        if ErrorDlg(SNoDataBase, MB_YESNO or MB_ICONERROR) = mrYes then
+        begin
+          CreateDatabase;
+          CreateTables;
+          CreateTriggers;
+        end;
+      end;
+    finally
+      Free;
+    end;
+
     DBConnection.Connect;
   except
     { TODO : Agregar manejo inteligente de errores conosidos y mostrar al
@@ -1184,7 +1226,13 @@ var
   FileStream: TFileStream;
   Field: TField;
   C: Integer;
-  SQLStatament, ColumnNames, ColumnValues: string;
+  SQLStatament, ColumnValues: string;
+
+  procedure WriteToFile(const S: string);
+  begin
+    FileStream.Write(PChar(S)^, Length(S));
+  end;
+
 begin
   if MismoDir(DatabaseDirectory, Dir) then
     DataBaseError(SMismoDir);
@@ -1199,18 +1247,8 @@ begin
       FileStream := TFileStream.Create(IncludeTrailingPathDelimiter(Dir) +
         ChangeFileExt(Tabla.TableName, '.vcsql'), fmCreate);
       try
-        {S := '';
-        FileStream.Write(PChar(S)^, Length(S));}
-        ColumnNames := '';
-        for C := 0 to Tabla.FieldCount - 1 do
-        begin
-          Field := Tabla.Fields[C];
-          if Field.FieldKind = fkData then
-          begin
-            ColumnNames := ColumnNames + Field.FieldName;
-            ColumnNames := ColumnNames + ', ';
-          end;
-        end;
+        //WriteToFile(''); 
+        WriteToFile('BEGIN;');
         Tabla.First;
         while not Tabla.Eof do
         begin
@@ -1220,18 +1258,36 @@ begin
             Field := Tabla.Fields[C];
             if Field.FieldKind = fkData then
             begin
-              { TODO : Arreglar esto para que sea mas compatible con los diferentes
-                       tipos de datos }
-              ColumnValues := ColumnValues + Format('''%s''', [Field.AsString]);
+              if Field.IsNull then
+                ColumnValues := ColumnValues + 'NULL'
+              else
+              case Field.DataType of
+                ftFloat, ftCurrency: ColumnValues := ColumnValues + Format('''%s''', [MyFloat2Str(Field.AsFloat)]);
+                ftBoolean:
+                   if Field.AsBoolean then
+                     ColumnValues := ColumnValues +  '''Y'''
+                   else
+                     ColumnValues := ColumnValues +  '''N''';
+                ftDate:
+                  ColumnValues := ColumnValues + Format('''%s''', [Date2SQLDate(Field.AsDateTime)]);
+                ftTime:
+                  ColumnValues := ColumnValues + Format('''%s''', [Time2SQLTime(Field.AsDateTime)]);
+                ftDateTime, ftTimeStamp:
+                  ColumnValues := ColumnValues + Format('''%s''', [DateTime2SQLDateTime(Field.AsDateTime)]);
+              else
+                ColumnValues:= ColumnValues + Format('''%s''',
+                  [StringReplace(Field.AsString, '''', '''''', [rfReplaceAll])]);
+              end;
               if C <> Tabla.FieldCount - 1 then
                 ColumnValues := ColumnValues + ', ';
             end;
           end;
-          SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
-            [Tabla.TableName, ColumnNames, ColumnValues]) + sLineBreak;
-          FileStream.Write(PChar(SQLStatament)^, Length(SQLStatament));
+          SQLStatament := Format('INSERT INTO %s VALUES(%s);',
+            [Tabla.TableName, ColumnValues]) + sLineBreak;
+          WriteToFile(SQLStatament);
           Tabla.Next;
         end;
+        WriteToFile('COMMIT;');
       finally
         FileStream.Free;
       end;
@@ -1500,35 +1556,20 @@ begin
         if Active then Refresh;
 end;
 
-procedure TModulo.CreateDataBase(const ADataBaseDir: string = '');
-var
-  C: Integer;
-  Table: TZTable;
+procedure TModulo.CreateDataBase(const ADataBaseName: string);
 begin
-  { TODO : Crear la base de datos segun el motor (SQLite o MySQL) y no depender
-            de los componentes TZTable que existan en el modulo, esto para crear
-            con trigger, views, etc }
-  DisableAllControls;
+  if Trim(ADataBaseName) <> '' then
+    DatabaseDir := ExtractFileDir(ADataBaseName);
+  if not DirectoryExists(DatabaseDir) then
+    ForceDirectories(DatabaseDir);
+  CloseSession;
+  with CreateDBCreator(ADataBaseName) do
   try
-    if Trim(ADataBaseDir) <> '' then
-      DatabaseDir := ADataBaseDir;
-    if not DirectoryExists(DatabaseDir) then
-      ForceDirectories(DatabaseDir);
-    CloseSession;
-    for C := 0 to ComponentCount - 1 do
-      if Components[C] is TZTable then
-      begin
-        Table := TZTable(Components[C]);
-        DataSetBeforeOpen(Table);
-        //try Table.DeleteTable; except {por si se esta creando nueva} end;
-        //Table.CreateTable;
-        if SequirityOptions.DBPdxPassword <> '' then
-        // Si las tablas debe estar encriptas pues las encriptamos despues de crearlas
-          InternalRestructTable(Table, False, SequirityOptions.DBPdxPassword);
-      end;
+    CreateDatabase;
+    CreateTables;
+    CreateTriggers;
   finally
-    OpenSession;
-    EnableAllControls;
+    Free;
   end;
 end;
 
@@ -1549,7 +1590,7 @@ end;
 
 procedure TModulo.DBConnectionBeforeConnect(Sender: TObject);
 begin
-  { Con ZeozDBO ya no es nesesario este evente pero se mantiene para referncia
+  { Con ZeozDBO ya no es nesesario este evento pero se mantiene para referncia
     futara }
 end;
 
@@ -1764,7 +1805,7 @@ begin
     qryDeudosos.First;
     while not qryDeudosos.Eof do
     begin
-      TodalDeudosos := qryDeudososTotal2.AsFloat + TodalDeudosos;
+      TodalDeudosos := MyStrToFloat(qryDeudososTotal2.Value) + TodalDeudosos;
       qryDeudosos.Next;
     end;
     qryDeudosos.GotoBookmark(SavePos);
@@ -1919,6 +1960,14 @@ begin
   finally
     Free;
   end;
+end;
+
+function TModulo.CreateDBCreator(aDataBaseName: string = ''): TDBCreator;
+begin
+  if aDataBaseName = '' then
+    aDataBaseName := DBConnection.Database;
+  Result := TDBCreator.Create(FDBEngine, ADataBaseName, DBConnection.HostName,
+    DBConnection.User, DBConnection.Password);
 end;
 
 initialization

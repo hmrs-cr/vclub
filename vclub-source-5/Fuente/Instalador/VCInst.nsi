@@ -1,6 +1,6 @@
 /*
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.3 2006/07/12 21:33:57 ranametal Exp $
+; $Id: VCInst.nsi,v 1.1 2007/06/20 23:05:26 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
@@ -83,7 +83,7 @@ Page custom ReadyPage
   !define MUI_FINISHPAGE_LINK "${VCLUB_LINK_CAPTION}"
   !define MUI_FINISHPAGE_LINK_LOCATION "${PRODURL}"
 !endif
-!define MUI_FINISHPAGE_RUN "$INSTDIR\VClub2.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\hmvclub.exe"
 !define MUI_FINISHPAGE_NOREBOOTSUPPORT
 !insertmacro MUI_PAGE_FINISH
 
@@ -125,7 +125,7 @@ FunctionEnd
 Name "${NOMBREPROD} ${VERSION}"
 OutFile "..\..\Instalador\${EXE_NAME}"
 InstallDir "$PROGRAMFILES\HMSoft\VC"
-InstallDirRegKey  HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VClub2.exe" ""
+InstallDirRegKey  HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\hmvclub.exe" ""
 ShowInstDetails show
 ShowUnInstDetails show
 
@@ -202,7 +202,7 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
 
   SetOutPath "$INSTDIR"
   SetOverwrite ifnewer
-  File "..\..\VClub2.exe"
+  File "..\..\hmvclub.exe"
   File "..\..\Reconstructor.exe"
   File /nonfatal "..\..\splash.jpg"
   File "..\..\VC2.hlp"
@@ -213,17 +213,17 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
 
   CreateDirectory "$INSTDIR\Respaldo"
 
-  CreateShortCut "$DESKTOP\VClub.lnk" "$INSTDIR\VClub2.exe"
+  CreateShortCut "$DESKTOP\VClub.lnk" "$INSTDIR\hmvclub.exe"
   !insertmacro MUI_STARTMENU_WRITE_BEGIN "Application"
     CreateDirectory "$SMPROGRAMS\$ICONS_GROUP"
-    CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\VClub.lnk" "$INSTDIR\VClub2.exe"
+    CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\VClub.lnk" "$INSTDIR\hmvclub.exe"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Ayuda.lnk" "$INSTDIR\VC2.hlp"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Reconstructor.lnk" "$INSTDIR\Reconstructor.exe"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Licencia.lnk" "$INSTDIR\Licencia.txt"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\GPL.lnk" "$INSTDIR\gpl.txt"
   !insertmacro MUI_STARTMENU_WRITE_END
 
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VClub2.exe" "" "$INSTDIR\VClub2.exe"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\hmvclub.exe" "" "$INSTDIR\hmvclub.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VCDBRebuilder.exe" "" "$INSTDIR\Reconstructor.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\Help" "VC2.hlp" "$INSTDIR"
 
@@ -245,13 +245,13 @@ Section "${VCLUB_DEMODATA_SEC}" DemoData
    SetDetailsPrint none
    SetOutPath $PLUGINSDIR
    File "..\..\DemoData\*.*"
-   !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\VClub2.exe" /CreateDB "$INSTDIR\DemoData"'
-   !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\VClub2.exe" /Restore "$PLUGINSDIR" /DemoData /S'
+   !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\hmvclub.exe" /CreateDB "$INSTDIR\Data\DemoData.vcdb"'
+   !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\hmvclub.exe" /Restore "$PLUGINSDIR" /DemoData /S'
    SetDetailsPrint lastused
    
   !insertmacro MUI_STARTMENU_WRITE_BEGIN "Application"
      SetOutPath $INSTDIR
-     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\VClub (Datos de ejemplo).lnk" "$INSTDIR\VClub2.exe" "/DemoData"
+     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\VClub (Datos de ejemplo).lnk" "$INSTDIR\hmvclub.exe" "/DemoData"
   !insertmacro MUI_STARTMENU_WRITE_END
 
    SetOutPath "$INSTDIR\Consultas"
@@ -292,12 +292,12 @@ SectionEnd
 Section -Fin
    DetailPrint "${VCLUB_CAMBIANDO_PERMS}"
    SetDetailsPrint none
-   ExecWait '"$INSTDIR\VClub2.exe" /SetupFilePerms'
+   ExecWait '"$INSTDIR\hmvclub.exe" /SetupFilePerms'
    SetDetailsPrint lastused
 
    WriteUninstaller "$INSTDIR\uninst.exe"
    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayName" "${NOMBREPROD} ${VERSION}"
-   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayIcon" "$INSTDIR\VClub2.exe"
+   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayIcon" "$INSTDIR\hmvclub.exe"
    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "UninstallString" "$INSTDIR\uninst.exe"
    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayVersion " "${VERSION}"
    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "NoModify" 1
@@ -543,7 +543,7 @@ Section Uninstall
   Delete /REBOOTOK $INSTDIR\Temp\*.*
   Delete /REBOOTOK $INSTDIR\Instalador\*.*
   Delete /REBOOTOK $INSTDIR\uninst.exe
-  Delete /REBOOTOK $INSTDIR\VClub2.exe
+  Delete /REBOOTOK $INSTDIR\hmvclub.exe
   Delete /REBOOTOK $INSTDIR\vclub.bin
   Delete /REBOOTOK $INSTDIR\Reconstructor.exe
   Delete /REBOOTOK $INSTDIR\backuper.exe
@@ -582,7 +582,7 @@ Section Uninstall
 
   DeleteRegKey /ifempty HKLM "Software\HM Software\${NOMBREPROD}"
   DeleteRegKey /ifempty HKLM "Software\HM Software"
-  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VClub2.exe"
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\hmvclub.exe"
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VCDBRebuilder.exe"
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}"
   DeleteRegValue HKLM "Software\Microsoft\Windows\Help" "VC2.hlp"

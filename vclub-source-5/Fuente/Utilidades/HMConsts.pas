@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.3 2007/06/25 19:34:13 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.4 2007/06/25 23:18:14 ranametal Exp $ }
 
 interface
 
@@ -181,9 +181,12 @@ Resourcestring
   SIdxPelicula = 'Pelicula';
 
 
-  SEnglisDateFormat = 'mm/dd/yyyy';
+  //SEnglisDateFormat = 'mm/dd/yyyy';
   { TODO: Revisar formato de fecha mara SQLite y MySQL }
   SSQLDateFormat = 'yyyy-mm-dd';
+  SSQLTimeFormat = 'hh:nn:ss';
+  SSQLDateTimeFormat = 'yyyy-mm-dd hh:nn:ss';
+
 
   { SQL Queries }
 
@@ -340,16 +343,15 @@ Resourcestring
   SNoAdmin = 'Para cambiar las opciones avanzadas debe tener privilegios de administrador.';
   SNoPassPhrase = 'Debe escribir una palabra clave de al menos 15 caracteres.';
 
-  SNoShutDownDone = 'Parece ser que el programa no se cerró correctamente, probablemente ' +
-    'por un corte en la corriente eléctrica. Esto puede causar que los archivos de la ' +
-    'base de datos se encuentren corruptos y provoquen el malfuncionamiento del programa, ' +
-    'para solucionar esto debe reconstruir la base de datos.'+ sLineBreak + sLineBreak +
-    '¿Desea reconstruir la base de datos ahora?';
-
   SWaitWhileRestoringData = 'Por favor espere mientras los datos se restauran...';
   SRestoringDataCaption = 'Restaurando datos de VClub...';
   SWaitWhileEncryptingData = 'Por favor espere mientras la base de datos se encripta...';
   SEncryptingDataCaption = 'Encriptando base de datos...';
+
+  SNoDataBase = 'La base de datos de HM VClub no existe. Esto se debe a que ' +
+    'esta es la primera vez que ejecuta el HM VClub o a que perdió los datos ' +
+    'y deberá restaurarlos de las copias de respaldo.' + sLineBreak + sLineBreak +
+    '¿Desea crear una base de datos vacía?';
 
   SFaltanTablas = 'Parece ser que faltan tablas de la base de datos, probablemente ' +
     'a perdido los datos de las tablas faltantes y deberá restaurarlos de las ' +

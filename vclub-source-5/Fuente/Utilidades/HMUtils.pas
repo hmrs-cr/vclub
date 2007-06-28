@@ -1,7 +1,7 @@
 unit HMUtils;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.2 2007/06/25 19:34:13 ranametal Exp $ }
 
 interface
 
@@ -104,6 +104,8 @@ Function IncPunto(const S: String): String;
 Function GetShellFolder(Const Folder: String): String;
 function StrToFloatDef(const S: String; Def: Extended): Extended;
 function MyStrToFloat(const S: string): Extended;
+function MyFloat2Str(const F: Double;
+  DecimalSeparator: Char = '.'): string;
 function FormatNum(const Valor: Extended): String;
 procedure SaveAsJpg(const SrcImg, DestJpg: String; const X, Y: Integer);
 
@@ -633,10 +635,10 @@ begin
     WriteString(SVClubInfoSec, 'TickCount', Format('%d - [%s]', [TickCount, MiliToStr(TickCount)]));
 
     WriteString(SVClubInfoSec, 'ConditionalSymbols', GetConditionalSymbols);
-    WriteInteger(SVClubInfoSec, SCrashCount, Reg.ReadInteger(SCrashCount, 0));
-    
-    WriteString(SBDEInfoSec, 'IDAPIFileName', GetIDAPIFileName);
-    WriteString(SBDEInfoSec, 'IDAPIFileVersion', GetIDAPIFileVersion);
+
+    { TODO: Colocar informacion de la base de datos }
+    //WriteString(SBDEInfoSec, 'IDAPIFileName', GetIDAPIFileName);
+    //WriteString(SBDEInfoSec, 'IDAPIFileVersion', GetIDAPIFileVersion);
     UpdateFile;
   finally
     Free;
@@ -937,6 +939,16 @@ begin
   Result := FloatToStrF(Valor, ffCurrency, 15, CurrencyDecimals);
 end;
 
+function MyFloat2Str(const F: Double;
+  DecimalSeparator: Char = '.'): string;
+var
+  FormatSettings: TFormatSettings;
+begin
+  GetLocaleFormatSettings(GetThreadLocale, FormatSettings);
+  FormatSettings.DecimalSeparator := DecimalSeparator;
+  Result := Format('%f', [F], FormatSettings);
+end;
+
 function MyStrToFloat(const S: string): Extended;
 var
   FormatSettings: TFormatSettings;
@@ -1152,7 +1164,7 @@ begin
       ShellMalloc.Free(Buffer);
     end;
   end;
-end;
+end; 
 
 Procedure Llamar(Const Nombre, Numero: String);
 Type

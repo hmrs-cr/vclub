@@ -1,7 +1,7 @@
-; $Id: Backup.nsi,v 1.1 2005/08/11 19:47:50 ranametal Exp $
+; $Id: Backup.nsi,v 1.1 2007/06/20 23:05:36 ranametal Exp $
 OutFile "${EF}"
 Icon "${I}"
-Caption "Copia de seguridad de VClub"
+Caption "Copia de seguridad de HM VClub 5"
 SilentInstall silent
 
 !define CMD_LENGTH 8
@@ -12,9 +12,9 @@ Function .onInit
     Abort
 
 L0:
-  ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VClub2.exe" ""
+  ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\hmvclub.exe" ""
   ifFileExists $0 L2
-  MessageBox MB_ICONSTOP|MB_OK "No se puede restaurar los datos de VClub porque aparentemente este no está instalado en su máquina."
+  MessageBox MB_ICONSTOP|MB_OK "No se puede restaurar los datos de HM VClub porque aparentemente este no está instalado en su sistema"
     Abort
 L2:
 FunctionEnd
@@ -24,8 +24,7 @@ Section ""
   GetTempFileName $2
   Delete $2
   SetOutPath $2
-  File *.db
-  File *.mb
+  File *.vcsql
   SetOutPath "$2\Img"
   File /nonfatal "Img\*.jpg"
   ExecWait '"$0" /RestoreGUI "$2" /CloseBanner' $1

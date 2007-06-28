@@ -196,7 +196,7 @@ object EstadisticasFrm: TEstadisticasFrm
           Left = 0
           Top = 30
           Width = 55
-          Height = 17
+          Height = 22
           Caption = 'Mostrar las'
           TabOrder = 0
         end
@@ -223,7 +223,7 @@ object EstadisticasFrm: TEstadisticasFrm
           Left = 100
           Top = 30
           Width = 193
-          Height = 17
+          Height = 22
           Caption = ' pel'#237'culas m'#225's solicitadas en los '#250'ltimos '
           TabOrder = 3
         end
@@ -252,7 +252,7 @@ object EstadisticasFrm: TEstadisticasFrm
           Width = 88
           Height = 21
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           TabOrder = 6
           OnChange = PeliculasUpdateQuery
           Items.Strings = (

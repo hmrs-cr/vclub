@@ -20,7 +20,7 @@ unit UAboutBox;
 
 { Dialogo de Acerca de..}
 
-{ $Id: UAboutBox.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
+{ $Id: UAboutBox.pas,v 1.2 2007/06/25 19:34:10 ranametal Exp $ }
 
 interface
 
@@ -71,7 +71,7 @@ const
 implementation
 
 uses UPrinsipal, HMUtils, UModulo, UOpciones, HMConsts, ShellAPI,
-  VClubConsts;
+  VClubConsts, CreateDB;
 
 {$R *.DFM}
 

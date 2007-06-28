@@ -1,6 +1,6 @@
 unit UEstadisticas;
 
-{ $Id: UEstadisticas.pas,v 1.1 2007/06/20 23:05:30 ranametal Exp $ }
+{ $Id: UEstadisticas.pas,v 1.2 2007/06/21 23:24:37 ranametal Exp $ }
 
 interface
 
@@ -118,8 +118,8 @@ end;
 procedure TEstadisticasFrm.ClientesUpdateQuery(Sender: TObject);
 begin
   qryClientes.Close;
-  qryClientes.Sql.Text := Format(SClientesStaticsSQL, [FormatDateTime(SEnglisDateFormat,
-    GetStartDate), FormatDateTime(SEnglisDateFormat, Date)]);
+  qryClientes.Sql.Text := Format(SClientesStaticsSQL, [Date2SQLDate(GetStartDate),
+    Date2SQLDate(Date)]);
   qryClientes.Open;
   ClientesUpdateBars(nil);
 end;
@@ -190,8 +190,8 @@ end;
 procedure TEstadisticasFrm.PeliculasUpdateQuery(Sender: TObject);
 begin
   qryPeliculas.Close;
-  qryPeliculas.Sql.Text := Format(SPeliculasStaticsSQL, [FormatDateTime(SSQLDateFormat,
-    GetStartDate), FormatDateTime(SSQLDateFormat, Date)]);
+  qryPeliculas.Sql.Text := Format(SPeliculasStaticsSQL, [Date2SQLDate(GetStartDate),
+   Date2SQLDate(Date)]);
   qryPeliculas.Open;
   PeliculasUpdateBars(nil);
 end;
