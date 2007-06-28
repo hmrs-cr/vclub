@@ -1,9 +1,31 @@
 unit CreateDB;
+{
+    HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
+}
+
+
+{ $Id: UModulo.pas,v 1.6 2007/06/26 19:36:38 ranametal Exp $ }
+
 
 interface
 uses
   SysUtils, Classes, ZConnection, ZSqlProcessor, ZDataset, ZDbcIntfs,
-  ZPlainSqLite3;
+  ZPlainSqLite3, Dialogs;
 
 type
   TDBEngine = (dbeSQLite, dbeMySQL);
@@ -50,7 +72,9 @@ const
   ZeozDriverNames: array[TDBEngine] of String = (sZeosDriverSQLite, sZeosDriverMySQL);
 
 const
-  sSQLCreateDataBase = 'CREATE DATABASE %s;';
+  sSQLCreateDataBase = 'CREATE DATABASE IF NOT EXISTS %s;';
+  {sSQLBeginTransaction = 'BEGIN;';
+  sSQLEndTransaction = 'COMMIT;';}
 
   sSSQLCreateTableAlquiladas =
     'CREATE TABLE IF NOT EXISTS Alquiladas (' + sLineBreak +
@@ -69,10 +93,10 @@ const
     'MultaSelected BOOLEAN  NULL,' + sLineBreak +
     'ContaIds TEXT  NULL);' + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS AlquiladasByPeliId ON Alquiladas(PeliculaId  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS AlquiladasByCliId ON Alquiladas(ClienteId  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS AlquiladasByDeudaId ON Alquiladas(DeudaId  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS AlquiladasByFecha ON Alquiladas(Fecha  ASC);';
+    'CREATE INDEX AlquiladasByPeliId ON Alquiladas(PeliculaId  ASC);' + sLineBreak +
+    'CREATE INDEX AlquiladasByCliId ON Alquiladas(ClienteId  ASC);' + sLineBreak +
+    'CREATE INDEX AlquiladasByDeudaId ON Alquiladas(DeudaId  ASC);' + sLineBreak +
+    'CREATE INDEX AlquiladasByFecha ON Alquiladas(Fecha  ASC);';
 
   sSQLCreateTableAutoriza =
     'CREATE TABLE IF NOT EXISTS Autoriza (' + sLineBreak +
@@ -81,8 +105,8 @@ const
     'Cedula VARCHAR(32)  NULL,' + sLineBreak +
     'Relacion VARCHAR(32)  NULL);'  + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS AutorizaByCliId ON Autoriza(ClienteId  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS AutorizaByNombre ON Autoriza(Nombre  ASC);';
+    'CREATE INDEX AutorizaByCliId ON Autoriza(ClienteId  ASC);' + sLineBreak +
+    'CREATE INDEX AutorizaByNombre ON Autoriza(Nombre  ASC);';
 
   sSQLCreateTableClientes =
     'CREATE TABLE IF NOT EXISTS Clientes (' + sLineBreak +
@@ -98,7 +122,7 @@ const
     'AnuladasCount INTEGER  NULL,' + sLineBreak +
     'Notas TEXT  NULL);' + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS ClientesByNombre ON Clientes(Nombre  ASC);';
+    'CREATE INDEX ClientesByNombre ON Clientes(Nombre  ASC);';
 
   sSQLCreateTableConta =
     'CREATE TABLE IF NOT EXISTS Conta (' + sLineBreak +
@@ -106,11 +130,11 @@ const
     'Fecha DATE  NULL,' + sLineBreak +
     'Hora TIME  NULL,' + sLineBreak +
     'CarnedCliente VARCHAR(16)  NULL,' + sLineBreak +
-    'Ingreso fLOAT  NULL,' + sLineBreak +
+    'Ingreso FLOAT  NULL,' + sLineBreak +
     'Consepto VARCHAR(48)  NULL);' + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS ContaByFechaHora ON Conta(Fecha  ASC,Hora  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS ContaByCliId ON Conta(CarnedCliente  ASC);';
+    'CREATE INDEX ContaByFechaHora ON Conta(Fecha  ASC,Hora  ASC);' + sLineBreak +
+    'CREATE INDEX ContaByCliId ON Conta(CarnedCliente  ASC);';
 
 
   sSQLCreateTableDeudas =
@@ -119,12 +143,12 @@ const
     'Fecha DATE  NULL,' + sLineBreak +
     'Hora TIME  NULL,' + sLineBreak +
     'ClienteId VARCHAR(16)  NULL,' + sLineBreak +
-    'Monto fLOAT  NULL,' + sLineBreak +
+    'Monto FLOAT  NULL,' + sLineBreak +
     'Consepto VARCHAR(48)  NULL,' + sLineBreak +
     'Selected BOOLEAN  NULL);' + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS DeudasByFechaHora ON Deudas(Fecha  ASC,Hora  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS DeudasByClienteId ON Deudas(ClienteId  ASC);';
+    'CREATE INDEX DeudasByFechaHora ON Deudas(Fecha  ASC,Hora  ASC);' + sLineBreak +
+    'CREATE INDEX DeudasByClienteId ON Deudas(ClienteId  ASC);';
 
   sSQLCrateTableFormatos =
     'CREATE TABLE IF NOT EXISTS Formatos (' + sLineBreak +
@@ -146,8 +170,8 @@ const
     'Director VARCHAR(32)  NULL,' + sLineBreak +
     'Notas TEXT  NULL);' + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS PeliculasByTitulo ON Peliculas(Titulo  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS PeliculasByGenero ON Peliculas(Genero  ASC);';
+    'CREATE INDEX PeliculasByTitulo ON Peliculas(Titulo  ASC);' + sLineBreak +
+    'CREATE INDEX PeliculasByGenero ON Peliculas(Genero  ASC);';
 
 
   sSQLCreteTableVistas =
@@ -161,15 +185,15 @@ const
 
 
   sSQLCreteTriggerOnUpdatePeliculaId =
-    'CREATE TRIGGER IF NOT EXISTS OnUpdatePeliculaId UPDATE OF Codigo ON Peliculas' + sLineBreak +
-    'BEGIN' + sLineBreak +
+    'CREATE TRIGGER OnUpdatePeliculaId AFTER UPDATE OF Codigo ON Peliculas' + sLineBreak +
+    'FOR EACH ROW BEGIN' + sLineBreak +
     '  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId = OLD.Codigo;' + sLineBreak +
     '  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = OLD.Codigo;' + sLineBreak +
     'END;';
 
   sSQLCreteTriggerOnUpdateClienteId =
-    'CREATE TRIGGER IF NOT EXISTS OnUpdateClienteId  UPDATE OF Carned ON Clientes' + sLineBreak +
-    'BEGIN' + sLineBreak +
+    'CREATE TRIGGER OnUpdateClienteId AFTER UPDATE OF Carned ON Clientes' + sLineBreak +
+    'FOR EACH ROW BEGIN' + sLineBreak +
     '  UPDATE Alquiladas SET ClienteId = NEW.Carned WHERE ClienteId = OLD.Carned;' + sLineBreak +
     '  UPDATE Autoriza SET ClienteId = NEW.Carned WHERE ClienteId = OLD.Carned;' + sLineBreak +
     '  UPDATE Conta SET CarnedCliente = NEW.Carned WHERE CarnedCliente = OLD.Carned;' + sLineBreak +
@@ -178,9 +202,11 @@ const
     'END;';
 
 
+  VClubTableNames: array[TVCTables] of string = ('Alquiladas', 'Autoriza',
+    'Clientes', 'Conta', 'Deudas', 'Formatos', 'Peliculas', 'Vistas');
   SQLCreateTables: array[TVCTables] of string =
      (sSSQLCreateTableAlquiladas, sSQLCreateTableAutoriza, sSQLCreateTableClientes,
-      sSQLCreateTableClientes, sSQLCreateTableConta, sSQLCreateTableDeudas,
+      sSQLCreateTableConta, sSQLCreateTableDeudas, sSQLCrateTableFormatos,
       sSQLCreateTablePeliculas, sSQLCreteTableVistas);
 
   SQLCreateTriggers: array[TVCTriggers] of string =
@@ -213,6 +239,8 @@ begin
 end;
 
 procedure TDBCreator.CreateDatabase;
+var
+  FSaveDatabaseName: string;
 begin
   case FDBEngine of
     dbeSQLite:
@@ -222,7 +250,20 @@ begin
        finally
          Free;
        end;
-    dbeMySQL: ExecuteQueryNoResult(Format(sSQLCreateDataBase, [FDatabaseName]));
+    dbeMySQL:
+      begin
+        FSaveDataBaseName := FSQLConnection.Database;
+        if FSQLConnection.Connected then
+          FSQLConnection.Disconnect;
+        FSQLConnection.Database := 'mysql';
+        try
+          ExecuteQueryNoResult(Format(sSQLCreateDataBase, [FDatabaseName]));
+        finally
+          FSQLConnection.Database := FSaveDataBaseName;
+          if FSQLConnection.Connected then
+            FSQLConnection.Disconnect;
+        end;
+      end;
   end;
 end;
 
@@ -236,7 +277,6 @@ var
   S: string;
   Table: TVCTables;
 begin
-  S := '';
   for Table := Low(TVCTables) to High(TVCTables) do
     S := S + SQLCreateTables[Table] + sLineBreak;
   ExecuteQueryNoResult(S);
@@ -252,7 +292,6 @@ var
   S: string;
   Trigger: TVCTriggers;
 begin
-  S := '';
   for Trigger := Low(TVCTriggers) to High(TVCTriggers) do
     S := S + SQLCreateTriggers[Trigger] + sLineBreak;
   try
@@ -313,15 +352,32 @@ begin
     dbeSQLite: Result := FileExists(FDatabaseName);
     dbeMySQL:
       begin
-       { TODO : Implementar GetDatabaseExits MySQL}
+        try
+          if not FSQLConnection.Connected then
+            FSQLConnection.Connect;
+        except
+          { Nada }
+        end;
+        Result := FSQLConnection.Connected;
       end;
   end;
 end;
 
 function TDBCreator.TableExists(const TableName: string): Boolean;
+var
+  TableList: TStringList;
+  I: Integer;
 begin
-  { TODO : Implementar TableExists }
-  Result := False;
+  if not FSQLConnection.Connected then
+    FSQLConnection.Connect;
+
+  TableList := TStringList.Create;
+  try
+    FSQLConnection.GetTableNames('', TableList);
+    Result := TableList.Find(TableName, I);
+  finally
+    TableList.Free;
+  end;
 end;
 
 end.

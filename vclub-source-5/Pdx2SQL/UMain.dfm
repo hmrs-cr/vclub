@@ -4,8 +4,8 @@ object MainFrom: TMainFrom
   BorderIcons = [biSystemMenu, biMinimize]
   BorderStyle = bsSingle
   Caption = 'HM VClub 5 - Paradox a SQL'
-  ClientHeight = 520
-  ClientWidth = 452
+  ClientHeight = 517
+  ClientWidth = 444
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -99,6 +99,7 @@ object MainFrom: TMainFrom
       Top = 64
       Width = 329
       Height = 153
+      PageIndex = 1
       TabOrder = 1
       object TPage
         Left = 0
@@ -160,37 +161,36 @@ object MainFrom: TMainFrom
           Height = 13
           Caption = 'Base de Datos:'
         end
-        object Edit1: TEdit
+        object HostNameEdit: TEdit
           Left = 96
           Top = 16
           Width = 153
           Height = 21
           TabOrder = 0
-          Text = 'Edit1'
+          Text = 'localhost'
         end
-        object Edit3: TEdit
+        object UsuarioEdit: TEdit
           Left = 96
           Top = 48
           Width = 153
           Height = 21
           TabOrder = 1
-          Text = 'Edit1'
+          Text = 'root'
         end
-        object Edit2: TEdit
+        object PassEdit: TEdit
           Left = 96
           Top = 80
           Width = 153
           Height = 21
           TabOrder = 2
-          Text = 'Edit2'
         end
-        object Edit4: TEdit
+        object DBNameEdit: TEdit
           Left = 96
           Top = 112
           Width = 153
           Height = 21
           TabOrder = 3
-          Text = 'Edit4'
+          Text = 'hmvclub'
         end
       end
     end
@@ -220,21 +220,15 @@ object MainFrom: TMainFrom
     Height = 25
     Caption = 'Acerca de...'
     TabOrder = 4
+    OnClick = Button5Click
   end
   object StatusBar: TStatusBar
     Left = 0
-    Top = 501
-    Width = 452
+    Top = 498
+    Width = 444
     Height = 19
     Panels = <>
     SimplePanel = True
-  end
-  object SQLConnection: TZConnection
-    Protocol = 'sqlite-3'
-    Database = 'D:\Documents and Settings\hm\Escritorio\PRueba.vcdb'
-    AutoCommit = False
-    Left = 296
-    Top = 280
   end
   object PdxTable: TTable
     DatabaseName = 'PdxDB'
@@ -258,25 +252,15 @@ object MainFrom: TMainFrom
     Left = 296
     Top = 432
   end
-  object SQLTable: TZTable
-    Connection = SQLConnection
-    Left = 264
-    Top = 280
-  end
-  object ZQuery1: TZQuery
-    Connection = SQLConnection
-    SQL.Strings = (
-      'CREATE TRIGGER OnUpdatePeliculaId UPDATE OF Codigo ON Peliculas'
-      'BEGIN'
-      
-        '  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId' +
-        ' = OLD.Codigo;'
-      
-        '  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = O' +
-        'LD.Codigo;'
-      'END;')
+  object SQLProcessor: TZSQLProcessor
     Params = <>
-    Left = 336
-    Top = 280
+    Connection = SQLConnection
+    Delimiter = ';'
+    Left = 360
+    Top = 304
+  end
+  object SQLConnection: TZConnection
+    Left = 360
+    Top = 264
   end
 end
