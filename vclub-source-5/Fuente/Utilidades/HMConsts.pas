@@ -182,7 +182,6 @@ Resourcestring
 
 
   //SEnglisDateFormat = 'mm/dd/yyyy';
-  { TODO: Revisar formato de fecha mara SQLite y MySQL }
   SSQLDateFormat = 'yyyy-mm-dd';
   SSQLTimeFormat = 'hh:nn:ss';
   SSQLDateTimeFormat = 'yyyy-mm-dd hh:nn:ss';
@@ -309,7 +308,7 @@ Resourcestring
     'alquiladas de nuevo o clientes morosos que en realidad no lo son). Se recomienda ' +
     'usar este método solo cuando hay perdida total de datos.'+ sLineBreak + sLineBreak +
     'Si lo desea desmarque la casilla "Películas alquiladas" o seleccione ' +
-    '"Actualizar" como el método de restauración.'+ sLineBreak + sLineBreak +
+    '"Actualizar" como el método de restauración si este está disponible.'+ sLineBreak + sLineBreak +
     'Haga click en No para hacer los cambios o haga click en Si para restaurar ' +
     'los datos ahora mismo.';
 
@@ -317,7 +316,7 @@ Resourcestring
     'usando un método  que puede causar confusión en los datos (deudas canceladas aparecen de nuevo). Se recomienda ' +
     'usar este método solo cuando hay perdida total de datos.'+ sLineBreak + sLineBreak +
     'Si lo desea desmarque la casilla "Deudas" o seleccione ' +
-    '"Actualizar" como el método de restauración.'+ sLineBreak + sLineBreak +
+    '"Actualizar" como el método de restauración si este está disponible.'+ sLineBreak + sLineBreak +
     'Haga click en No para hacer los cambios o haga click en Si para restaurar ' +
     'los datos ahora mismo.';
 
@@ -326,7 +325,7 @@ Resourcestring
     'alquiladas de nuevo o clientes morosos que en realidad no lo son). Se recomienda ' +
     'usar este método solo cuando hay perdida total de datos.'+ sLineBreak + sLineBreak +
     'Si lo desea desmarque las casillas "Deudas" y "Películas alquiladas" o seleccione ' +
-    '"Actualizar" como el método de restauración.'+ sLineBreak + sLineBreak +
+    '"Actualizar" como el método de restauración si este está disponible.'+ sLineBreak + sLineBreak +
     'Haga click en No para hacer los cambios o haga click en Si para restaurar ' +
     'los datos ahora mismo.';
 

@@ -429,7 +429,7 @@ object CopiaFrm: TCopiaFrm
         TabOrder = 4
         object AgregarChk: TRadioButton
           Left = 16
-          Top = 24
+          Top = 32
           Width = 153
           Height = 17
           Caption = 'Agregar (recomendado)'
@@ -437,20 +437,12 @@ object CopiaFrm: TCopiaFrm
           TabOrder = 0
           TabStop = True
         end
-        object AgregarActualizarChk: TRadioButton
-          Left = 208
-          Top = 24
-          Width = 145
-          Height = 17
-          Caption = 'Agregar y actualizar'
-          TabOrder = 2
-        end
-        object ActualizarChk: TRadioButton
-          Left = 16
-          Top = 48
+        object ReplaseChk: TRadioButton
+          Left = 224
+          Top = 32
           Width = 113
           Height = 17
-          Caption = 'Actualizar'
+          Caption = 'Reemplazar'
           TabOrder = 1
         end
       end

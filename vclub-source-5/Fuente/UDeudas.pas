@@ -18,7 +18,7 @@ unit UDeudas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UDeudas.pas,v 1.5 2006/09/08 23:59:45 ranametal Exp $ }
+{ $Id: UDeudas.pas,v 1.1 2007/06/20 23:05:29 ranametal Exp $ }
 
 interface
 
@@ -158,8 +158,6 @@ begin
   try
     Connection := Modulo.DBConnection;
     SQL.Text := Format('SELECT * FROM alquiladas WHERE DeudaId=%d', [DeudaId]);
-    { TODO : Revisar codigo }
-    //RequestLive := True;
     Open;
     if RecordCount > 0 then
     begin

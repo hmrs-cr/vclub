@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.1 2007/06/20 23:05:28 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.2 2007/06/25 19:34:10 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -149,6 +149,7 @@ const
 
 function Cobrar(const aConsepto: string = ''; const aMonto: Double = 0): TModalResult;
 Begin
+  Result := mrCancel;
   with TCobrarFrm.Create(nil) do
   Try
     Prepare(aConsepto, aMonto);

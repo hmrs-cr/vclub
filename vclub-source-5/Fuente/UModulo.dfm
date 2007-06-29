@@ -238,6 +238,16 @@ object Modulo: TModulo
     object tblAlquiladasFecha: TDateTimeField
       FieldName = 'Fecha'
     end
+    object tblAlquiladasSelected: TBooleanField
+      FieldName = 'Selected'
+    end
+    object tblAlquiladasMultaSelected: TBooleanField
+      FieldName = 'MultaSelected'
+    end
+    object tblAlquiladasContaIds: TMemoField
+      FieldName = 'ContaIds'
+      BlobType = ftMemo
+    end
   end
   object dsAlquiladas: TDataSource
     DataSet = tblAlquiladas
@@ -678,11 +688,19 @@ object Modulo: TModulo
     Protocol = 'sqlite-3'
     HostName = 'vclub'
     Database = 
-      'C:\Documents and Settings\hm\Mis documentos\proyectos\My-vclub-s' +
-      'ource\Data\hmvclub.s3db'
+      'H:\Documents and Settings\Yo\Mis documentos\My-vclub-source\Data' +
+      '\default-data.vcdb'
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
     Left = 200
     Top = 32
+  end
+  object SQLProcessor: TZSQLProcessor
+    Params = <>
+    Connection = DBConnection
+    Delimiter = ';'
+    OnError = SQLProcessorError
+    Left = 544
+    Top = 48
   end
 end

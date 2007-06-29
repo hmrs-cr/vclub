@@ -20,7 +20,7 @@ unit URestore;
 
 { Ventana para la restauración de datos de copias comprimidas }
 
-{ $Id: URestore.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: URestore.pas,v 1.1 2007/06/20 23:05:33 ranametal Exp $ }
 
 interface
 
@@ -38,8 +38,6 @@ type
     CHistorial: TCheckBox;
     NewGroupBox2: TNewGroupBox;
     AgregarChk: TRadioButton;
-    AgregarActualizarChk: TRadioButton;
-    ActualizarChk: TRadioButton;
     RemplazarChk: TRadioButton;
     RestaurarBtn: TButton;
     CerrarBtn: TButton;
@@ -54,11 +52,9 @@ type
     procedure Action1Execute(Sender: TObject);
     procedure AyudaBtnClick(Sender: TObject);
   private
-    FDatabaseName: string;
+    FRestoreDir: string;
     FTablasRestauradas: string;
     function GetRestoreSysInfo(const Section, ValueName: String): String;
-    { TODO : Revisar codigo }
-    //function GetBatchMode: TBatchMode;
   public
     constructor CreateWithResDir(const ADatabaseName: string);
   end;
@@ -108,20 +104,20 @@ var
   SR: TSearchRec;
 begin
   inherited Create(Application);
-  FDatabaseName := ADatabaseName;
+  FRestoreDir := ADatabaseName;
   RemplazarChk.Enabled := Application.MainForm = nil;
 
   StaticText1.Caption := Format(StaticText1.Caption, [GetRestoreSysInfo('OSInfo',
     'DateTime')]);
   with Modulo do
   begin
-    UpdateTableCheckBoxState(CClientes, FDatabaseName, tblClientes.TableName);
-    UpdateTableCheckBoxState(CPeliculas, FDatabaseName, tblPeliculas.TableName);
-    UpdateTableCheckBoxState(CAlquiladas, FDatabaseName, tblAlquiladas.TableName);
-    UpdateTableCheckBoxState(CIngresos, FDatabaseName, tblConta.TableName);
-    UpdateTableCheckBoxState(CHistorial, FDatabaseName, tblVistas.TableName);
-    UpdateTableCheckBoxState(CDeudas, FDatabaseName, tblDeudas.TableName);
-    CFotografias.Enabled := FindFirst(IncludeTrailingPathDelimiter(FDatabaseName) +
+    UpdateTableCheckBoxState(CClientes, FRestoreDir, tblClientes.TableName);
+    UpdateTableCheckBoxState(CPeliculas, FRestoreDir, tblPeliculas.TableName);
+    UpdateTableCheckBoxState(CAlquiladas, FRestoreDir, tblAlquiladas.TableName);
+    UpdateTableCheckBoxState(CIngresos, FRestoreDir, tblConta.TableName);
+    UpdateTableCheckBoxState(CHistorial, FRestoreDir, tblVistas.TableName);
+    UpdateTableCheckBoxState(CDeudas, FRestoreDir, tblDeudas.TableName);
+    CFotografias.Enabled := FindFirst(IncludeTrailingPathDelimiter(FRestoreDir) +
       'Img\*.jpg', faAnyFile, SR) = 0;
     FindClose(SR);
     CFotografias.Checked := CFotografias.Enabled;
@@ -137,57 +133,38 @@ procedure TRestoreFrm.RestaurarBtnClick(Sender: TObject);
 var
   ResultMsg: String;
 
+     function GetMode: TRestoreMode;
+     begin
+       Result := rmAppend;
+       if RemplazarChk.Checked then
+         Result := rmReplase;
+     end;
+
      procedure Restaurar(Tabla: TZTable; const TableId: Integer);
-       { TODO : Revisar codigo }
-       {function GetMode: TBatchMode;
-       begin
-         Result := GetBatchMode;
-         if Result = batDelete then
-         begin
-           Tabla.Close;
-           Tabla.EmptyTable;
-           Tabla.Open;
-           Result := batAppend;
-         end;
-       end;}
-
-       function IsNotUpdatableTable(const Table: TZTable): Boolean;
-       begin
-         Result := SameText(Table.TableName, Modulo.tblConta.TableName) or
-           SameText(Table.TableName, Modulo.tblDeudas.TableName);
-       end;
-
      var
        SaveActive: Boolean;
      begin
-       { TODO : Revisar codigo }
-       {if (GetBatchMode in [batAppendUpdate, batUpdate]) and IsNotUpdatableTable(Tabla) then
-         Exit;
-
        SaveActive := Tabla.Active;
        try
           if not Tabla.Active then
             Tabla.Open;
-         if FileExists(IncludeTrailingPathDelimiter(FDatabaseName) + Tabla.TableName) then
+
+         if FileExists(IncludeTrailingPathDelimiter(FRestoreDir) +
+            ChangeFileExt(Tabla.TableName, sVClubSQLExt)) then
          begin
            UpdateWaitForm(GetMsgFromTableId(TableId));
-           with Modulo.RestaurarRegistros(Tabla, FDatabaseName, GetMode) do
-           begin
-             ResultMsg := ResultMsg + Format(SBatchMoveReport, [Tabla.TableName,
-               ChangedCount, KeyViolCount, MovedCount, ProblemCount]);
-           end;
+           Modulo.RestaurarRegistros(Tabla, FRestoreDir, GetMode);
            FTablasRestauradas := FTablasRestauradas + Tabla.TableName + ',';
          end;
        finally
          Tabla.Active := SaveActive;
-       end;   }
+       end;   
      end;
 
 begin
-  { TODO : Revisar codigo }
-  {Application.ProcessMessages;
+  Application.ProcessMessages;
 
-  if not CheckDangerRestore(CAlquiladas.Checked, CDeudas.Checked, GetBatchMode) then
+  if not CheckDangerRestore(CAlquiladas.Checked, CDeudas.Checked, GetMode) then
     Abort;
 
   if RemplazarChk.Checked and (PreguntaDlg(SConfirReplaceData,
@@ -217,22 +194,22 @@ begin
     if CFotografias.Checked then
     begin
       UpdateWaitForm(sResFotos);
-      RestoreFotos(IncludeTrailingPathDelimiter(FDatabaseName) + 'Img');
+      RestoreFotos(IncludeTrailingPathDelimiter(FRestoreDir) + 'Img');
     end;
   finally
     EndRestoringData(False);
   end;
 
-  UpdateRestoreReg(FDatabaseName, FTablasRestauradas);
+  UpdateRestoreReg(FRestoreDir, FTablasRestauradas);
   InfoDlg(SRestoreDone);
   if not (GetKeyState(VK_SHIFT) >= 0) then
-    ShowMessage(ResultMsg);   }
+    ShowMessage(ResultMsg);   
 end;
 
 function TRestoreFrm.GetRestoreSysInfo(const Section,
   ValueName: String): String;
 begin
-  with TIniFile.Create(IncludeTrailingPathDelimiter(FDatabaseName) + 'sysinfo.mb') do
+  with TIniFile.Create(IncludeTrailingPathDelimiter(FRestoreDir) + 'sysinfo.mb') do
   try
     Result := ReadString(Section, ValueName, '');
   finally
@@ -242,7 +219,7 @@ end;
 
 procedure TRestoreFrm.Action1Execute(Sender: TObject);
 begin
-  ShellExecute(Handle, nil, PChar(FDatabaseName), nil, nil, SW_NORMAL);
+  ShellExecute(Handle, nil, PChar(FRestoreDir), nil, nil, SW_NORMAL);
 end;
 
 procedure TRestoreFrm.AyudaBtnClick(Sender: TObject);
@@ -250,16 +227,5 @@ begin
 //
 end;
 
-{ TODO : Revisar codigo }
-{function TRestoreFrm.GetBatchMode: TBatchMode;
-begin
-  Result := batAppend;
-  if ActualizarChk.Checked then
-    Result := batUpdate
-  else if AgregarActualizarChk.Checked then
-    Result := batAppendUpdate
-  else if RemplazarChk.Checked then
-    Result := batDelete;
-end;}
 
 end.

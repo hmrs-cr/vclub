@@ -28,7 +28,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   ExtCtrls, Buttons, StdCtrls, ComCtrls, HMUtils, ActnList, NewGroupBox, DB,
-  ZDataSet;
+  ZDataSet, UModulo;
 
 type
   TCopiaFrm = class(TForm)
@@ -72,8 +72,7 @@ type
     RIngresos: TCheckBox;
     NewGroupBox2: TNewGroupBox;
     AgregarChk: TRadioButton;
-    AgregarActualizarChk: TRadioButton;
-    ActualizarChk: TRadioButton;
+    ReplaseChk: TRadioButton;
     CopiarStatusBar: TStatusBar;
     RestaurarStatusBar: TStatusBar;
     TblsRestList: TListBox;
@@ -104,9 +103,7 @@ type
     Procedure CopiarComprimido;
     function Restaurar(const Dir: String): Boolean;
     procedure WriteRegData;
-    { TODO : Revisar codigo }
-    //TBatchMode = (batAppend, batUpdate, batAppendUpdate, batDelete, batCopy);
-    //function GetBatchMode: TBatchMode;
+    function GetMode: TRestoreMode;
   public
     { Public declarations }
   end;
@@ -134,14 +131,13 @@ Const
 procedure VerCopiaSeg;
 procedure UpdateTableCheckBoxState(CheckBox: TCheckBox;
   const DatabaseName, TableName: String);
-{ TODO : Revisar codigo }
-{function CheckDangerRestore(const RestoreAlquiladas: Boolean; const RestoreDeudas: Boolean;
-  const BatchMode: TBatchMode): Boolean;}
+function CheckDangerRestore(const RestoreAlquiladas: Boolean; const RestoreDeudas: Boolean;
+  const BatchMode: TRestoreMode): Boolean;
 procedure UpdateRestoreReg(const Origen, TblRestauradas: String);
 procedure RestoreFotos(const FromDir: string);
 implementation
 
-uses UModulo, UPrinsipal, HMConsts, UOpciones, ShellAPI, URespCompConfig,
+uses UPrinsipal, HMConsts, UOpciones, ShellAPI, URespCompConfig,
   USeguridad, HMRegistry, VClubConsts, UClientesVistaForm,
   UPeliculasVistaForm, UClientesAdicional;
 
@@ -175,9 +171,8 @@ begin
   Reg.WriteString(SRestauradas, TblRestauradas);
 end;
 
-{ TODO : Revisar codigo }
-(*function CheckDangerRestore(const RestoreAlquiladas: Boolean; const RestoreDeudas: Boolean;
-  const BatchMode: TBatchMode): Boolean;
+function CheckDangerRestore(const RestoreAlquiladas: Boolean; const RestoreDeudas: Boolean;
+  const BatchMode: TRestoreMode): Boolean;
 
   function GetMsg: string;
   begin
@@ -195,11 +190,10 @@ end;
 
     function GetRecordCount(Table: TZTable): Integer;
     begin
-      { TODO : Revisar codigo }
-      {if Table.Active then
+      if Table.Active then
         Result := Table.RecordCount
       else
-        Result := Modulo.GetRecordCount(Table.TableName);}
+        Result := Modulo.GetRecordCount(Table.TableName);
     end;
 
   var
@@ -212,9 +206,9 @@ end;
 
 begin
   Result := True;
-  if AlqDeuTablesSelectec and (BatchMode in [batAppend, batAppendUpdate]) then
+  if AlqDeuTablesSelectec and (BatchMode = rmAppend) then
     Result := (AtencionDlg(GetMsg, mbAtencionPregunta or MB_DEFBUTTON2) = mrYes);
-end;  *)
+end;
 
 type
    TTableAccess = class(TZTable);
@@ -222,7 +216,8 @@ type
 procedure UpdateTableCheckBoxState(CheckBox: TCheckBox;
   const DatabaseName, TableName: String);
 begin
-  CheckBox.Checked := FileExists(IncludeTrailingPathDelimiter(DataBaseName) + TableName);
+  CheckBox.Checked := FileExists(IncludeTrailingPathDelimiter(DataBaseName) +
+    ChangeFileExt(TableName, sVClubSQLExt));
   CheckBox.Enabled := CheckBox.Checked;
 end;
 
@@ -408,8 +403,7 @@ function TCopiaFrm.Restaurar(const Dir: String): Boolean;
       try
         RestaurarStatusBar.SimpleText := Format(SRestaurando, [Tabla.TableName]);
         RestaurarStatusBar.Update;
-        { TODO : Revisar codigo }
-        //Modulo.RestaurarRegistros(Tabla, Dir, GetBatchMode);
+        Modulo.RestaurarRegistros(Tabla, Dir, GetMode);
         FTablasRestauradas := FTablasRestauradas + Tabla.TableName + ',';
         Result:= True;
       finally
@@ -498,9 +492,8 @@ begin
   if not SequirityOptions.OpRestoreBackup then
     CheckIfAdmin;
 
-  { TODO : Revisar codigo }
-  {if not CheckDangerRestore(RAlquiladas.Checked, RDeudas.Checked, GetBatchMode) then
-    Abort;}
+  if not CheckDangerRestore(RAlquiladas.Checked, RDeudas.Checked, GetMode) then
+    Abort;
 
   Screen.Cursor := crHourGlass;
   Enabled := False;
@@ -508,6 +501,7 @@ begin
     if Restaurar(DirFont.Text) then
     begin
       UpdateRestoreReg(DirFont.Text, FTablasRestauradas);
+      VC2MainForm.ActualizarCmd.Execute;
       RestaurarStatusBar.SimpleText := SHecho;
       InfoDlg(SCopiaDone);
     end;
@@ -683,17 +677,11 @@ begin
    end;
 end;
 
-
-
-
-{ TODO : Revisar codigo }
-{function TCopiaFrm.GetBatchMode: TBatchMode;
+function TCopiaFrm.GetMode: TRestoreMode;
 begin
-  Result := batAppend;
-  if ActualizarChk.Checked then
-   Result := batUpdate
-  else if AgregarActualizarChk.Checked then
-   Result := batAppendUpdate
-end;}
+  Result := rmAppend;
+  if ReplaseChk.Checked then
+   Result := rmReplase;
+end;
 
 end.

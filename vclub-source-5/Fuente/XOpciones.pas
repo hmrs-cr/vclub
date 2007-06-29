@@ -20,7 +20,7 @@ unit XOpciones;
 
 { Obciones avanzadas y escondidas}
 
-{ $Id: XOpciones.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: XOpciones.pas,v 1.1 2007/06/20 23:05:35 ranametal Exp $ }
 
 interface
 
@@ -94,7 +94,6 @@ end;
 procedure TXOpcionesFrm.FormCreate(Sender: TObject);
 begin
   DataDirEdt.Text := ReadXOption(SDataDir, VClubWorkPath + 'Data');
-  DemoDataDirEdt.Text := ReadXOption(SDemoDataDir,  VClubWorkPath + 'DemoData');
   BackupDirEdt.Text := ReadXOption(SBackUpDir, VClubWorkPath + 'Respaldo');
   WorkDirEdt.Text := VClubWorkPath;
   NetDirEdt.Text := ReadXOption(SNetFileDir, '');
@@ -107,7 +106,6 @@ end;
 procedure TXOpcionesFrm.SaveBtnClick(Sender: TObject);
 begin
   WriteXOption(SDataDir, DataDirEdt.Text);
-  WriteXOption(SDemoDataDir, DemoDataDirEdt.Text);
   WriteXOption(SOWorkDir, WorkDirEdt.Text);
   WriteXOption(SNetFileDir, NetDirEdt.Text);
   WriteXOption(SBackUpDir, BackupDirEdt.Text);
@@ -170,7 +168,6 @@ begin
   Screen.Cursor := crHourGlass;
   try
     MyMoveFile(ReadXOption(SDataDir, VClubWorkPath + 'Data'),  DataDirEdt.Text);
-    MyMoveFile(ReadXOption(SDemoDataDir,  VClubWorkPath + 'DemoData'), DemoDataDirEdt.Text);
     MyMoveFile(ReadXOption(SBackUpDir, VClubWorkPath + 'Respaldo'), BackupDirEdt.Text);
 
     if not FileExists(KeysFileName) then

@@ -39,6 +39,7 @@ type
     FHostName, FUserName,
     FPassword, FDatabaseName: string;
     FSQLConnection: TZConnection;
+    FSQLiteOverrideCreateDB: Boolean;
     function GetDatabaseExits: Boolean;
   public
     property DBEngine: TDBEngine read FDBEngine write FDBEngine;
@@ -46,6 +47,7 @@ type
     property UserName: string read FUserName write FUserName;
     property Password: string read FPassword write FPassword;
     property DatabaseName: string read FDatabaseName write FDatabaseName;
+    property SQLiteOverrideCreateDB: Boolean read FSQLiteOverrideCreateDB write FSQLiteOverrideCreateDB;
     property DatabaseExists: Boolean read GetDatabaseExits;
 
     function TableExists(const Table: TVCTables): Boolean;
@@ -74,8 +76,8 @@ const
 
 const
   sSQLCreateDataBase = 'CREATE DATABASE IF NOT EXISTS %s;';
-  {sSQLBeginTransaction = 'BEGIN;';
-  sSQLEndTransaction = 'COMMIT;';}
+  sSQLBeginTransaction = 'BEGIN;';
+  sSQLEndTransaction = 'COMMIT;';
 
   sSSQLCreateTableAlquiladas =
     'CREATE TABLE IF NOT EXISTS Alquiladas (' + sLineBreak +
@@ -224,6 +226,8 @@ constructor TDBCreator.Create(aDBEngine: TDBEngine; const aDatabaseName: string 
       const aHostName: string = ''; const aUserName: string = '';
       const aPassword: string = '');
 begin
+    FSQLiteOverrideCreateDB := True;
+    
     FSQLConnection := TZConnection.Create(nil);
 
     FDBEngine := aDBEngine;
@@ -250,7 +254,10 @@ begin
   case FDBEngine of
     dbeSQLite:
       begin
-        ForceDirectories(ExtractFileDir(FDatabaseName));
+        if (not FSQLiteOverrideCreateDB) and GetDatabaseExits then
+          Exit;
+          
+        try ForceDirectories(ExtractFileDir(FDatabaseName)); except end;
         with TFileStream.Create(FDatabaseName, fmCreate) do
         try
           { nada }

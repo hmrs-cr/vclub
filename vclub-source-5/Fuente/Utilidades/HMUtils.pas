@@ -672,7 +672,7 @@ end;
 procedure ParseCommandLine(const CommandLine: string = '');
 // Busca si hay archivo SQL que ejecutar y lo ejecuta si lo hay.
 
-// Si el parametro CommandLine es pasado lo analiza esparando un parametro por
+// Si el parametro CommandLine es pasado lo analiza esperando un parametro por
 // linea de lo contrario analiza la linea de comandos actual usando la funcion ParamStr()
 var
   C: Integer;

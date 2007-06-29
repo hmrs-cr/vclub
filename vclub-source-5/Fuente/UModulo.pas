@@ -33,12 +33,7 @@ uses
   ZPlainSqLiteDriver, ZDbcIntfs, CreateDB;
 
 type
-  TBatchMoveInfo = record
-    ChangedCount: Integer;
-    KeyViolCount: Integer;
-    MovedCount: Integer;
-    ProblemCount: Integer;
-  end;
+  TRestoreMode = (rmAppend, rmReplase);
 
   TModulo = class(TDataModule)
     tblClientes: TZTable;
@@ -151,6 +146,10 @@ type
     qryAlquiladasClientesContaIds: TMemoField;
     DBConnection: TZConnection;
     qryDeudososTotal2: TStringField;
+    SQLProcessor: TZSQLProcessor;
+    tblAlquiladasSelected: TBooleanField;
+    tblAlquiladasMultaSelected: TBooleanField;
+    tblAlquiladasContaIds: TMemoField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -211,8 +210,12 @@ type
     procedure qryAutorizaAfterScroll(DataSet: TDataSet);
     procedure qryAutorizaAfterPost(DataSet: TDataSet);
     procedure AutorizaFieldChange(Sender: TField);
+    procedure SQLProcessorError(Processor: TZSQLProcessor;
+      StatementIndex: Integer; E: Exception;
+      var ErrorHandleAction: TZErrorHandleAction);
   private
     FNotOpenTables: Boolean;
+    FNotConnectDataBase: Boolean;
     NotUpdateRegistryBackupInfo, OpenDone: Boolean;
     FNewCliente: Boolean;
     {FlushCount,} FlushLimit: Integer;
@@ -247,9 +250,8 @@ type
     function DSGuardarCambios(DS: TDataSet): Boolean;
     procedure CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
       Log: Boolean = True);
-    { TODO : Revisar codigo RestaurarRegistros }
-    {function RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
-      AMode: TBatchMode = batAppend; IndexName: string = ''): TBatchMoveInfo;}
+    procedure RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
+      AMode: TRestoreMode = rmAppend);
     procedure AgregarALlaVistas;
     procedure OpenMorosos;
 
@@ -257,7 +259,7 @@ type
     procedure EnableAllControls;
     procedure RefreshAllDataSets;
 
-    procedure CreateDataBase(const ADataBaseName: string);
+    procedure CreateDataBase(const ADataBaseName: string = '');
 
     function DatabaseDirectory: string;
 
@@ -291,6 +293,8 @@ const
   SCli = 'CLI';
   SPel = 'PEL';
 
+  sVCLubSQLExt = '.vcsql';
+
   sRegDBDriverSQLite = 'SQLite';
   sRegDBDriverMySQL = 'MySQL';
   RegistryDriverValueNames: array[TDBEngine] of String = (sRegDBDriverSQLite, sRegDBDriverMySQL);
@@ -304,13 +308,11 @@ var
 
   AlternatePrivDir: String = '';
   AlternateDataDir: String = '';
-  AlternateDemoDataDir: String = '';
   AlternateBackUpDir: String = '';
   AlternateNetDir: String = '';
 
 const
   SDataDir = 'DataDir';
-  SDemoDataDir = 'DemoDataDir';
   SPrivateDir = 'PrivateDir';
   SBackUpDir = 'BackUpDir';
   SNetFileDir = 'NetFileDir';
@@ -328,7 +330,6 @@ procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
   PassPhrase: string);
 
 function DataDir: String;
-function DemoDataDir: String;
 function PrivDir: String;
 function GetBackUpDir: String;
 
@@ -393,17 +394,6 @@ begin
       Result := AlternateDataDir;
 end;
 
-function DemoDataDir: String;
-begin
-  if AlternateDemoDataDir = '' then
-  begin
-    Result := ReadXOption(SDemoDataDir,  VClubWorkPath + 'DemoData');
-    AlternateDemoDataDir := Result;
-    WriteXOption(SDemoDataDir, Result, True);
-  end
-    else
-      Result := AlternateDemoDataDir;
-end;
 
 Function PrivDir: String;
 Begin
@@ -535,18 +525,14 @@ procedure TModulo.OpenSession;
     end;
   end;
 
-var
-  Msg: string;
+{var
+  Msg: string;}
 begin
   Cerrando := False;
   DelOldAutobackups := False;
 
   try
-    if DemoData then
-      DatabaseDir := DemoDataDir
-    else
-      DatabaseDir := DataDir;
-
+    DatabaseDir := DataDir;
     BackUpDir := GetBackUpDir;
 
     with Reg do
@@ -558,12 +544,24 @@ begin
       FDBEngine := DName2DType(ReadString(srDBDriver, sRegDBDriverSQLite));
       DBConnection.Protocol := ZeozDriverNames[FDBEngine];
       case FDBEngine of
-        dbeSQLite: DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
-          IncludeTrailingPathDelimiter(DataBaseDir) + 'default-data.vcdb');
-        dbeMySQL: DBConnection.Database := ReadString(srDBDatabaseNameMySQL, DBConnection.Database);
+        dbeSQLite:
+           if DemoData then
+            DBConnection.Database := ReadString(srDBDatabaseDemoNameSQLite,
+              IncludeTrailingPathDelimiter(DataBaseDir) + 'demo-data.vcdb')
+           else
+             DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
+                IncludeTrailingPathDelimiter(DataBaseDir) + 'default-data.vcdb');
+        dbeMySQL:
+          if DemoData then
+            DBConnection.Database := ReadString(srDBDatabaseNameDemoMySQL, 'hmvclubdemo')
+          else
+            DBConnection.Database := ReadString(srDBDatabaseNameMySQL, 'hmvclub');
       end;
     end;
 
+    if FNotConnectDataBase then
+      Exit;
+      
     with CreateDBCreator do
     try
       if not DataBaseExists then
@@ -1157,67 +1155,29 @@ begin
   end;
 end;
 
-{ TODO : Revisar codigo RestaurarRegistros implement }
-{function TModulo.RestaurarRegistros(const Tabla: TZTable; const Dir: String;
-  AMode: TBatchMode = batAppend; IndexName: string = ''): TBatchMoveInfo;
 
-  procedure AddMappings(Strs: TStrings; SourceDataSet: TBDEDataSet);
-  var
-    C: Integer;
-    Nombre: String;
-  begin
-    with Tabla do
-    for C := 0 to Fields.Count - 1 do
-      if Fields[C].FieldKind = fkData then
-      begin
-        Nombre := Fields[C].FieldName;
-        if SourceDataSet.FindField(Nombre) <> nil then
-          Strs.Add(Nombre + '=' + Nombre);
-
-      end;
-  end;
-
-var
-  SaveIndexName: string;
-  Bookmark: TBookmark;
+procedure TModulo.RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
+      AMode: TRestoreMode = rmAppend);
 begin
-  if MismoDir(Tabla.Database.Directory, Dir) then
+  if MismoDir(DatabaseDirectory, Dir) then
    DataBaseError(SMismoDir);
-  with TBatchMove.Create(nil) do
-  try
-    Mode := AMode;
-    AbortOnKeyViol := False;
-    AbortOnProblem := False;
-    Destination := Tabla;
 
-    Bookmark := Tabla.GetBookmark;
-    SaveIndexName := Destination.IndexName;
-    Destination.IndexName := IndexName;
-    try
-      Source := TZTable.Create(nil);
-      try
-        TZTable(Source).DatabaseName := Dir;
-        TZTable(Source).TableName := Tabla.TableName;
-        Source.Open;
-        AddMappings(Mappings, Source);
-        Execute;
-        Result.ChangedCount := ChangedCount;
-        Result.KeyViolCount := KeyViolCount;
-        Result.MovedCount := MovedCount;
-        Result.ProblemCount := ProblemCount;
-      finally
-        Source.Free;
-      end;
-    finally
-      Destination.IndexName := SaveIndexName;
-      if Tabla.BookmarkValid(Bookmark) then
-        Tabla.GotoBookmark(Bookmark);
-      Tabla.FreeBookmark(Bookmark);
-    end;
-  finally
-    Free;
+  SQLProcessor.Connection := DBConnection;
+
+  SQLProcessor.Script.Clear;
+  if AMode = rmReplase then
+  begin
+    SQLProcessor.Script.Add(sSQLBeginTransaction);
+    SQLProcessor.Script.Add(Format('DELETE FROM %s;', [Tabla.TableName]));
+    SQLProcessor.Script.Add(sSQLEndTransaction);
+    SQLProcessor.Execute;
   end;
-end;   }
+
+  SQLProcessor.LoadFromFile(IncludeTrailingPathDelimiter(Dir) +
+    ChangeFileExt(Tabla.TableName, sVClubSQLExt));
+  SQLProcessor.Execute;
+  SQLProcessor.Script.Clear;
+end;
 
 procedure TModulo.CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
   Log: Boolean = True);
@@ -1226,7 +1186,8 @@ var
   FileStream: TFileStream;
   Field: TField;
   C: Integer;
-  SQLStatament, ColumnValues: string;
+  SQLStatament, ColumnNames,
+  ColumnValues: string;
 
   procedure WriteToFile(const S: string);
   begin
@@ -1245,10 +1206,19 @@ begin
     Bookmark := Tabla.GetBookmark;
     try
       FileStream := TFileStream.Create(IncludeTrailingPathDelimiter(Dir) +
-        ChangeFileExt(Tabla.TableName, '.vcsql'), fmCreate);
+        ChangeFileExt(Tabla.TableName, sVClubSQLExt), fmCreate);
       try
-        //WriteToFile(''); 
-        WriteToFile('BEGIN;');
+        //WriteToFile('');
+        ColumnNames := '';
+        for C := 0 to Tabla.FieldCount - 1 do
+        if Tabla.Fields[C].FieldKind = fkData then
+        begin
+          ColumnNames := ColumnNames + Tabla.Fields[C].FieldName;
+          if C < Tabla.FieldCount - 1 then
+            ColumnNames := ColumnNames + ', ';
+        end;
+
+        WriteToFile(sSQLBeginTransaction + sLineBreak);
         Tabla.First;
         while not Tabla.Eof do
         begin
@@ -1282,12 +1252,12 @@ begin
                 ColumnValues := ColumnValues + ', ';
             end;
           end;
-          SQLStatament := Format('INSERT INTO %s VALUES(%s);',
-            [Tabla.TableName, ColumnValues]) + sLineBreak;
+          SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
+            [Tabla.TableName, ColumnNames, ColumnValues]) + sLineBreak;
           WriteToFile(SQLStatament);
           Tabla.Next;
         end;
-        WriteToFile('COMMIT;');
+        WriteToFile(sSQLEndTransaction);
       finally
         FileStream.Free;
       end;
@@ -1400,8 +1370,6 @@ begin
     Param := ParamStr(C);
     if SameText(Param, SDataDir + ':') then
       AlternateDataDir := ParamStr(C + 1) else
-    if SameText(Param, SDemoDataDir + ':') then
-      AlternateDemoDataDir := ParamStr(C + 1) else
     if SameText(Param, SPrivateDir + ':') then
       AlternatePrivDir := ParamStr(C + 1) else
     if SameText(Param, SBackUpDir + ':') then
@@ -1556,7 +1524,7 @@ begin
         if Active then Refresh;
 end;
 
-procedure TModulo.CreateDataBase(const ADataBaseName: string);
+procedure TModulo.CreateDataBase(const ADataBaseName: string = '');
 begin
   if Trim(ADataBaseName) <> '' then
     DatabaseDir := ExtractFileDir(ADataBaseName);
@@ -1565,6 +1533,7 @@ begin
   CloseSession;
   with CreateDBCreator(ADataBaseName) do
   try
+    SQLiteOverrideCreateDB := False;
     CreateDatabase;
     CreateTables;
     CreateTriggers;
@@ -1585,6 +1554,7 @@ end;
 constructor TModulo.CreateNotOpen;
 begin
   FNotOpenTables := True;
+  FNotConnectDataBase := True;
   inherited Create(Application);
 end;
 
@@ -1968,6 +1938,13 @@ begin
     aDataBaseName := DBConnection.Database;
   Result := TDBCreator.Create(FDBEngine, ADataBaseName, DBConnection.HostName,
     DBConnection.User, DBConnection.Password);
+end;
+
+procedure TModulo.SQLProcessorError(Processor: TZSQLProcessor;
+  StatementIndex: Integer; E: Exception;
+  var ErrorHandleAction: TZErrorHandleAction);
+begin
+    ErrorHandleAction := eaSkip;
 end;
 
 initialization

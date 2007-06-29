@@ -481,7 +481,7 @@ uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
   ShellAPI, UAboutBox,UBorrarIngresos, UWaitFrm, IniFiles, MD5,
   UEditPelicula, UEditCliente, XOpciones, PermUtils, URestore,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
-  ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid;
+  ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB;
 
 {$R *.DFM}
 
@@ -528,12 +528,12 @@ function NoHayPaso: Boolean;
        try
           if not Tabla.Active  then
             Tabla.Open;
-         if FileExists(IncludeTrailingPathDelimiter(Dir) + Tabla.TableName) then
+         if FileExists(IncludeTrailingPathDelimiter(Dir) +
+           ChangeFileExt(Tabla.TableName, sVClubSQLExt)) then
          begin
            UpdateStatusText(TableId);
            try
-             { TODO : Revisar codigo }
-             //Modulo.RestaurarRegistros(Tabla, Dir);
+             Modulo.RestaurarRegistros(Tabla, Dir);
              TablasRestauradas := True;
            except
              Application.HandleException(Modulo);
@@ -600,7 +600,6 @@ function NoHayPaso: Boolean;
                Abort;
              if (not EsVentana) and (not Silence) then
              begin
-               EndWaitForm;
                if not NSM then
                begin
                  if ErrorTables = '' then
@@ -609,6 +608,7 @@ function NoHayPaso: Boolean;
              end;
            end;
          finally
+           EndWaitForm;
            FreeAndNil(Modulo);
          end;
        end;
@@ -641,7 +641,6 @@ function NoHayPaso: Boolean;
       if IsWinNT then
       begin
         SetFileACL(DataDir, SPermUserModify);
-        SetFileACL(DemoDataDir, SPermUserModify);
         SetFileACL(GetBackUpDir, SPermUserModify);
         SetFileACL(ExtractFilePath(ParamStr(0)) + 'Consultas', SPermUserModify);
         if not FileExists(KeysFileName) then
@@ -650,7 +649,6 @@ function NoHayPaso: Boolean;
         if not FileExists(ExceptionLogFileName) then
           CreateExceptionLogFile;
         SetFileACL(ExceptionLogFileName, SPermUserModify);
-        SetFileACL('C:\PDOXUSRS.NET', SPermUserModify); // <- Esto debe hacerse mejor
       end;
       Exit;
     end;
@@ -2777,9 +2775,11 @@ procedure TVC2MainForm.FastCopyCmdExecute(Sender: TObject);
 var
   Dir: String;
 begin
+  if Modulo.FDBEngine <> dbeSQLite then
+    EXit;
   Dir := LastCopyDir;
   if SelectDirectory(SDestDir, Dir) and
-    FileOperation(ExcludeTrailingPathDelimiter(Modulo.DatabaseDirectory), Dir, FO_COPY) then
+    FileOperation(ExcludeTrailingPathDelimiter(Modulo.DBConnection.Database), Dir, FO_COPY) then
     begin
       InfoDlg(SCopiaDone);
       LastCopyDir := Dir;

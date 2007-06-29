@@ -4,7 +4,7 @@ object RestoreFrm: TRestoreFrm
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Restaurar copia de seguridad'
-  ClientHeight = 408
+  ClientHeight = 380
   ClientWidth = 300
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -135,12 +135,12 @@ object RestoreFrm: TRestoreFrm
     Left = 0
     Top = 240
     Width = 297
-    Height = 121
+    Height = 97
     Caption = 'Seleccione la manera en que los datos ser'#225'n  restaurados'
     TabOrder = 2
     object AgregarChk: TRadioButton
       Left = 16
-      Top = 24
+      Top = 32
       Width = 153
       Height = 17
       Caption = 'Agregar (recomendado)'
@@ -148,34 +148,18 @@ object RestoreFrm: TRestoreFrm
       TabOrder = 0
       TabStop = True
     end
-    object AgregarActualizarChk: TRadioButton
-      Left = 16
-      Top = 72
-      Width = 145
-      Height = 17
-      Caption = 'Agregar y actualizar'
-      TabOrder = 2
-    end
-    object ActualizarChk: TRadioButton
-      Left = 16
-      Top = 48
-      Width = 113
-      Height = 17
-      Caption = 'Actualizar'
-      TabOrder = 1
-    end
     object RemplazarChk: TRadioButton
       Left = 16
-      Top = 96
+      Top = 64
       Width = 177
       Height = 17
       Caption = 'Reemplazar (NO recomendado)'
-      TabOrder = 3
+      TabOrder = 1
     end
   end
   object RestaurarBtn: TButton
     Left = 55
-    Top = 373
+    Top = 349
     Width = 75
     Height = 25
     Caption = 'Restaurar'
@@ -185,7 +169,7 @@ object RestoreFrm: TRestoreFrm
   end
   object CerrarBtn: TButton
     Left = 138
-    Top = 373
+    Top = 349
     Width = 75
     Height = 25
     Cancel = True
@@ -206,7 +190,7 @@ object RestoreFrm: TRestoreFrm
   end
   object AyudaBtn: TButton
     Left = 223
-    Top = 373
+    Top = 349
     Width = 75
     Height = 25
     Caption = 'Ayuda'
