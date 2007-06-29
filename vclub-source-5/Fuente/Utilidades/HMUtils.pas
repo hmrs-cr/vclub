@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.2 2007/06/25 19:34:13 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.4 2007/06/29 19:27:49 ranametal Exp $ }
 
 interface
 
@@ -68,6 +68,8 @@ var
 
 var
   CheckWidth, CheckHeight: Integer;
+
+  VClubTempDir: string;
 
 //procedure InitFont(Ctrl: TWinControl);
 Function SeleccionarFuente(Const Fuente: TFont): Boolean;
@@ -1444,4 +1446,14 @@ initialization
   IsWinME := (not IsWinNT) and (Win32MajorVersion = 4) and (Win32MinorVersion in [9, 90]);
   HintWindowClass := TShadowedHintWindow;
   GetCheckWidth;
+  VClubTempDir := TempDir;
+finalization
+try
+  if DirectoryExists(VClubTempDir) then
+  begin
+    BorrarArchivos(VClubTempDir);
+    DeleteFile(VClubTempDir + '.tmp');
+    RMDir(VClubTempDir);
+  end;
+except end
 end.

@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: Config.nsh,v 1.1 2007/06/20 23:05:25 ranametal Exp $
+; $Id: Config.nsh,v 1.2 2007/06/28 17:34:13 ranametal Exp $
 
 !macro VCLUB_DEFINE DEFINE_NAME DEFINE_VAL
   !ifndef "${DEFINE_NAME}"
@@ -25,7 +25,7 @@
   !endif
 !macroend
 
-!insertmacro VCLUB_DEFINE NOMBREPROD "VClub"
+!insertmacro VCLUB_DEFINE NOMBREPROD "HM VClub"
 !insertmacro VCLUB_DEFINE VERMAY "5" # de version MAYOR
 !insertmacro VCLUB_DEFINE VERMIN "0" # de version menor
 !insertmacro VCLUB_DEFINE VERREV "0" # de revision
@@ -37,27 +37,16 @@
 !insertmacro VCLUB_DEFINE UPDATEURL "${PRODURL}changes.php"
 !insertmacro VCLUB_DEFINE VCLUB_LINK_CAPTION "Para actualizaciones y ayuda visita http://vclub.sf.net/"
 ;!insertmacro VCLUB_DEFINE DEBUG
-; Quitar comentario para no incluir la BDE.
-;!insertmacro VCLUB_DEFINE NO_BDE
 ; Quitar comentario para no incluir Datos de ejemplo.
 ;!insertmacro VCLUB_DEFINE NO_DEMO_DATA
 ; Quitar comentario para no comprimir datos.
 
 !ifdef TESTING
   Setcompress off
-  !insertmacro VCLUB_DEFINE NO_BDE ""
   ;!insertmacro VCLUB_DEFINE NO_DEMO_DATA
   !insertmacro VCLUB_DEFINE NO_UPX ""
 !else
   SetCompressor /SOLID lzma
-!endif
-
-; BDE Config
-!ifndef NO_BDE
-  !insertmacro VCLUB_DEFINE BDE_PARADOX ""
-  !insertmacro VCLUB_DEFINE BDE_SQL ""
-  !insertmacro VCLUB_DEFINE BDE_BATCH ""
-  !insertmacro VCLUB_DEFINE VCLUB_BDE_SOURCE_DIR "C:\Archivos de programa\Archivos comunes\Borland Shared\bde"
 !endif
 
 ; Mensage de Windows para cerrar el programa ----
@@ -65,8 +54,8 @@
 !insertmacro VCLUB_DEFINE CLOSE_UW 1036
 
 ; Control de instancias ----
-!insertmacro VCLUB_DEFINE VCLUB_INSTCTRL_CLASS "THMInstCtrl_VCLUB2"
-!insertmacro VCLUB_DEFINE VCLUB_INSTCTRL_WINNAME "Control de instancias de HM VCLUB 2.2"
+!insertmacro VCLUB_DEFINE VCLUB_INSTCTRL_CLASS "THMInstCtrl_VCLUB-5"
+!insertmacro VCLUB_DEFINE VCLUB_INSTCTRL_WINNAME "Control de instancias de HM VCLUB 5"
 !insertmacro VCLUB_DEFINE VCLUB_UPDATE_WINDOW_CLASS "THMVCUF-53730318fd87f096bc71fbc3ad2d51b9"
 
 ; Mensages de dialogos ----

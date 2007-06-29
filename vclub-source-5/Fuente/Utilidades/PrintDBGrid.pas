@@ -18,7 +18,7 @@ unit PrintDBGrid;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: PrintDBGrid.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: PrintDBGrid.pas,v 1.1 2007/06/20 23:05:39 ranametal Exp $ }
 
 interface
 
@@ -467,7 +467,7 @@ procedure THTMLPrintDBGrid.DoBeforePrint;
 
 begin
   inherited DoBeforePrint;
-  FFileName := TempFileName(AlternatePrivDir) + '.html';
+  FFileName := TempFileName(VClubTempDir) + '.html';
   FFileStream := TFileStream.Create(FFileName, fmCreate);
   Write('<html>' + sLineBreak + '<header>' + sLineBreak +'  <title>' +
     FTitle + '</title>' + sLineBreak + '  <meta name="generator" content="HM VClub ' +

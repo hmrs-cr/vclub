@@ -17,18 +17,15 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.1 2007/06/20 23:05:26 ranametal Exp $
+; $Id: VCInst.nsi,v 1.2 2007/06/28 17:34:13 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
 !include "Sections.nsh"
-!ifndef NO_BDE
-  !include "BDE.nsh"
-!endif
 
 !ifndef TESTING
-  !execute '"${NSISDIR}\makensis.exe" "..\Recursos\Reconstructor.nsi"'
-  
+
+/*
 !ifndef NO_SOURCE
   !execute '"${NSISDIR}\makensis.exe" "..\Instalador\source.nsi"'
   
@@ -44,6 +41,7 @@
   !system "echo rd /s /q ${SOURCE_INSTDIR} >> zipsource.bat"
   !system "zipsource.bat"
 !endif
+*/
 
 !endif
 
@@ -107,13 +105,13 @@ Function _AddToMRU
   StrCpy $C 0 ; Clear variable
   loopbegin:
     IntOp $C $C + 1
-    ReadRegStr $R2 HKCU "Software\HM Software\VClub\SQLMRU" "MRU$C"
+    ReadRegStr $R2 HKCU "Software\HM Software\VClub\v5\SQLMRU" "MRU$C"
     StrCmp $R2 "" loopend
     StrCmp $R2 $R1 end ; File aready in the MRU
     Goto loopbegin
   loopend:
   IntCmp $C ${MAX_MRU_ITEMS} 0 0 end ; MRU full
-  WriteRegStr HKCU "Software\HM Software\VClub\SQLMRU" "MRU$C" "$R1"
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\SQLMRU" "MRU$C" "$R1"
   end:
 FunctionEnd
 
@@ -203,7 +201,7 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
   SetOutPath "$INSTDIR"
   SetOverwrite ifnewer
   File "..\..\hmvclub.exe"
-  File "..\..\Reconstructor.exe"
+  File "..\..\sqlite3.dll"
   File /nonfatal "..\..\splash.jpg"
   File "..\..\VC2.hlp"
   File "..\..\VC2.cnt"
@@ -213,10 +211,10 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
 
   CreateDirectory "$INSTDIR\Respaldo"
 
-  CreateShortCut "$DESKTOP\VClub.lnk" "$INSTDIR\hmvclub.exe"
+  CreateShortCut "$DESKTOP\HM VClub.lnk" "$INSTDIR\hmvclub.exe"
   !insertmacro MUI_STARTMENU_WRITE_BEGIN "Application"
     CreateDirectory "$SMPROGRAMS\$ICONS_GROUP"
-    CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\VClub.lnk" "$INSTDIR\hmvclub.exe"
+    CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\HM VClub.lnk" "$INSTDIR\hmvclub.exe"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Ayuda.lnk" "$INSTDIR\VC2.hlp"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Reconstructor.lnk" "$INSTDIR\Reconstructor.exe"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Licencia.lnk" "$INSTDIR\Licencia.txt"
@@ -224,13 +222,7 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
   !insertmacro MUI_STARTMENU_WRITE_END
 
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\hmvclub.exe" "" "$INSTDIR\hmvclub.exe"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VCDBRebuilder.exe" "" "$INSTDIR\Reconstructor.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\Help" "VC2.hlp" "$INSTDIR"
-
-  ; Se hace una instalación minima de la BDE
-  !ifndef NO_BDE
-    !insertmacro InstallBDE "${VCLUB_BDE_SOURCE_DIR}"
-  !endif
 
   ; Se crea la base de datos
   DetailPrint "${VCLUB_CREANDO_DB}"
@@ -244,14 +236,14 @@ Section "${VCLUB_DEMODATA_SEC}" DemoData
    DetailPrint "${VCLUB_CREANDO_DEMODATA}"
    SetDetailsPrint none
    SetOutPath $PLUGINSDIR
-   File "..\..\DemoData\*.*"
+   File /nonfatal "..\..\DemoData\*.vcsql"
    !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\hmvclub.exe" /CreateDB "$INSTDIR\Data\DemoData.vcdb"'
    !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\hmvclub.exe" /Restore "$PLUGINSDIR" /DemoData /S'
    SetDetailsPrint lastused
    
   !insertmacro MUI_STARTMENU_WRITE_BEGIN "Application"
      SetOutPath $INSTDIR
-     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\VClub (Datos de ejemplo).lnk" "$INSTDIR\hmvclub.exe" "/DemoData"
+     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\HM VClub (Datos de ejemplo).lnk" "$INSTDIR\hmvclub.exe" "/DemoData"
   !insertmacro MUI_STARTMENU_WRITE_END
 
    SetOutPath "$INSTDIR\Consultas"
@@ -283,10 +275,10 @@ SectionEnd
 !endif
 
 !macro AddTool TN CAPTION COMMAND PARAMS
-  WriteRegStr HKCU "Software\HM Software\VClub\Tools\Tool${TN}" "" "${CAPTION}"
-  WriteRegStr HKCU "Software\HM Software\VClub\Tools\Tool${TN}" "Command" "${COMMAND}"
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools\Tool${TN}" "" "${CAPTION}"
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools\Tool${TN}" "Command" "${COMMAND}"
   StrCmp "${PARAMS}" "" +2
-  WriteRegStr HKCU "Software\HM Software\VClub\Tools\Tool${TN}" "Params" "${PARAMS}"
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools\Tool${TN}" "Params" "${PARAMS}"
 !macroend
 
 Section -Fin
@@ -330,7 +322,7 @@ Section -Fin
     !insertmacro AddTool $R0 "Grabadora de Sonidos" $R1 ""
   IntOp $R0 $R0 + 1
   !insertmacro AddTool $R0 "Configuración Regional" "control.exe" "Intl.cpl"
-  WriteRegStr HKCU "Software\HM Software\VClub\Tools" "Count" $R0
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools" "Count" $R0
 SectionEnd
 
 
@@ -544,8 +536,8 @@ Section Uninstall
   Delete /REBOOTOK $INSTDIR\Instalador\*.*
   Delete /REBOOTOK $INSTDIR\uninst.exe
   Delete /REBOOTOK $INSTDIR\hmvclub.exe
+  Delete /REBOOTOK $INSTDIR\sqlite3.dll
   Delete /REBOOTOK $INSTDIR\vclub.bin
-  Delete /REBOOTOK $INSTDIR\Reconstructor.exe
   Delete /REBOOTOK $INSTDIR\backuper.exe
   Delete /REBOOTOK $INSTDIR\splash.jpg
   Delete /REBOOTOK $INSTDIR\Consultas\Caras.vcq

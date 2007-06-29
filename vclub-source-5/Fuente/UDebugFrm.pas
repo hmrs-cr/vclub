@@ -18,7 +18,7 @@ unit UDebugFrm;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UDebugFrm.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UDebugFrm.pas,v 1.1 2007/06/20 23:05:29 ranametal Exp $ }
 
 interface
 
@@ -79,7 +79,7 @@ procedure TDebugFrm.FormCreate(Sender: TObject);
 var
   FileName: string;
 begin
-  FileName := TempFileName(TempPath);
+  FileName := TempFileName(VClubTempDir);
   WriteSystemInfo(FileName);
   SysInfoEdt.Lines.LoadFromFile(FileName);
   if FileExists(ExceptionLogFileName) then

@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.2 2007/06/25 19:34:12 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.4 2007/06/29 19:27:49 ranametal Exp $ }
 
 interface
 
@@ -910,12 +910,12 @@ begin
     PeliculasCambiarVista(TVista(ReadInteger(SPeliVista, Ord(vForm))));
 
     ClientesIndex.ItemIndex := ReadInteger(SClientIdx,
-      ClientesIndex.Items.IndexOf(SIdxCarned));
+      ClientesIndex.Items.IndexOfObject(Modulo.tblClientesCarned));
     SetTblsIndex(ClientesIndex);
     Modulo.tblClientes.First;
 
     PeliculasIndex.ItemIndex := ReadInteger(SPeliIdx,
-      PeliculasIndex.Items.IndexOf(SIdxCodigo));
+      PeliculasIndex.Items.IndexOfObject(Modulo.tblPeliculasCodigo));
     SetTblsIndex(PeliculasIndex);
     Modulo.tblPeliculas.First;
 

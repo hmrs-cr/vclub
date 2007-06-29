@@ -62,12 +62,12 @@ object ClientesVistaRegilla: TClientesVistaRegilla
       end
       item
         Expanded = False
-        FieldName = 'E-Mail'
+        FieldName = 'EMail'
         Visible = False
       end
       item
         Expanded = False
-        FieldName = 'Fecha de nacimiento'
+        FieldName = 'Nacimiento'
         Title.Caption = 'Nacimiento'
         Width = 94
         Visible = True

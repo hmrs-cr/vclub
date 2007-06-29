@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.7 2007/06/27 17:52:08 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.9 2007/06/29 19:27:49 ranametal Exp $ }
 
 interface
 
@@ -306,7 +306,6 @@ var
   DemoData: Boolean;
   BackUpDir, DatabaseDir: String;
 
-  AlternatePrivDir: String = '';
   AlternateDataDir: String = '';
   AlternateBackUpDir: String = '';
   AlternateNetDir: String = '';
@@ -330,7 +329,6 @@ procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
   PassPhrase: string);
 
 function DataDir: String;
-function PrivDir: String;
 function GetBackUpDir: String;
 
 function Date2SQLDate(const Date: TDate): string;
@@ -393,21 +391,6 @@ begin
     else
       Result := AlternateDataDir;
 end;
-
-
-Function PrivDir: String;
-Begin
-  if AlternatePrivDir = '' then
-  begin
-    Result := HMUtils.TempDir(False);
-    AlternatePrivDir := Result;
-    if not DirectoryExists(Result) then
-      ForceDirectories(Result);
-  end
-    else
-      Result := AlternatePrivDir;
-end;
-
 
 Function GetBackUpDir: String;
 Begin
@@ -1370,8 +1353,6 @@ begin
     Param := ParamStr(C);
     if SameText(Param, SDataDir + ':') then
       AlternateDataDir := ParamStr(C + 1) else
-    if SameText(Param, SPrivateDir + ':') then
-      AlternatePrivDir := ParamStr(C + 1) else
     if SameText(Param, SBackUpDir + ':') then
       AlternateBackupDir := ParamStr(C + 1) else
     if SameText(Param, SNetFileDir + ':') then
@@ -1954,11 +1935,5 @@ initialization
   except
     { No quiero que por un error minimo el programa deje de funcionar }
   end;
-finalization try
-  if DirectoryExists(AlternatePrivDir) then
-  begin
-    BorrarArchivos(AlternatePrivDir);
-    DeleteFile(AlternatePrivDir + '.tmp');
-    RMDir(AlternatePrivDir);
-  end;
-except end end.
+finalization
+end.

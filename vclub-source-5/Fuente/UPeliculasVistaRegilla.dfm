@@ -77,12 +77,12 @@ object PeliculasVistaRegilla: TPeliculasVistaRegilla
       end
       item
         Expanded = False
-        FieldName = 'A'#241'o'
+        FieldName = 'Ano'
         Visible = False
       end
       item
         Expanded = False
-        FieldName = 'Actor principal'
+        FieldName = 'Actor'
         Visible = False
       end
       item
