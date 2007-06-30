@@ -1,6 +1,6 @@
 object VC2MainForm: TVC2MainForm
-  Left = 108
-  Top = 86
+  Left = 178
+  Top = 30
   Width = 800
   Height = 572
   Color = clBtnFace
@@ -205,7 +205,9 @@ object VC2MainForm: TVC2MainForm
           Top = 20
           Width = 782
           Height = 139
-          Hint = 'La pel'#237'culas en esta lista est'#225'n en poder de este cliente'
+          Hint = 
+            'La pel'#237'culas en esta lista se encuentran alquildas por este clie' +
+            'nte'
           Align = alClient
           DataSource = Modulo.dsAlquiladasClientes
           Font.Charset = DEFAULT_CHARSET
@@ -354,7 +356,7 @@ object VC2MainForm: TVC2MainForm
             Height = 17
             Align = alLeft
             AutoSize = False
-            Caption = '  &Pel'#237'culas en su poder:'
+            Caption = '  &Pel'#237'culas Alquiladas:'
             FocusControl = PeliculasGrd
             Font.Charset = DEFAULT_CHARSET
             Font.Color = clWindowText
@@ -476,7 +478,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -503,10 +505,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -744,7 +746,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 22
+              Height = 17
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -1297,8 +1299,8 @@ object VC2MainForm: TVC2MainForm
           object SQLLbl: TStaticText
             Left = 0
             Top = 31
-            Width = 776
-            Height = 411
+            Width = 4
+            Height = 4
             Align = alClient
             Alignment = taCenter
             Font.Charset = DEFAULT_CHARSET

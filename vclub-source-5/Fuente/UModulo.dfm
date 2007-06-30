@@ -25,6 +25,7 @@ object Modulo: TModulo
     Left = 28
     Top = 72
     object tblClientesCarned: TStringField
+      DisplayLabel = 'Carnet'
       FieldName = 'Carned'
       OnChange = tblClientesCarnedChange
       Size = 16
@@ -137,7 +138,7 @@ object Modulo: TModulo
       Size = 8
     end
     object tblPeliculasActorPrincipal: TStringField
-      DisplayLabel = 'Actor prinsipal'
+      DisplayLabel = 'Actor principal'
       FieldName = 'Actor'
       Size = 32
     end

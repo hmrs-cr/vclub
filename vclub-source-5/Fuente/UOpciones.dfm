@@ -112,7 +112,7 @@ object OpcionesFrm: TOpcionesFrm
           Top = 55
           Width = 155
           Height = 17
-          Caption = '&Imagen para la Splash Screen:'
+          Caption = '&Im'#225'gen para la Splash Screen:'
           FocusControl = SplashImgEdt
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clWindowText
@@ -146,7 +146,7 @@ object OpcionesFrm: TOpcionesFrm
           Width = 313
           Height = 21
           Hint = 
-            'El archivo de imagen que se usa para la pantalla inicial que se ' +
+            'El archivo de im'#225'gen que se usa para la pantalla inicial que se ' +
             'presenta cuando el programa se esta cargando'
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clWindowText
@@ -331,7 +331,7 @@ object OpcionesFrm: TOpcionesFrm
           Top = 128
           Width = 353
           Height = 113
-          Caption = '&Metodo secundario:'
+          Caption = '&M'#233'todo secundario:'
           TabOrder = 1
           object Label10: TLabel
             Left = 8
@@ -352,7 +352,7 @@ object OpcionesFrm: TOpcionesFrm
             Width = 337
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 0
           end
         end
@@ -381,7 +381,7 @@ object OpcionesFrm: TOpcionesFrm
             Width = 337
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 0
           end
         end
@@ -586,7 +586,7 @@ object OpcionesFrm: TOpcionesFrm
         end
       end
       object TicketeTabSheet: TTabSheet
-        Caption = 'Tickete de caja'
+        Caption = 'Tiquete de caja'
         ImageIndex = 2
         TabVisible = False
         object Label4: TStaticText

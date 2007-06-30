@@ -147,9 +147,9 @@ object YaVistasFrm: TYaVistasFrm
       TabOrder = 1
       OnChange = ComboBoxChange
       Items.Strings = (
-        'la ultima semana'
-        'el ultimo mes'
-        'el ultimo a'#241'o'
+        'la '#250'ltima semana'
+        'el '#250'ltimo mes'
+        'el '#250'ltimo a'#241'o'
         'siempre')
     end
     object ToolButton5: TToolButton

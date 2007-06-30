@@ -1,8 +1,8 @@
 object ClientesVistaForm: TClientesVistaForm
   Left = 0
   Top = 0
-  Width = 722
-  Height = 405
+  Width = 443
+  Height = 277
   HorzScrollBar.Tracking = True
   VertScrollBar.Tracking = True
   Align = alClient
@@ -202,8 +202,8 @@ object ClientesVistaForm: TClientesVistaForm
     Width = 161
     Height = 21
     Hint = 
-      'Carn'#233'|N'#250'mero de identificaci'#243'n del cliente, no se permiten carn'#233 +
-      's duplicados'
+      'Carnet|N'#250'mero de identificaci'#243'n del cliente, no se permiten carn' +
+      'ets duplicados'
     DataField = 'Carned'
     DataSource = Modulo.dsClientes
     TabOrder = 0
