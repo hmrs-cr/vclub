@@ -1,6 +1,6 @@
 object VC2MainForm: TVC2MainForm
-  Left = 178
-  Top = 30
+  Left = 15
+  Top = -15
   Width = 800
   Height = 572
   Color = clBtnFace
@@ -36,7 +36,7 @@ object VC2MainForm: TVC2MainForm
     Top = 5
     Width = 792
     Height = 502
-    ActivePage = ClientesSec
+    ActivePage = InformacionSec
     Align = alClient
     HotTrack = True
     Images = Imagenes
@@ -478,7 +478,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -505,10 +505,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -692,9 +692,8 @@ object VC2MainForm: TVC2MainForm
               end
               item
                 Expanded = False
-                FieldName = 'Cliente'
+                FieldName = 'Nombre'
                 Title.Alignment = taCenter
-                Title.Caption = 'Nombre'
                 Width = 443
                 Visible = True
               end>
@@ -746,7 +745,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 17
+              Height = 22
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -953,7 +952,7 @@ object VC2MainForm: TVC2MainForm
               Date = 37402.458525463000000000
               Time = 37402.458525463000000000
               TabOrder = 0
-              OnChange = AlquiladasFecha1Change
+              OnChange = OpenQryAlquiladas
             end
             object Label4: TStaticText
               Left = 253
@@ -974,7 +973,7 @@ object VC2MainForm: TVC2MainForm
               Date = 37402.458525463000000000
               Time = 37402.458525463000000000
               TabOrder = 1
-              OnChange = AlquiladasFecha1Change
+              OnChange = OpenQryAlquiladas
             end
             object ToolButton32: TToolButton
               Left = 369
@@ -1133,7 +1132,7 @@ object VC2MainForm: TVC2MainForm
               Date = 37405.746592476900000000
               Time = 37405.746592476900000000
               TabOrder = 0
-              OnChange = ContaFecha1Change
+              OnChange = OpenQryIngresos
             end
             object Label3: TStaticText
               Left = 282
@@ -1152,7 +1151,7 @@ object VC2MainForm: TVC2MainForm
               Date = 37405.746592476900000000
               Time = 37405.746592476900000000
               TabOrder = 1
-              OnChange = ContaFecha1Change
+              OnChange = OpenQryIngresos
             end
             object ToolButton33: TToolButton
               Left = 404

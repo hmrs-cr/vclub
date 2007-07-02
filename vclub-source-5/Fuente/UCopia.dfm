@@ -1,10 +1,10 @@
 object CopiaFrm: TCopiaFrm
-  Left = 294
-  Top = 29
+  Left = 308
+  Top = 86
   BorderStyle = bsDialog
   BorderWidth = 5
   Caption = 'Copia de seguridad'
-  ClientHeight = 463
+  ClientHeight = 457
   ClientWidth = 433
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -142,7 +142,7 @@ object CopiaFrm: TCopiaFrm
       end
       object CopiarBtn: TButton
         Left = 8
-        Top = 271
+        Top = 279
         Width = 409
         Height = 25
         Caption = 'C&opiar'
@@ -590,7 +590,7 @@ object CopiaFrm: TCopiaFrm
   end
   object Ayuda: TButton
     Left = 353
-    Top = 432
+    Top = 424
     Width = 75
     Height = 25
     Caption = 'Ayuda'
@@ -599,7 +599,7 @@ object CopiaFrm: TCopiaFrm
   end
   object Button1: TButton
     Left = 273
-    Top = 432
+    Top = 424
     Width = 75
     Height = 25
     Cancel = True
@@ -609,8 +609,8 @@ object CopiaFrm: TCopiaFrm
     TabOrder = 2
   end
   object ActionList1: TActionList
-    Left = 368
-    Top = 328
+    Left = 384
+    Top = 256
     object ConfigCmd: TAction
       ShortCut = 24643
       OnExecute = ConfigCmdExecute

@@ -18,7 +18,7 @@ unit UClientesVistaForm;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UClientesVistaForm.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UClientesVistaForm.pas,v 1.1 2007/06/20 23:05:28 ranametal Exp $ }
 
 interface
 
@@ -233,6 +233,8 @@ begin
   MorosoLbl.Caption := '';
   if ResaltarClientesMorosos then
   begin
+    if Modulo.qryMorosos.Active then
+      Modulo.qryMorosos.Refresh;
     if VC2MainForm.EsClienteActualAltamenteMoroso then
       MorosoLbl.Caption := Reg.ReadString(SAltamamenteMorosoMsg,
         SDefaultAltamenteMorosoMsg) else

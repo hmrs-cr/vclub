@@ -18,7 +18,7 @@ unit UBorrarIngresos;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UBorrarIngresos.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
+{ $Id: UBorrarIngresos.pas,v 1.2 2007/06/25 19:34:10 ranametal Exp $ }
 interface
 
 uses
@@ -63,11 +63,10 @@ begin
   try
     with Modulo do
     begin
-      C := tblConta.RecordCount;
+      C := GetRecordCount(tblConta.TableName);
       ExecuteSQL(Format(sSQLDeleteConta, [Date2SQLDate(Picker1.Date),
         Date2SQLDate(Picker2.Date)]));
-      tblConta.Refresh;
-      Dec(C, tblConta.RecordCount);
+      Dec(C, GetRecordCount(tblConta.TableName));
     end;
   finally
     Screen.Cursor := crDefault;

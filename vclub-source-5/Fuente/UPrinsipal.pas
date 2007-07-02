@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.4 2007/06/29 19:27:49 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.5 2007/06/29 21:34:03 ranametal Exp $ }
 
 interface
 
@@ -275,7 +275,7 @@ type
     procedure HandleShorCut(Sender: TObject; var Key: Word;
       Shift: TShiftState);
     procedure FormDestroy(Sender: TObject);
-    procedure AlquiladasFecha1Change(Sender: TObject);
+    procedure OpenQryAlquiladas(Sender: TObject);
     procedure MorososGrdDblClick(Sender: TObject);
     procedure AlquiladasGrdDblClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -286,7 +286,7 @@ type
     procedure AbortarTeclas(Sender: TObject; var Key: Word;
       Shift: TShiftState);
     procedure ClientesGrdDblClick(Sender: TObject);
-    procedure ContaFecha1Change(Sender: TObject);
+    procedure OpenQryIngresos(Sender: TObject);
     procedure InfoPagCtrlChange(Sender: TObject);
     procedure TryBuscarRegistro(Sender: TObject; var Key: Word;
       Shift: TShiftState);
@@ -1045,7 +1045,7 @@ begin
   if not SpellFixed then
     Reg.WriteBool(SGrids + '|' +' SpellFixed', True);
 
-  AutoCloseTables := Reg.ReadBool(SAutoCloseTables, False);
+  AutoCloseTables := Reg.ReadBool(SAutoCloseTables, True);
 
   if (ReadXOption('SimpleHelpMenu', '0') = '1') or FindCmdLineSwitch('shm') then
   begin
@@ -1232,9 +1232,9 @@ begin
     if InfoPagCtrl.ActivePage = AlquiladasSec then
     Begin
       EstadoBar.SimplePanel := True;
-      if Modulo.tblAlquiladas.Active then
+      if Modulo.qryAlquiladas.Active then
       begin
-        if Modulo.tblAlquiladas.Filtered then
+        if FiltrarAlquiChk.Checked then
         Begin
             if Round(AlquiladasFecha1.Date) = Round(AlquiladasFecha2.Date) then
               EstadoBar.SimpleText := Format(SPeliOtroDia, [FormatDateTime(LongDateFormat, AlquiladasFecha1.Date)])
@@ -1245,7 +1245,7 @@ begin
           else
             EstadoBar.SimpleText := STodasAlquiladas;
         EstadoBar.SimpleText := EstadoBar.SimpleText + '.  ' + Format(STotal,
-          [Modulo.tblAlquiladas.RecordCount]);
+          [Modulo.qryAlquiladas.RecordCount]);
       end else
          EstadoBar.SimpleText := SNoActiva;
     end else
@@ -1268,7 +1268,7 @@ begin
     if InfoPagCtrl.ActivePage = IngresosSec then
     Begin
       EstadoBar.SimplePanel := True;
-      if Modulo.tblConta.Active then
+      if Modulo.qryConta.Active then
       begin
         if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
           EstadoBar.SimpleText := Format(SIngresos,  [FormatDateTime(LongDateFormat, ContaFecha1.Date)])
@@ -1276,7 +1276,7 @@ begin
           EstadoBar.SimpleText := Format(SIngresosRango,  [FormatDateTime(LongDateFormat, ContaFecha1.Date),
             FormatDateTime(LongDateFormat, ContaFecha2.Date)]);
         EstadoBar.SimpleText := EstadoBar.SimpleText + '.  ' + Format(STotal,
-          [Modulo.tblConta.RecordCount]);
+          [Modulo.qryConta.RecordCount]);
       end else
         EstadoBar.SimpleText := SNoActiva;
     end else
@@ -1525,10 +1525,22 @@ begin
   end;
 end;
 
-procedure TVC2MainForm.AlquiladasFecha1Change(Sender: TObject);
+procedure TVC2MainForm.OpenQryAlquiladas(Sender: TObject);
 begin
-//  Modulo.tblAlquiladas.Filtered := True;
-  Modulo.tblAlquiladas.Refresh;
+  with Modulo do
+  begin
+    qryAlquiladas.Close;
+    qryAlquiladas.SQL.Text := sSQLAlquiladasAll;
+    if FiltrarAlquiChk.Checked and (AlqFiltByCodChk.Checked and (AlqFiltByCodEdt.Text <> '')) then
+      qryAlquiladas.SQL.Text := Format(sSQLAlquiladasByDateCliente, [Date2SQLDate(AlquiladasFecha1.Date),
+        Date2SQLDate(AlquiladasFecha2.Date),  AlqFiltByCodEdt.Text])
+    else if FiltrarAlquiChk.Checked then
+      qryAlquiladas.SQL.Text := Format(sSQLAlquildasByDate, [Date2SQLDate(AlquiladasFecha1.Date),
+        Date2SQLDate(AlquiladasFecha2.Date)])
+    else if AlqFiltByCodChk.Checked and (AlqFiltByCodEdt.Text <> '') then
+      qryAlquiladas.SQL.Text := Format(sSQLAlquildasByCliente, [AlqFiltByCodEdt.Text]);
+    qryAlquiladas.Open;
+  end;
   ApplicationHint;
 end;
 
@@ -1649,7 +1661,7 @@ begin
       [loCaseInsensitive]) then EditCliente;
 end;
 
-procedure TVC2MainForm.ContaFecha1Change(Sender: TObject);
+procedure TVC2MainForm.OpenQryIngresos(Sender: TObject);
 
   function TotalIngresos: Double;
   begin
@@ -1694,13 +1706,19 @@ var
 begin
   with Modulo do
   begin
-    T := 0;
-    if tblConta.Active then
-    begin
-      tblConta.Refresh;
-      T := TotalIngresos;//SumarCampo(tblContaIngreso);
-    end;
-    if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
+    qryConta.Close;
+    qryConta.SQL.Text := SSQLIngresosAll;
+    if (ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '')) and ContaFiltByDateChk.Checked then
+      qryConta.SQL.Text := Format(sSQLIngresByDateCliente, [Date2SQLDate(ContaFecha1.Date),
+        Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
+    else if ContaFiltByDateChk.Checked then
+      qryConta.SQL.Text := Format(SSQLIngresosDate, [Date2SQLDate(ContaFecha1.Date),
+        Date2SQLDate(ContaFecha2.Date)])
+    else if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
+      qryConta.SQL.Text := Format(sSQLIngresByCliente, [CarnedClienteEdt.Text]);
+     qryConta.Open;
+     T := TotalIngresos;
+     if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
       IngresosLbl.Caption := Format(STotalIngresos,
            [FormatDateTime(LongDateFormat, ContaFecha1.Date),
                 FormatNum(T)])
@@ -1718,33 +1736,27 @@ begin
   with Modulo do
   if InfoPagCtrl.ActivePage = MorososSec then
   begin
-    OpenMorosos;
-  end else
-  if InfoPagCtrl.ActivePage = AlquiladasSec then
-  Begin
-    AlqFiltByCodChkClick(nil);
-    AlquiladasFecha1Change(nil);
-    FiltrarAlquiChkClick(FiltrarAlquiChk);
+    if not qryMorosos.Active then
+      qryMorosos.Open;
   end else
   if InfoPagCtrl.ActivePage = DeudasSec then
   begin
-    Modulo.tblDeudas.Open;
+    if not qryDeudosos.Active then
+      qryDeudosos.Open;
+  end else
+  if InfoPagCtrl.ActivePage = AlquiladasSec then
+  begin
+    if not qryAlquiladas.Active then
+      OpenQryAlquiladas(nil);
+    AlqFiltByCodChkClick(nil);
+    FiltrarAlquiChkClick(nil);
   end else
   if InfoPagCtrl.ActivePage = IngresosSec then
   begin
-    try
-      Modulo.tblConta.Open;
-    except
-      on E: Exception do
-      begin
-        if InfoLastPage <> nil then
-          InfoPagCtrl.ActivePage := InfoLastPage;
-        Application.ShowException(E);
-      end;
-    end;
+    if not qryConta.Active then
+       OpenQryIngresos(nil);
     ContaFiltByClientChkClick(nil);
     ContaFiltByDateChkClick(nil);
-    ContaFecha1Change(nil);
   end else
   if InfoPagCtrl.ActivePage = ConsultaSec then
     SQLEdt.SetFocus;
@@ -2601,6 +2613,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
   begin
     with Modulo do
     begin
+      { TODO: Buscar manera mas eficiente de hacer esto: }
       tblConta.Open;
       tblConta.DisableControls;
       tblConta.Filtered := False;
@@ -2636,8 +2649,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
       finally
             tblConta.EnableControls;
             tblConta.Filtered := True;
-            if VC2MainForm.AutoCloseTables then
-              tblConta.Close;
+            tblConta.Close;
       end;
       if qryAlquiladasClientesDeudaId.Value <> 0 then
       begin
@@ -2654,7 +2666,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           begin
             //while tblDeudas.Locate(tblDeudasId.FieldName, qryAlquiladasClientesDeudaId.Value, []) do
               tblDeudas.Delete;
-            UpdateDeudosos;
+            qryDeudosos.Close;
             UpdateMorosoLabel;
           end;
         end;
@@ -2832,20 +2844,29 @@ begin
 end;
 
 function TVC2MainForm.EsClienteActualMoroso: Boolean;
+var
+  Bookmark: TBookmark;
 begin
   with Modulo do
   begin
-    qryMorosos.Close;
-    OpenMorosos;
-    Result := qryMorosos.Locate(qryMorososClienteId.FieldName,
-      tblClientesCarned.Value, []);
+    if not qryMorosos.Active then
+      qryMorosos.Open;
+
+    Bookmark := qryMorosos.GetBookmark;
+    try
+      Result := qryMorosos.Locate(qryMorososClienteId.FieldName,
+        tblClientesCarned.Value, []);
+      qryMorosos.GotoBookmark(Bookmark);
+    finally
+      qryMorosos.FreeBookmark(Bookmark);
+    end;
   end;
 end;
 
 procedure TVC2MainForm.IngresosGrdDblClick(Sender: TObject);
 begin
   with Modulo do
-    SaltarACliente(tblContaCarnedCliente.Value);
+    SaltarACliente(qryContaCarnedCliente.Value);
 end;
 
 procedure TVC2MainForm.ToolButton6Click(Sender: TObject);
@@ -2857,7 +2878,7 @@ begin
   begin
     AlquiladasFecha1.Date := Fecha;
     AlquiladasFecha2.Date := Fecha;
-    AlquiladasFecha1Change(AlquiladasFecha1);
+    OpenQryAlquiladas(AlquiladasFecha1);
   end;
 end;
 
@@ -2870,16 +2891,17 @@ begin
   begin
     ContaFecha1.Date := Fecha;
     ContaFecha2.Date := Fecha;
-    ContaFecha1Change(ContaFecha1);
+    OpenQryIngresos(ContaFecha1);
   end;
 end;
 
 procedure TVC2MainForm.FiltrarAlquiChkClick(Sender: TObject);
 begin
-  Modulo.tblAlquiladas.Filtered := AlqFiltByCodChk.Checked or FiltrarAlquiChk.Checked;
   ToolButton6.Enabled := FiltrarAlquiChk.Checked;
   AlquiladasFecha1.Enabled := ToolButton6.Enabled;
   AlquiladasFecha2.Enabled := ToolButton6.Enabled;
+  if Sender <> nil then
+    OpenQryAlquiladas(AlquiladasFecha1);
   ApplicationHint;
 end;
 
@@ -2937,14 +2959,15 @@ end;
 procedure TVC2MainForm.ActualizarInfoDataSetCmdExecute(Sender: TObject);
 begin
   if InfoPagCtrl.ActivePage = DeudasSec then
-    Modulo.UpdateDeudosos
-  else if InfoPagCtrl.ActivePage = MorososSec then
-    with Modulo.qryMorosos do
-    begin
-      Close;
-      Open;
-      Refresh;
-    end;
+  begin
+    Modulo.qryDeudosos.Close;
+    Modulo.qryDeudosos.Open;
+  end else
+   if InfoPagCtrl.ActivePage = MorososSec then
+   begin
+     Modulo.qryMorosos.Close;
+     Modulo.qryMorosos.Open;
+   end;
 end;
 
 procedure TVC2MainForm.UpdatePopumenu(Sender: TObject);
@@ -2954,9 +2977,9 @@ begin
   if Sender = MorososPopup then
     DataSet := Modulo.qryMorosos
   else if Sender = IngresosPopup then
-    DataSet := Modulo.tblConta
+    DataSet := Modulo.qryConta
   else if Sender = AlquiladasPopup then
-    DataSet := Modulo.tblAlquiladas
+    DataSet := Modulo.qryAlquiladas
   else if Sender = AlquiladasPeliculasPopup then
     DataSet := Modulo.qryAlquiladasClientes
   else if Sender = DeudososPopup then
@@ -2973,7 +2996,7 @@ var
   PeliculaId: String;
 begin
   if Sender = PeliAlq2InfoItem then
-    PeliculaId := Modulo.tblAlquiladasPeliculaId.Value
+    PeliculaId := Modulo.qryAlquiladasPeliculaId.Value
   else
     PeliculaId := Modulo.qryAlquiladasClientesPeliculaId.Value;
   if Modulo.BuscarPelicula(PeliculaId) then
@@ -2985,7 +3008,7 @@ var
   PeliculaId: String;
 begin
   if Sender = PeliAlq2JumpItem then
-    PeliculaId:= Modulo.tblAlquiladasPeliculaId.Value
+    PeliculaId:= Modulo.qryAlquiladasPeliculaId.Value
   else
     PeliculaId := Modulo.qryAlquiladasClientesPeliculaId.Value;
   Modulo.SaltarAPelicula(PeliculaId);
@@ -3044,9 +3067,9 @@ begin
     if Sender = MorosoInfoItem then
       ClienteId := qryMorososClienteId.Value
     else if Sender = IngresoInfoItem then
-      ClienteId := tblContaCarnedCliente.Value
+      ClienteId := qryContaCarnedCliente.Value
     else if Sender = AlquiladasInfoItem then
-      ClienteId := tblAlquiladasClienteId.Value
+      ClienteId := qryAlquiladasClienteId.Value
     else if Sender = DeudososInfoItem then
       ClienteId := qryDeudososClienteId.Value
     else
@@ -3066,9 +3089,9 @@ begin
     if Sender = MorosoJumpItem then
       ClienteId := qryMorososClienteId.Value
     else if Sender = IngresoJumpItem then
-      ClienteId := tblContaCarnedCliente.Value
+      ClienteId := qryContaCarnedCliente.Value
     else if Sender = AlquiladasJumpItem then
-      ClienteId := tblAlquiladasClienteId.Value
+      ClienteId := qryAlquiladasClienteId.Value
     else if Sender = DeudososJumpItem then
       ClienteId := qryDeudososClienteId.Value
     else
@@ -3093,7 +3116,9 @@ function TVC2MainForm.EsClienteActualDeudoso: Boolean;
 begin
   with Modulo do
   begin
-    Result := qryDeudosos.Active and (tblClientesCarned.Value <> '') and qryDeudosos.Locate(qryDeudososClienteId.FieldName,
+    if not qryDeudosos.Active then
+      qryDeudosos.Open;
+    Result := (tblClientesCarned.Value <> '') and qryDeudosos.Locate(qryDeudososClienteId.FieldName,
       tblClientesCarned.Value, []);
   end;
 end;
@@ -3275,7 +3300,7 @@ begin
   ContaFecha2.Enabled := ContaFiltByDateChk.Checked;
   ToolButton34.Enabled := ContaFiltByDateChk.Checked;
   if Sender <> nil then
-    ContaFecha1Change(ContaFecha1);
+    OpenQryIngresos(ContaFecha1);
 end;
 
 const
@@ -3286,31 +3311,29 @@ begin
   CarnedClienteEdt.Enabled := ContaFiltByClientChk.Checked;
   CarnedClienteEdt.Color := EnableColors[CarnedClienteEdt.Enabled];
   if Sender <> nil then
-    ContaFecha1Change(ContaFecha1);
+    OpenQryIngresos(ContaFecha1);
 end;
 
 procedure TVC2MainForm.AlqFiltByCodChkClick(Sender: TObject);
 begin
   AlqFiltByCodEdt.Enabled := AlqFiltByCodChk.Checked;
   AlqFiltByCodEdt.Color := EnableColors[AlqFiltByCodEdt.Enabled];
-  Modulo.tblAlquiladas.Filtered := False;
-  Modulo.tblAlquiladas.Filtered := AlqFiltByCodChk.Checked or FiltrarAlquiChk.Checked;
   if Sender <> nil then
-    AlquiladasFecha1Change(AlquiladasFecha1);
+    OpenQryAlquiladas(AlquiladasFecha1);
 end;
 
 procedure TVC2MainForm.CarnedClienteEdtKeyDown(Sender: TObject;
   var Key: Word; Shift: TShiftState);
 begin
   if Key = VK_RETURN then
-    ContaFecha1Change(nil);
+    OpenQryIngresos(nil);
 end;
 
 procedure TVC2MainForm.AlqFiltByCodEdtKeyDown(Sender: TObject;
   var Key: Word; Shift: TShiftState);
 begin
   if Key = VK_RETURN then
-    AlquiladasFecha1Change(nil);
+    OpenQryAlquiladas(nil);
 end;
 
 procedure TVC2MainForm.MorososGrdKeyDown(Sender: TObject; var Key: Word;

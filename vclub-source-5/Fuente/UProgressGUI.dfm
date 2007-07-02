@@ -1,9 +1,8 @@
-object PrintProgresFrm: TPrintProgresFrm
+object ProgresFrm: TProgresFrm
   Left = 174
   Top = 142
   BorderStyle = bsToolWindow
   BorderWidth = 8
-  Caption = 'Imprimirendo '
   ClientHeight = 67
   ClientWidth = 366
   Color = clBtnFace
@@ -13,7 +12,7 @@ object PrintProgresFrm: TPrintProgresFrm
   Font.Name = 'MS Sans Serif'
   Font.Style = []
   OldCreateOrder = False
-  Position = poMainFormCenter
+  Position = poOwnerFormCenter
   PixelsPerInch = 96
   TextHeight = 13
   object Button1: TButton
@@ -32,8 +31,6 @@ object PrintProgresFrm: TPrintProgresFrm
     Top = 0
     Width = 361
     Height = 25
-    Min = 0
-    Max = 100
     Step = 1
     TabOrder = 1
   end

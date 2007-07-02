@@ -175,9 +175,6 @@ object Modulo: TModulo
     AutoCalcFields = False
     BeforeOpen = DataSetBeforeOpen
     BeforeClose = MantenerTabla
-    OnFilterRecord = tblAlquiladasFilterRecord
-    AfterPost = GuardarCambios
-    AfterDelete = GuardarCambios
     TableName = 'Alquiladas'
     Left = 176
     Top = 160
@@ -251,7 +248,7 @@ object Modulo: TModulo
     end
   end
   object dsAlquiladas: TDataSource
-    DataSet = tblAlquiladas
+    DataSet = qryAlquiladas
     Left = 240
     Top = 160
   end
@@ -259,11 +256,7 @@ object Modulo: TModulo
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
     BeforeClose = MantenerTabla
-    OnFilterRecord = tblContaFilterRecord
     Filtered = True
-    AfterPost = GuardarCambios
-    AfterDelete = GuardarCambios
-    OnPostError = tblContaPostError
     TableName = 'Conta'
     Left = 176
     Top = 264
@@ -310,6 +303,13 @@ object Modulo: TModulo
     Connection = DBConnection
     BeforeOpen = qryMorososBeforeOpen
     Filtered = True
+    SQL.Strings = (
+      
+        'SELECT DISTINCT ClienteId, Nombre FROM Alquiladas, Clientes WHER' +
+        'E '
+      
+        'Devolucion < '#39'2007-07-02'#39'  AND ClienteId = Carned ORDER BY Clien' +
+        'teId')
     Params = <>
     Left = 176
     Top = 208
@@ -317,19 +317,13 @@ object Modulo: TModulo
       FieldName = 'ClienteId'
       Size = 16
     end
-    object qryMorososCliente: TStringField
-      FieldKind = fkLookup
-      FieldName = 'Cliente'
-      LookupDataSet = tblClientes
-      LookupKeyFields = 'Carned'
-      LookupResultField = 'Nombre'
-      KeyFields = 'ClienteId'
+    object qryMorososNombre: TStringField
+      FieldName = 'Nombre'
       Size = 64
-      Lookup = True
     end
   end
   object dsConta: TDataSource
-    DataSet = tblConta
+    DataSet = qryConta
     Left = 240
     Top = 264
   end
@@ -358,7 +352,7 @@ object Modulo: TModulo
     AfterDelete = GuardarCambios
     TableName = 'Vistas'
     Left = 208
-    Top = 344
+    Top = 392
   end
   object qryAlquiladasClientes: TZQuery
     Connection = DBConnection
@@ -703,5 +697,85 @@ object Modulo: TModulo
     OnError = SQLProcessorError
     Left = 544
     Top = 48
+  end
+  object qryConta: TZReadOnlyQuery
+    Connection = DBConnection
+    BeforeOpen = DataSetBeforeOpen
+    SQL.Strings = (
+      'SELECT * FROM Conta')
+    Params = <>
+    Left = 176
+    Top = 320
+    object qryContaId: TIntegerField
+      FieldName = 'Id'
+    end
+    object qryContaFecha: TDateField
+      FieldName = 'Fecha'
+    end
+    object qryContaHora: TTimeField
+      FieldName = 'Hora'
+    end
+    object qryContaCarnedCliente: TStringField
+      DisplayLabel = 'Carnet'
+      FieldName = 'CarnedCliente'
+      Size = 16
+    end
+    object qryContaIngreso: TFloatField
+      FieldName = 'Ingreso'
+    end
+    object qryContaConsepto: TStringField
+      FieldName = 'Consepto'
+      Size = 48
+    end
+    object qryContaCliente: TStringField
+      FieldKind = fkLookup
+      FieldName = 'Cliente'
+      LookupDataSet = tblClientes
+      LookupKeyFields = 'Carned'
+      LookupResultField = 'Nombre'
+      KeyFields = 'CarnedCliente'
+      Size = 64
+      Lookup = True
+    end
+  end
+  object qryAlquiladas: TZQuery
+    Connection = DBConnection
+    BeforeOpen = DataSetBeforeOpen
+    SQL.Strings = (
+      'SELECT * FROM Alquiladas')
+    Params = <>
+    Left = 200
+    Top = 120
+    object qryAlquiladasPeliculaId: TStringField
+      FieldName = 'PeliculaId'
+      Size = 16
+    end
+    object qryAlquiladasPelicula: TStringField
+      FieldKind = fkLookup
+      FieldName = 'Pelicula'
+      LookupDataSet = tblPeliculas
+      LookupKeyFields = 'Codigo'
+      LookupResultField = 'Titulo'
+      KeyFields = 'PeliculaId'
+      Size = 64
+      Lookup = True
+    end
+    object qryAlquiladasClienteId: TStringField
+      FieldName = 'ClienteId'
+      Size = 16
+    end
+    object qryAlquiladasDevolucion: TDateField
+      FieldName = 'Devolucion'
+    end
+    object qryAlquiladasCliente: TStringField
+      FieldKind = fkLookup
+      FieldName = 'Cliente'
+      LookupDataSet = tblClientes
+      LookupKeyFields = 'Carned'
+      LookupResultField = 'Nombre'
+      KeyFields = 'ClienteId'
+      Size = 64
+      Lookup = True
+    end
   end
 end

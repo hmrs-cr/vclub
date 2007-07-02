@@ -139,7 +139,7 @@ implementation
 
 uses UPrinsipal, HMConsts, UOpciones, ShellAPI, URespCompConfig,
   USeguridad, HMRegistry, VClubConsts, UClientesVistaForm,
-  UPeliculasVistaForm, UClientesAdicional;
+  UPeliculasVistaForm, UClientesAdicional, UProgressGUI;
 
 {$R *.dfm}
 
@@ -231,6 +231,18 @@ begin
   end;
 end;
 
+var
+  ProgForm: TProgresFrm;
+
+procedure UpdateProgress;
+begin
+  if ProgForm = nil then
+    Exit;
+  if ProgForm.Canceled then
+    ABort;
+  ProgForm.UpdateProgress;
+end;
+
 Function TCopiaFrm.Copiar(const Dir: String; Log, CopiarConta: Boolean): Boolean;
 
   procedure IntCopiar(Tabla: TZTable);
@@ -249,7 +261,7 @@ Function TCopiaFrm.Copiar(const Dir: String; Log, CopiarConta: Boolean): Boolean
       Tabla.MasterSource := nil;
       if not Tabla.Active then
         Tabla.Open;
-      Modulo.CopiarRegistros(Tabla, Dir, Log);
+      Modulo.CopiarRegistros(Tabla, Dir, Log, UpdateProgress);
     finally
       Tabla.Filtered := SaveFiltered;
       Tabla.MasterSource := SaveMasterSource;
@@ -258,11 +270,47 @@ Function TCopiaFrm.Copiar(const Dir: String; Log, CopiarConta: Boolean): Boolean
     Result := True;
   end;
 
+var
+  TotalReg: Integer;
+
+  procedure IncTotalReg(const TblName: TZTAble);
+  begin
+    TotalReg := TotalReg + Modulo.GetRecordCount(TblName.TableName);
+  end;
+
 begin
   Result := False;
+  TotalReg := 0;
+
+  if CClientes.Checked then
+  begin
+    IncTotalReg(Modulo.tblClientes);
+    IncTotalReg(Modulo.tblAutoriza);
+  end;
+
+  if CPeliculas.Checked then
+  begin
+    IncTotalReg(Modulo.tblPeliculas);
+    IncTotalReg(Modulo.tblFormatos);
+  end;
+
+  if CAlquiladas.Checked then
+    IncTotalReg(Modulo.tblAlquiladas);
+
+  if CopiarConta and CIngresos.Checked then
+    IncTotalReg(Modulo.tblConta);
+
+  if CHistorial.Checked then
+    IncTotalReg(Modulo.tblVistas);
+
+  if CDeudas.Checked then
+    IncTotalReg(Modulo.tblDeudas);
 
   Modulo.DisableAllControls;
+  ProgForm := TProgresFrm.Create(nil);
   try
+    ProgForm.InitProgress(TotalReg);
+    ProgForm.Caption := SCopiandoDatos;
     if CClientes.Checked then
     begin
       IntCopiar(Modulo.tblClientes);
@@ -296,6 +344,10 @@ begin
     end;
   finally
     Modulo.EnableAllControls;
+    ProgForm.EndProgress;
+    FreeAndNil(ProgForm);
+    ForceForegroundWindow(Application.Handle);
+    Application.ProcessMessages;
   end;
 end;
 
@@ -387,7 +439,7 @@ begin
       end;
     finally
       BorrarArchivos(TempDir);
-      RMDir(TempDir);
+      {$I-}RMDir(TempDir);{$I+}
     end;
 end;
 

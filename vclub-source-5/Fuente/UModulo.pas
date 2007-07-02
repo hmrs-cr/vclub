@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.9 2007/06/29 19:27:49 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.10 2007/06/29 21:34:03 ranametal Exp $ }
 
 interface
 
@@ -70,7 +70,6 @@ type
     tblContaHora: TTimeField;
     tblContaCarnedCliente: TStringField;
     qryMorososClienteId: TStringField;
-    qryMorososCliente: TStringField;
     tblContaCliente: TStringField;
     tblPeliculasPrecio: TFloatField;
     tblContaIngreso: TFloatField;
@@ -150,14 +149,27 @@ type
     tblAlquiladasSelected: TBooleanField;
     tblAlquiladasMultaSelected: TBooleanField;
     tblAlquiladasContaIds: TMemoField;
+    qryConta: TZReadOnlyQuery;
+    qryContaId: TIntegerField;
+    qryContaFecha: TDateField;
+    qryContaHora: TTimeField;
+    qryContaCarnedCliente: TStringField;
+    qryContaIngreso: TFloatField;
+    qryContaConsepto: TStringField;
+    qryContaCliente: TStringField;
+    qryAlquiladas: TZQuery;
+    qryAlquiladasDevolucion: TDateField;
+    qryAlquiladasPelicula: TStringField;
+    qryAlquiladasClienteId: TStringField;
+    qryAlquiladasPeliculaId: TStringField;
+    qryAlquiladasCliente: TStringField;
+    qryMorososNombre: TStringField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
     procedure tblPeliculasBeforeDelete(DataSet: TDataSet);
     procedure tblPeliculasAfterScroll(DataSet: TDataSet);
     procedure tblPeliculasFilterRecord(DataSet: TDataSet;
-      var Accept: Boolean);
-    procedure tblAlquiladasFilterRecord(DataSet: TDataSet;
       var Accept: Boolean);
     procedure tblPeliculasPostError(DataSet: TDataSet; E: EDatabaseError;
       var Action: TDataAction);
@@ -166,7 +178,6 @@ type
     procedure qryAlquiladasClientesPostError(DataSet: TDataSet; E: EDatabaseError;
       var Action: TDataAction);
     procedure GuardarCambios(DataSet: TDataSet);
-    procedure tblContaFilterRecord(DataSet: TDataSet; var Accept: Boolean);
     procedure tblPeliculasAfterInsert(DataSet: TDataSet);
     procedure tblClientesAfterInsert(DataSet: TDataSet);
     procedure MantenerTabla(DataSet: TDataSet);    
@@ -185,8 +196,6 @@ type
     procedure tblPeliculasBeforePost(DataSet: TDataSet);
     procedure qryAlquiladasClientesAfterDelete(DataSet: TDataSet);
     procedure qryMorososBeforeOpen(DataSet: TDataSet);
-    procedure tblContaPostError(DataSet: TDataSet; E: EDatabaseError;
-      var Action: TDataAction);
     procedure DBConnectionBeforeConnect(Sender: TObject);
     procedure qryAlquiladasClientesCalcFields(DataSet: TDataSet);
     procedure qryAlquiladasClientesBeforeDelete(DataSet: TDataSet);
@@ -249,12 +258,11 @@ type
     procedure AbrirTabla(const Tabla: TZTable; AbortIfNoOpen: Boolean = True);
     function DSGuardarCambios(DS: TDataSet): Boolean;
     procedure CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
-      Log: Boolean = True);
+      Log: Boolean = True; CallBackProc: TProcedure = nil);
     procedure RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
       AMode: TRestoreMode = rmAppend);
     procedure AgregarALlaVistas;
-    procedure OpenMorosos;
-
+    
     procedure DisableAllControls;
     procedure EnableAllControls;
     procedure RefreshAllDataSets;
@@ -272,7 +280,6 @@ type
     procedure LockAllFields(const Lock: Boolean);
 
     procedure UpdatePeliculasDisponibleCount(const ValueToAdd: Integer);
-    procedure UpdateDeudosos;
 
     function PeliculasCountByCliente(const CountAnuladas: Boolean): Integer;
     procedure UpdateClientesCortesiaCount(const ValueToAdd: Integer);
@@ -579,17 +586,13 @@ begin
   try
     AbrirTabla(tblClientes);
     AbrirTabla(tblPeliculas);
-    AbrirTabla(tblAlquiladas);
     AbrirTabla(tblFormatos);
     qryAlquiladasClientes.Open;
     qryAlquiladasPeliculas.Open;
-    UpdateDeudosos;
-    OpenMorosos;
   except
     Application.HandleException(Self);
   end;
-  OpenDone := tblClientes.Active and  tblPeliculas.Active and
-     tblAlquiladas.Active;
+  OpenDone := tblClientes.Active and  tblPeliculas.Active;
 end;
 
 procedure TModulo.CloseSession;
@@ -741,6 +744,7 @@ begin
       qryAlquiladasClientesId.Value := GetAlquiladaId;
       PostRec(qryAlquiladasClientes);
       UpdatePeliculasDisponibleCount(-1);
+      qryAlquiladas.Close;
     end
       else
         AtencionDlg(Format(SNoValidCarned, [tblClientesNombre.Value]) + sLineBreak + SCarnedAtLeast1Char);
@@ -877,25 +881,6 @@ begin
   end;
 end;
 
-procedure TModulo.tblAlquiladasFilterRecord(DataSet: TDataSet;
-  var Accept: Boolean);
-var
-  D1, D2, D3: Integer;
-begin
-  if VC2MainForm = nil then Exit;
-
-  if VC2MainForm.FiltrarAlquiChk.Checked then
-  begin
-    D1 := DateTimeToTimeStamp(tblAlquiladasFecha.Value).Date;
-    D2 := DateTimeToTimeStamp(VC2MainForm.AlquiladasFecha1.Date).Date;
-    D3 := DateTimeToTimeStamp(VC2MainForm.AlquiladasFecha2.Date).Date;
-    Accept := (D1 >= D2) and (D1 <= D3);
-  end;
-
-  if VC2MainForm.AlqFiltByCodChk.Checked and (VC2MainForm.AlqFiltByCodEdt.Text <> '') then
-    Accept := Accept and (tblAlquiladasPeliculaId.Value = VC2MainForm.AlqFiltByCodEdt.Text);
-end;
-
 procedure TModulo.tblPeliculasPostError(DataSet: TDataSet;
   E: EDatabaseError; var Action: TDataAction);
 begin
@@ -934,26 +919,6 @@ begin
   { Al usar un gerstor de base de datos real ya no es nesesario guardar
     los cambios manuelmente pero ses deja el metodo para refercia futura
     pos si algun dia se vuelve a usar }
-end;
-
-procedure TModulo.tblContaFilterRecord(DataSet: TDataSet;
-  var Accept: Boolean);
-var
-  D1, D2, D3: Integer;
-begin
-  if VC2MainForm = nil then Exit;
-
-  if VC2MainForm.ContaFiltByDateChk.Checked then
-  begin
-    D1 := DateTimeToTimeStamp(tblContaFecha.Value).Date;
-    D2 := DateTimeToTimeStamp(VC2MainForm.ContaFecha1.Date).Date;
-    D3 := DateTimeToTimeStamp(VC2MainForm.ContaFecha2.Date).Date;
-    Accept := (D1 >= D2) and (D1 <= D3);
-  end;
-
-
-  if VC2MainForm.ContaFiltByClientChk.Checked and (VC2MainForm.CarnedClienteEdt.Text <> '') then
-    Accept := Accept and (tblContaCarnedCliente.Value = VC2MainForm.CarnedClienteEdt.Text);
 end;
 
 procedure TModulo.tblPeliculasAfterInsert(DataSet: TDataSet);
@@ -1163,7 +1128,7 @@ begin
 end;
 
 procedure TModulo.CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
-  Log: Boolean = True);
+  Log: Boolean = True; CallBackProc: TProcedure = nil);
 var
   Bookmark: TBookmark;
   FileStream: TFileStream;
@@ -1237,6 +1202,8 @@ begin
           end;
           SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
             [Tabla.TableName, ColumnNames, ColumnValues]) + sLineBreak;
+          if Assigned(CallBackProc) then
+            CallBackProc;
           WriteToFile(SQLStatament);
           Tabla.Next;
         end;
@@ -1446,13 +1413,6 @@ begin
   end;
 end;
 
-procedure TModulo.OpenMorosos;
-begin
-  if not qryMorosos.Active then
-    qryMorosos.Open;
-  qryMorosos.Refresh;
-end;
-
 procedure TModulo.qryAlquiladasClientesAfterDelete(DataSet: TDataSet);
 begin
   GuardarCambios(DataSet);
@@ -1464,17 +1424,6 @@ procedure TModulo.qryMorososBeforeOpen(DataSet: TDataSet);
 begin
   DataSetBeforeOpen(DataSet);
   qryMorosos.SQL.Text := Format(SSQLMorosos, [Date2SQLDate(Date)]);
-end;
-
-procedure TModulo.tblContaPostError(DataSet: TDataSet; E: EDatabaseError;
-  var Action: TDataAction);
-begin
-  if IsKeyViolException(E) then
-  begin
-    EditRec(tblConta);
-    tblContaId.Value := GetUniqueId32;
-    Action := daRetry;
-  end;
 end;
 
 procedure TModulo.DisableAllControls;
@@ -1564,18 +1513,25 @@ end;
 function TModulo.AddContaEntry(const Consepto, ClienteId: string;
   const Monto: Double): Integer;
 begin
-  tblConta.Open;
-  tblConta.Append;
-  tblContaId.Value := GetUniqueId32;
-  tblContaConsepto.Value := Consepto;
-  tblContaCarnedCliente.Value := ClienteId;
-  tblContaIngreso.Value := Monto;
-  tblContaFecha.Value := Date;
-  tblContaHora.Value := SysUtils.Time;
-  tblConta.Post;
-  Result := tblContaId.Value;
-  if VC2MainForm.AutoCloseTables then
-    tblConta.Close;
+  with TZReadOnlyQuery.Create(Self) do
+  try
+    Connection := Modulo.DBConnection;
+    BeforeOpen := DataSetBeforeOpen;
+    repeat
+      Close;
+      Result := GetUniqueId32;
+      SQL.Text := Format(sSQLSelectIdFromConta, [Result]);
+      Open;
+    until RecordCount = 0;
+
+    Close;
+    SQL.Text := Format(sSQLInsertConta, [Result, Date2SQLDate(SysUtils.Date),
+    Time2SQLTime(SysUtils.Time), ClienteId, MyFloat2Str(Monto), Consepto]);
+    Open;
+  finally
+    Free;
+  end;
+  qryConta.Close;
 end;
 
 function TModulo.AddDeudaEntry(const Consepto, ClienteId: string;
@@ -1592,7 +1548,7 @@ begin
   tblDeudasSelected.Value := True;
   PostRec(tblDeudas);
   Result := tblDeudasId.Value;
-  UpdateDeudosos;
+  qryDeudosos.Close;
   if VC2MainForm.AutoCloseTables then
     tblDeudas.Close;
 end;
@@ -1661,13 +1617,6 @@ begin
     tblPeliculasDisponible.ReadOnly := SaveDisponibleReadOnly;
   end;
   PostRec(tblPeliculas);
-end;
-
-procedure TModulo.UpdateDeudosos;
-begin
-  qryDeudosos.Close;
-  qryDeudosos.Open;
-  qryDeudosos.Refresh;
 end;
 
 function TModulo.PeliculasCountByCliente(const CountAnuladas: Boolean): Integer;

@@ -1,4 +1,4 @@
-unit UPrintProgressGUI;
+unit UProgressGUI;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
     Copyright (C) 2001-2004  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
@@ -18,7 +18,7 @@ unit UPrintProgressGUI;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UPrintProgressGUI.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: UPrintProgressGUI.pas,v 1.1 2007/06/20 23:05:32 ranametal Exp $ }
 
 interface
 
@@ -27,25 +27,40 @@ uses
   Dialogs, ComCtrls, StdCtrls, PrintDBGrid;
 
 type
-  TPrintProgresFrm = class(TForm)
+  TProgresFrm = class(TForm)
     Button1: TButton;
     ProgressBar: TProgressBar;
     procedure Button1Click(Sender: TObject);
   private
-    FPrintDBGrid: TPrintDBGrid;
     FWindowList: Pointer;
     FStartTickCount: Cardinal;
+    FCanceled: Boolean;
+    procedure CancelAction; virtual;
   public
+    property Canceled: Boolean read FCanceled write FCanceled;
     procedure EnableWindows(const Enable: boolean);
+    procedure InitProgress(const Max: Integer = 100);
+    procedure UpdateProgress;
+    procedure EndProgress;
+  end;
+
+  TPrintProgresFrm = class(TProgresFrm)
+  private
+    FPrintDBGrid: TPrintDBGrid;
+    procedure CancelAction; override;
+  public
   end;
 
 var
+  ProgresFrm: TProgresFrm;
   PrintProgresFrm: TPrintProgresFrm;
 
 procedure InitPrintProgressForm(PrintDBGrid: TPrintDBGrid);
 procedure UpdatePrintProgressForm;
 procedure EndPrintProgressForm;
 implementation
+
+uses HMConsts;
 
 {$R *.dfm}
 
@@ -54,9 +69,7 @@ begin
   if PrintProgresFrm <> nil then
     Exit;
   PrintProgresFrm := TPrintProgresFrm.Create(Application);
-  PrintProgresFrm.FStartTickCount := GetTickCount;
-  PrintProgresFrm.EnableWindows(False);
-  PrintProgresFrm.ProgressBar.Max := PrintDBGrid.DataSet.RecordCount + 2;
+  PrintProgresFrm.InitProgress(PrintDBGrid.DataSet.RecordCount + 2);
   PrintProgresFrm.Caption := PrintProgresFrm.Caption + PrintDBGrid.Title;
   PrintProgresFrm.FPrintDBGrid := PrintDBGrid;
 end;
@@ -66,34 +79,69 @@ begin
   if PrintProgresFrm = nil then
     Exit;
 
-  PrintProgresFrm.ProgressBar.Position := PrintProgresFrm.ProgressBar.Position + 1;
-  if (GetTickCount - PrintProgresFrm.FStartTickCount) > 600 then
-  begin
-    PrintProgresFrm.Show;
-    PrintProgresFrm.Update;
-  end;
-  Application.ProcessMessages;
+  PrintProgresFrm.UpdateProgress;
 end;
 
 procedure EndPrintProgressForm;
 begin
   if PrintProgresFrm = nil then
     Exit;
-  PrintProgresFrm.EnableWindows(True);
+  PrintProgresFrm.EndProgress;
   FreeAndNil(PrintProgresFrm);
 end;
 
-procedure TPrintProgresFrm.Button1Click(Sender: TObject);
+procedure TProgresFrm.Button1Click(Sender: TObject);
 begin
-  FPrintDBGrid.CancelPrint;
+  CancelAction;
 end;
 
-procedure TPrintProgresFrm.EnableWindows(const Enable: boolean);
+procedure TProgresFrm.CancelAction;
+begin
+  FCanceled := True;
+end;
+
+procedure TProgresFrm.EnableWindows(const Enable: boolean);
 begin
   if Enable then
-    EnableTaskWindows(FWindowList)
-  else
-    FWindowList := DisableTaskWindows(0);
+  begin
+    if FWindowList <> nil then
+      EnableTaskWindows(FWindowList);
+  end else
+    FWindowList := DisableTaskWindows(GetForegroundWindow);
 end;
+
+procedure TProgresFrm.EndProgress;
+begin
+  EnableWindows(True);
+end;
+
+procedure TProgresFrm.InitProgress(const Max: Integer = 100);
+begin
+  FStartTickCount := GetTickCount;
+  EnableWindows(False);
+  ProgressBar.Max := Max;
+  Caption := sImprimiendo;
+end;
+
+procedure TProgresFrm.UpdateProgress;
+begin
+  ProgressBar.Position := ProgressBar.Position + 1;
+  if (GetTickCount - FStartTickCount) > 600 then
+  begin
+    Show;
+    Update;
+  end;
+  Application.ProcessMessages;
+end;
+
+
+{ TPrintProgresFrm }
+
+procedure TPrintProgresFrm.CancelAction;
+begin
+  FPrintDBGrid.CancelPrint;
+  inherited CancelAction;
+end;
+
 
 end.

@@ -295,7 +295,7 @@ begin
     qryDeudas.EnableControls;
   end;
   UpdateStatusBar;
-  Modulo.UpdateDeudosos;
+  Modulo.qryDeudosos.Close;
 end;
 
 procedure TDeudasFrm.EliminarBtnClick(Sender: TObject);
@@ -496,7 +496,7 @@ begin
   end;
   UpdateButtons;
   UpdateStatusBar;
-  Modulo.UpdateDeudosos;
+  Modulo.qryDeudosos.Close;
   qryPagos.Close;
   qryPagos.Open;
 end;

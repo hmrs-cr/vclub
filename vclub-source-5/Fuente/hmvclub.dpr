@@ -67,7 +67,7 @@ uses
   UOnlineUpdate in 'UOnlineUpdate.pas' {OnlineUpdateFrm},
   UFormatos in 'UFormatos.pas' {FormatosFrm},
   PrintDBGrid in 'Utilidades\PrintDBGrid.pas',
-  UPrintProgressGUI in 'UPrintProgressGUI.pas' {PrintProgresFrm},
+  UProgressGUI in 'UProgressGUI.pas' {ProgresFrm},
   UAbonoDeudas in 'UAbonoDeudas.pas' {AbonoDeudasFrm},
   UDuplicateEntry in 'UDuplicateEntry.pas' {DuplicateEntryFrm};
 
