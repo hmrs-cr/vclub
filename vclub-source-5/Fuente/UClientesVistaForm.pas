@@ -233,8 +233,6 @@ begin
   MorosoLbl.Caption := '';
   if ResaltarClientesMorosos then
   begin
-    if Modulo.qryMorosos.Active then
-      Modulo.qryMorosos.Refresh;
     if VC2MainForm.EsClienteActualAltamenteMoroso then
       MorosoLbl.Caption := Reg.ReadString(SAltamamenteMorosoMsg,
         SDefaultAltamenteMorosoMsg) else

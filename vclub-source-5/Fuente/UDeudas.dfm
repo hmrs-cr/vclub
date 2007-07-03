@@ -215,7 +215,7 @@ object DeudasFrm: TDeudasFrm
           Left = 233
           Top = 0
           Width = 16
-          Height = 17
+          Height = 22
           Caption = ' a '
           TabOrder = 3
         end
@@ -367,7 +367,7 @@ object DeudasFrm: TDeudasFrm
     OnFilterRecord = qryPagosFilterRecord
     SQL.Strings = (
       'SELECT Fecha, Hora, Ingreso, Consepto FROM Conta'
-      'WHERE CarnedCliente = :Carned ORDER BY Fecha DESC'
+      'WHERE CarnedCliente = :Carned ORDER BY Fecha DESC, Hora DESC'
       '')
     Params = <
       item

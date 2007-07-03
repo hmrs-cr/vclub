@@ -26,7 +26,9 @@ interface
 
 {$I Config.inc}
 
-Resourcestring
+resourcestring
+  sImprimiendo = 'Imprimiendo ';
+  
   SLPeliculas = '%s - Lista de películas';
   SLClientes = '%s - Lista de clientes';
   SLAlquiladas = '%s - Alquiladas en la fecha %s';
@@ -58,6 +60,7 @@ Resourcestring
   SPeliDeHoy = 'Películas alquiladas hoy';
   SPeliOtroDia = 'Películas alquiladas el %s';
   SPeliOtroDiaRango = 'Películas alquiladas del dia %s al %s';
+  SPeliculasAlqByCliente = ' por el cliente %s';
   STotal = 'Total: %d';
   SIngresos = 'Ingresos del día %s';
   SIngresosRango = 'Ingresos del día %s al día %s';
@@ -182,9 +185,12 @@ Resourcestring
 
   { SQL Queries }
 
+  //
+  sSQLClienteMoroso = 'SELECT DISTINCT ClienteId  FROM Alquiladas WHERE ' +
+    'Devolucion < ''%s'' AND ClienteId = ''%s''';
   // Obtiene la lista de clientes morosos
-  SSQLMorosos = 'SELECT DISTINCT ClienteId FROM Alquiladas WHERE ' +
-    'Devolucion < ''%s'' ORDER BY ClienteId';
+  SSQLMorosos = 'SELECT DISTINCT ClienteId, Nombre FROM Alquiladas, Clientes WHERE ' +
+    'Devolucion < ''%s'' AND ClienteId = Carned ORDER BY ClienteId';
     
   // Obtiene el total de registros del historial de alquileres de sierto cliente o
   // pelicula
@@ -198,7 +204,27 @@ Resourcestring
 
   SSQLPeliCountByCliente = 'SELECT SUM(Vistas."Count") AS Total FROM Vistas WHERE ClienteId="%s"';
 
-  
+
+  sSQLAlquiladasAll = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas ORDER BY Fecha DESC';
+  sSQLAlquiladasByDateCliente = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas WHERE ' +
+    '(Fecha BETWEEN ''%s 00:00:00'' AND ''%s 23:59:59'') AND PeliculaId LIKE ''%s'' ORDER BY Fecha DESC';
+  sSQLAlquildasByDate = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas WHERE (Fecha BETWEEN ''%s 00:00:00'' AND ''%s 23:59:59'') ORDER BY Fecha DESC';
+ sSQLAlquildasByCliente = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas WHERE PeliculaId LIKE ''%s'' ORDER BY Fecha DESC';
+
+
+  sSQLIngresosDate = 'SELECT * FROM Conta WHERE (Fecha BETWEEN ''%s'' AND ''%s'') ORDER BY Fecha DESC, Hora DESC';
+  sSQLIngresosAll = 'SELECT * FROM Conta ORDER BY Fecha DESC, Hora DESC';
+  sSQLIngresByCliente = 'SELECT * FROM Conta WHERE (CarnedCliente LIKE ''%s'') ORDER BY Fecha DESC, Hora DESC';
+  sSQLIngresByDateCliente = 'SELECT * FROM Conta WHERE ' +
+    '(Fecha BETWEEN ''%s'' AND ''%s'') AND (CarnedCliente LIKE ''%s'') ORDER BY Fecha DESC, Hora DESC';
+
+  sSQLSelectIdFromConta = 'SELECT Id FROM Conta WHERE Id = %d';
+  sSQLInsertConta = 'INSERT INTO Conta VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
+
+  sSQLSelectIdFromDeudas = 'SELECT Id FROM Deudas WHERE Id = %d';
+  sSQLInsertDeudas = 'INSERT INTO Deudas VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'', ''Y'')';
+
+
   SSQLTotalIngresosDate = 'SELECT SUM(%s) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
   sSQLTotalIngresosAll = 'SELECT SUM(%s) as Total FROM Conta';
   sSQLTotalIngresByCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE (CarnedCliente = "%s")';

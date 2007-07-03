@@ -496,7 +496,8 @@ begin
   end;
   UpdateButtons;
   UpdateStatusBar;
-  Modulo.qryDeudosos.Close;
+  if Modulo.qryDeudosos.Active then
+    Modulo.qryDeudosos.Refresh;
   qryPagos.Close;
   qryPagos.Open;
 end;

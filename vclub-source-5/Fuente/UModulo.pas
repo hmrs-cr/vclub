@@ -205,9 +205,6 @@ type
     procedure qryAutorizaNewRecord(DataSet: TDataSet);
     procedure qryAutorizaPostError(DataSet: TDataSet; E: EDatabaseError;
       var Action: TDataAction);
-    procedure qryDeudososAfterOpen(DataSet: TDataSet);
-    procedure tblDeudasPostError(DataSet: TDataSet; E: EDatabaseError;
-      var Action: TDataAction);
     procedure tblFormatosBeforeEdit(DataSet: TDataSet);
     procedure tblFormatosPostError(DataSet: TDataSet; E: EDatabaseError;
       var Action: TDataAction);
@@ -222,6 +219,7 @@ type
     procedure SQLProcessorError(Processor: TZSQLProcessor;
       StatementIndex: Integer; E: Exception;
       var ErrorHandleAction: TZErrorHandleAction);
+    procedure qryAlquiladasClientesAfterPost(DataSet: TDataSet);
   private
     FNotOpenTables: Boolean;
     FNotConnectDataBase: Boolean;
@@ -232,7 +230,6 @@ type
     AutoBackupDir: string;
   public
     FDBEngine: TDBEngine;
-    TodalDeudosos: Double;
     DelOldAutobackups, Cerrando, PeliCodigoModified,
     CliCarnedModified, AutorizaRecordModified: Boolean;
     PeliCodigoOldValue, CliCarnedOldValue, AutorizaOldFotoValue: String;
@@ -249,6 +246,7 @@ type
     procedure BloquearDataControls(Contenedor: TWinControl; Bloquear: Boolean);
     procedure LlamarACliente;
     procedure MensajeACliente;
+    function TodalDeudosos: Double;
 
     function IsKeyViolException(E: Exception): Boolean;
 
@@ -1416,6 +1414,10 @@ end;
 procedure TModulo.qryAlquiladasClientesAfterDelete(DataSet: TDataSet);
 begin
   GuardarCambios(DataSet);
+  if qryMorosos.Active then
+     qryMorosos.Refresh;
+  if qryAlquiladas.Active then
+    qryAlquiladas.Refresh;
   if (VC2MainForm <> nil) and (VC2MainForm.ClientesVistaForm <> nil) then
     VC2MainForm.ClientesVistaForm.UpdateMoroLbl;
 end;
@@ -1531,26 +1533,32 @@ begin
   finally
     Free;
   end;
-  qryConta.Close;
+  if qryConta.Active then
+    qryConta.Refresh;
 end;
 
 function TModulo.AddDeudaEntry(const Consepto, ClienteId: string;
   const Monto: Double): Integer;
 begin
-  tblDeudas.Open;
-  tblDeudas.Append;
-  tblDeudasId.Value := GetUniqueId32;
-  tblDeudasConsepto.Value := Consepto;
-  tblDeudasClienteId.Value := ClienteId;
-  tblDeudasMonto.Value := Monto;
-  tblDeudasFecha.Value := Date;
-  tblDeudasHora.Value := SysUtils.Time;
-  tblDeudasSelected.Value := True;
-  PostRec(tblDeudas);
-  Result := tblDeudasId.Value;
+  with TZReadOnlyQuery.Create(Self) do
+  try
+    Connection := Modulo.DBConnection;
+    BeforeOpen := DataSetBeforeOpen;
+    repeat
+      Close;
+      Result := GetUniqueId32;
+      SQL.Text := Format(sSQLSelectIdFromDeudas, [Result]);
+      Open;
+    until RecordCount = 0;
+
+    Close;
+    SQL.Text := Format(sSQLInsertDeudas, [Result, Date2SQLDate(SysUtils.Date),
+    Time2SQLTime(SysUtils.Time), ClienteId, MyFloat2Str(Monto), Consepto]);
+    Open;
+  finally
+    Free;
+  end;
   qryDeudosos.Close;
-  if VC2MainForm.AutoCloseTables then
-    tblDeudas.Close;
 end;
 
 procedure TModulo.DBConnectionAfterConnect(Sender: TObject);
@@ -1693,38 +1701,6 @@ begin
   end;
 end;
 
-
-procedure TModulo.qryDeudososAfterOpen(DataSet: TDataSet);
-var
-  SavePos: TBookmark;
-begin
-  TodalDeudosos := 0.0;
-  SavePos := qryDeudosos.GetBookmark;
-  qryDeudosos.DisableControls;
-  try
-    qryDeudosos.First;
-    while not qryDeudosos.Eof do
-    begin
-      TodalDeudosos := MyStrToFloat(qryDeudososTotal2.Value) + TodalDeudosos;
-      qryDeudosos.Next;
-    end;
-    qryDeudosos.GotoBookmark(SavePos);
-  finally
-    qryDeudosos.EnableControls;
-    qryDeudosos.FreeBookmark(SavePos);
-  end;
-end;
-
-procedure TModulo.tblDeudasPostError(DataSet: TDataSet; E: EDatabaseError;
-  var Action: TDataAction);
-begin
-  if IsKeyViolException(E) then
-  begin
-    EditRec(tblDeudas);
-    tblDeudasId.Value := GetUniqueId32;
-    Action := daRetry;
-  end;
-end;
 
 procedure TModulo.tblFormatosBeforeEdit(DataSet: TDataSet);
 begin
@@ -1875,6 +1851,34 @@ procedure TModulo.SQLProcessorError(Processor: TZSQLProcessor;
   var ErrorHandleAction: TZErrorHandleAction);
 begin
     ErrorHandleAction := eaSkip;
+end;
+
+function TModulo.TodalDeudosos: Double;
+var
+  SavePos: TBookmark;
+begin
+  { TODO : Revisar esto }
+  Result := 0.0;
+  SavePos := qryDeudosos.GetBookmark;
+  qryDeudosos.DisableControls;
+  try
+    qryDeudosos.First;
+    while not qryDeudosos.Eof do
+    begin
+      Result := MyStrToFloat(qryDeudososTotal2.Value) + Result;
+      qryDeudosos.Next;
+    end;
+    qryDeudosos.GotoBookmark(SavePos);
+  finally
+    qryDeudosos.EnableControls;
+    qryDeudosos.FreeBookmark(SavePos);
+  end;
+end;
+
+procedure TModulo.qryAlquiladasClientesAfterPost(DataSet: TDataSet);
+begin
+  if qryAlquiladas.Active then
+    qryAlquiladas.Refresh;
 end;
 
 initialization

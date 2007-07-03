@@ -358,7 +358,7 @@ object Modulo: TModulo
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
     OnCalcFields = qryAlquiladasClientesCalcFields
-    AfterPost = GuardarCambios
+    AfterPost = qryAlquiladasClientesAfterPost
     BeforeDelete = qryAlquiladasClientesBeforeDelete
     AfterDelete = qryAlquiladasClientesAfterDelete
     OnPostError = qryAlquiladasClientesPostError
@@ -524,9 +524,6 @@ object Modulo: TModulo
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
     BeforeClose = MantenerTabla
-    AfterPost = GuardarCambios
-    AfterDelete = GuardarCambios
-    OnPostError = tblDeudasPostError
     TableName = 'Deudas'
     Left = 56
     Top = 328
@@ -559,7 +556,6 @@ object Modulo: TModulo
   object qryDeudosos: TZQuery
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
-    AfterOpen = qryDeudososAfterOpen
     SQL.Strings = (
       
         'SELECT ClienteId, SUM(Monto) AS Total FROM Deudas GROUP BY Clien' +
@@ -722,6 +718,7 @@ object Modulo: TModulo
     end
     object qryContaIngreso: TFloatField
       FieldName = 'Ingreso'
+      currency = True
     end
     object qryContaConsepto: TStringField
       FieldName = 'Consepto'

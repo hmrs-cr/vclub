@@ -481,7 +481,8 @@ uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
   ShellAPI, UAboutBox,UBorrarIngresos, UWaitFrm, IniFiles, MD5,
   UEditPelicula, UEditCliente, XOpciones, PermUtils, URestore,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
-  ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB;
+  ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB,
+  Math;
 
 {$R *.DFM}
 
@@ -1381,7 +1382,6 @@ begin
     end else
     if PagControl.ActivePage = InformacionSec then
     Begin
-      qryMorosos.Close;
       InfoPagCtrlChange(InfoPagCtrl);
     end;
   end;
@@ -1736,13 +1736,11 @@ begin
   with Modulo do
   if InfoPagCtrl.ActivePage = MorososSec then
   begin
-    if not qryMorosos.Active then
-      qryMorosos.Open;
+    qryMorosos.Open;
   end else
   if InfoPagCtrl.ActivePage = DeudasSec then
   begin
-    if not qryDeudosos.Active then
-      qryDeudosos.Open;
+    qryDeudosos.Open;
   end else
   if InfoPagCtrl.ActivePage = AlquiladasSec then
   begin
@@ -2295,6 +2293,7 @@ begin
     qryAlquiladasClientes.DisableControls;
     try
       Cobrar;
+      
       UpdateMorosoLabel;
     finally
       qryAlquiladasClientes.EnableControls;
@@ -2566,13 +2565,26 @@ begin
 end;
 
 procedure TVC2MainForm.ActualizarCmdExecute(Sender: TObject);
+var
+  CurrPeli, CurrCli: string;
 begin
+  if not Modulo.DSGuardarCambios(Modulo.tblClientes) then
+    Abort;
+  if  not Modulo.DSGuardarCambios(Modulo.tblPeliculas) then
+    Abort; 
+
   UpdStd(SActualizando);
   Screen.Cursor := crHourGlass;
   Enabled := False;
   try
+    CurrCli := Modulo.tblClientesCarned.Value;
+    CurrPeli := Modulo.tblPeliculasCodigo.Value;
     Modulo.CloseSession;
     Modulo.OpenSession;
+    Modulo.tblClientes.Locate(Modulo.tblClientesCarned.FieldName,
+       CurrCli, []);
+    Modulo.tblPeliculas.Locate(Modulo.tblPeliculasCodigo.FieldName,
+      CurrPeli, []);
   finally
     Screen.Cursor := crDefault;
     Enabled := True;
@@ -2666,8 +2678,8 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           begin
             //while tblDeudas.Locate(tblDeudasId.FieldName, qryAlquiladasClientesDeudaId.Value, []) do
               tblDeudas.Delete;
-            qryDeudosos.Close;
-            UpdateMorosoLabel;
+            if qryDeudosos.Active then
+              qryDeudosos.Refresh;
           end;
         end;
         if VC2MainForm.AutoCloseTables then
@@ -2849,9 +2861,7 @@ var
 begin
   with Modulo do
   begin
-    if not qryMorosos.Active then
-      qryMorosos.Open;
-
+    qryMorosos.Open;
     Bookmark := qryMorosos.GetBookmark;
     try
       Result := qryMorosos.Locate(qryMorososClienteId.FieldName,
@@ -3054,6 +3064,8 @@ begin
       Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
       Modulo.qryAlquiladasClientes.Post;
     end;
+    if Modulo.qryMorosos.Active then
+      Modulo.qryMorosos.Refresh;
     UpdateMorosoLabel;
   end;
 end;
@@ -3113,13 +3125,21 @@ begin
 end;
 
 function TVC2MainForm.EsClienteActualDeudoso: Boolean;
+var
+  Bookmark: TBookmark;
 begin
   with Modulo do
   begin
     if not qryDeudosos.Active then
       qryDeudosos.Open;
-    Result := (tblClientesCarned.Value <> '') and qryDeudosos.Locate(qryDeudososClienteId.FieldName,
-      tblClientesCarned.Value, []);
+    Bookmark := qryDeudosos.GetBookmark;
+    try
+      Result := (tblClientesCarned.Value <> '') and qryDeudosos.Locate(qryDeudososClienteId.FieldName,
+        tblClientesCarned.Value, []);
+      qryDeudosos.GotoBookmark(Bookmark);
+    finally
+      qryDeudosos.FreeBookmark(Bookmark);
+    end;
   end;
 end;
 
