@@ -1,7 +1,7 @@
 unit URestore;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -66,7 +66,7 @@ procedure ShowRestoreForm(const RestoreDir: string);
 implementation
 
 uses ShellAPI, IniFiles, UModulo, UWaitFrm, HMUtils, HMConsts, UCopia,
-  USeguridad, VClubConsts;
+  USeguridad, VClubConsts, CreateDB;
 
 {$R *.DFM}
 
@@ -140,7 +140,7 @@ var
          Result := rmReplase;
      end;
 
-     procedure Restaurar(Tabla: TZTable; const TableId: Integer);
+     procedure Restaurar(Tabla: TZTable; const TableId: TVCTables);
      var
        SaveActive: Boolean;
      begin
@@ -176,21 +176,21 @@ begin
   try
     if CClientes.Checked then
     begin
-      Restaurar(Modulo.tblClientes, ClientesTID);
-      Restaurar(Modulo.tblAutoriza, AutorizaTID);
-      Restaurar(Modulo.tblDeudas, DeudasTID);
+      Restaurar(Modulo.tblClientes, vctClientes);
+      Restaurar(Modulo.tblAutoriza, vctAutoriza);
+      Restaurar(Modulo.tblDeudas, vctDeudas);
     end;
     if CPeliculas.Checked then
     begin
-      Restaurar(Modulo.tblPeliculas, PeliculasTID);
-      Restaurar(Modulo.tblFormatos, FormatosTID);
+      Restaurar(Modulo.tblPeliculas, vctPeliculas);
+      Restaurar(Modulo.tblFormatos, vctFormatos);
     end;
     if CAlquiladas.Checked then
-      Restaurar(Modulo.tblAlquiladas, AlquiladasTID);
+      Restaurar(Modulo.tblAlquiladas, vctAlquiladas);
     if CIngresos.Checked then
-      Restaurar(Modulo.tblConta, ContaTID);
+      Restaurar(Modulo.tblConta, vctConta);
     if CHistorial.Checked then
-      Restaurar(Modulo.tblVistas, VistasTID);
+      Restaurar(Modulo.tblVistas, vctVistas);
     if CFotografias.Checked then
     begin
       UpdateWaitForm(sResFotos);

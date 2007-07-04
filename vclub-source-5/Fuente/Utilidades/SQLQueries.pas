@@ -5,6 +5,10 @@ interface
 const
   { SQL Queries }
 
+  sSQLMontoFromDeudas = 'SELECT Monto FROM Deudas WHERE Id = %d';
+  sSQLDeleteFromContaById = 'DELETE FROM Conta WHERE Id = %s';
+  
+  sSQLIngresoFromConta = 'SELECT Ingreso FROM Conta WHERE Id = %d';
   //
   sSQLClienteMoroso = 'SELECT DISTINCT ClienteId  FROM Alquiladas WHERE ' +
     'Devolucion < ''%s'' AND ClienteId = ''%s''';
@@ -68,9 +72,9 @@ const
 
   // Estadisticas
   SClientesStaticsSQL = 'SELECT ClienteId, COUNT(ClienteId) AS Total FROM Vistas ' +
-    'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY ClienteId ORDER BY Total DESC';
+    'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY ClienteId ORDER BY Total DESC LIMIT 100';
   SPeliculasStaticsSQL = 'SELECT PeliculaId, COUNT(PeliculaId) AS Total FROM Vistas ' +
-    'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY PeliculaId ORDER BY Total DESC';
+    'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY PeliculaId ORDER BY Total DESC LIMIT 100';
 
 implementation
 

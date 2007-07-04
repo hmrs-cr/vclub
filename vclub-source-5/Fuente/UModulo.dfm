@@ -356,6 +356,7 @@ object Modulo: TModulo
   end
   object qryAlquiladasClientes: TZQuery
     Connection = DBConnection
+    SortedFields = 'Fecha'
     BeforeOpen = DataSetBeforeOpen
     OnCalcFields = qryAlquiladasClientesCalcFields
     AfterPost = qryAlquiladasClientesAfterPost
@@ -372,6 +373,7 @@ object Modulo: TModulo
         ParamType = ptUnknown
       end>
     DataSource = dsClientes
+    IndexFieldNames = 'Fecha Asc'
     Left = 56
     Top = 208
     ParamData = <
@@ -449,6 +451,7 @@ object Modulo: TModulo
   end
   object qryAlquiladasPeliculas: TZQuery
     Connection = DBConnection
+    SortedFields = 'Fecha'
     BeforeOpen = DataSetBeforeOpen
     SQL.Strings = (
       'SELECT * FROM Alquiladas WHERE PeliculaId = :Codigo'
@@ -460,6 +463,7 @@ object Modulo: TModulo
         ParamType = ptUnknown
       end>
     DataSource = dsPeliculas
+    IndexFieldNames = 'Fecha Asc'
     Left = 344
     Top = 208
     ParamData = <
@@ -677,10 +681,12 @@ object Modulo: TModulo
   end
   object DBConnection: TZConnection
     Protocol = 'sqlite-3'
-    HostName = 'vclub'
+    HostName = 'localhost'
     Database = 
       'H:\Documents and Settings\Yo\Mis documentos\My-vclub-source\Data' +
       '\default-data.vcdb'
+    User = 'root'
+    Password = 'rana'
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
     Left = 200

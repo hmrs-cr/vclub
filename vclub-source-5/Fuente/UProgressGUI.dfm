@@ -1,7 +1,8 @@
 object ProgresFrm: TProgresFrm
   Left = 174
   Top = 142
-  BorderStyle = bsToolWindow
+  BorderIcons = []
+  BorderStyle = bsDialog
   BorderWidth = 8
   ClientHeight = 67
   ClientWidth = 366

@@ -1,7 +1,7 @@
 unit InstanceControl;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2004  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -34,15 +34,8 @@ var
 function AppCorriendo(const AbortOnMultInst: Boolean): Boolean;
 implementation
 uses
- HMConsts,  HMUtils, UModulo, UPrinsipal, UWaitFrm, URestore, UOpciones, HMRegistry;
-
-procedure RunDBRebuilder;
-var
-  CommandLine: String;
-begin
-  CommandLine := '"' + ExtractFilePath(ParamStr(0)) + 'Reconstructor.exe" /ac';
-  ExecAndWait(CommandLine, SW_NORMAL);
-end;
+ HMConsts,  HMUtils, UModulo, UPrinsipal, UWaitFrm, URestore, UOpciones,
+ HMRegistry, CreateDB;
 
 type
   TInstCtrl = class(TObject)
@@ -128,7 +121,7 @@ begin
       InitRestoringData;
 
     HM_RESTORING_TABLE:
-      UpdateWaitForm(GetMsgFromTableId(Msg.WParam));
+      UpdateWaitForm(GetMsgFromTableId(TVCTables(Msg.WParam)));
 
     HM_END_RESTORE_DATA:
       EndRestoringData(True);

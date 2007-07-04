@@ -28,7 +28,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  Registry, StdCtrls, ExtCtrls, ComCtrls, ShellAPI, VClubConsts;
+  Registry, StdCtrls, ExtCtrls, ComCtrls, ShellAPI, VClubConsts, CreateDB;
 
 type
   TShadowedHintWindow = class(THintWindow)
@@ -40,14 +40,6 @@ const
   keyFolders = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders\';
 
   // ID de las tablas cuande se restauran por la liena de comandos
-  ClientesTID = 1;
-  PeliculasTID = 2;
-  AlquiladasTID = 3;
-  ContaTID = 4;
-  AutorizaTID = 5;
-  VistasTID = 6;
-  DeudasTID = 7;
-  FormatosTID = 9;
   FotosTID = 10;
 
   mbPregunta = MB_ICONQUESTION or MB_YESNO;
@@ -119,7 +111,7 @@ Procedure Decrypt(Var Buffer; Const Size: Integer; Key: Word);
 Function EncryptStr(Const S: String; Key: Word): String;
 Function DecryptStr(Const S: String; Key: Word): String;
 
-function GetMsgFromTableId(const TableId: Integer): String;
+function GetMsgFromTableId(const TableId: TVCTables): String;
 function SeleccionarFecha(var Fecha: TDate): Boolean;
 
 function MD5OfString(const Str: string): string;
@@ -807,19 +799,19 @@ begin
   end;
 end;
 
-function GetMsgFromTableId(const TableId: Integer): String;
+function GetMsgFromTableId(const TableId: TVCTables): String;
 begin
   Result := '';
   case TableId of
-    ClientesTID: Result := SResClientes;
-    PeliculasTID: Result := SResPelis;
-    AlquiladasTID: Result := SResAlqui;
-    ContaTID: Result := SResConta;
-    AutorizaTID: Result := SResAutoriza;
-    VistasTID: Result := SResVistas;
-    DeudasTID: Result := SResDeudas;
-    FormatosTID: Result := SResFormatos;
-    FotosTID: Result := sResFotos;
+    vctClientes: Result := SResClientes;
+    vctPeliculas: Result := SResPelis;
+    vctAlquiladas: Result := SResAlqui;
+    vctConta: Result := SResConta;
+    vctAutoriza: Result := SResAutoriza;
+    vctVistas: Result := SResVistas;
+    vctDeudas: Result := SResDeudas;
+    vctFormatos: Result := SResFormatos;
+    TVCTables(FotosTID): Result := sResFotos;
   end;
 end;
 

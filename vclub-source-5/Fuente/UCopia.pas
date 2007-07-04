@@ -139,7 +139,7 @@ implementation
 
 uses UPrinsipal, HMConsts, UOpciones, ShellAPI, URespCompConfig,
   USeguridad, HMRegistry, VClubConsts, UClientesVistaForm,
-  UPeliculasVistaForm, UClientesAdicional, UProgressGUI;
+  UPeliculasVistaForm, UClientesAdicional, UProgressGUI, UWaitFrm;
 
 {$R *.dfm}
 
@@ -414,7 +414,13 @@ begin
       CopiarStatusBar.SimpleText := SComprimiendo;
       CopiarStatusBar.Update;
       try
-        ReturnCode := ExecNSIS; //Wait(, , SW_HIDE);
+        InitWaitForm(SComprimiendo, SComprimiendo, 'RESPICON');
+        try
+          UpdateWaitForm(SComprimiendoEspere);
+          ReturnCode := ExecNSIS; 
+        finally
+          EndWaitForm;
+        end;
         if ReturnCode = 0 then
         begin
           CopiarStatusBar.SimpleText := SCopiandoDatos;
@@ -455,6 +461,7 @@ function TCopiaFrm.Restaurar(const Dir: String): Boolean;
       try
         RestaurarStatusBar.SimpleText := Format(SRestaurando, [Tabla.TableName]);
         RestaurarStatusBar.Update;
+        UpdateWaitForm(RestaurarStatusBar.SimpleText);
         Modulo.RestaurarRegistros(Tabla, Dir, GetMode);
         FTablasRestauradas := FTablasRestauradas + Tabla.TableName + ',';
         Result:= True;
@@ -468,31 +475,36 @@ function TCopiaFrm.Restaurar(const Dir: String): Boolean;
 
 Begin
     Result := False;
-    FTablasRestauradas := '';
-    if RClientes.Checked then
-    begin
-      IntRestaurar(Modulo.tblClientes);
-      IntRestaurar(Modulo.tblAutoriza);
-    end;
-    if RPeliculas.Checked then
-    begin
-      IntRestaurar(Modulo.tblPeliculas);
-      IntRestaurar(Modulo.tblFormatos);
-    end;
-    if RAlquiladas.Checked then
-      IntRestaurar(Modulo.tblAlquiladas);
-    if RIngresos.Checked then
-      IntRestaurar(Modulo.tblConta);
-    if RHistorial.Checked then
-      IntRestaurar(Modulo.tblVistas);
-    if RDeudas.Checked then
-      IntRestaurar(Modulo.tblDeudas);
-   if RestoreFotosChk.Checked then
-   begin
-     RestaurarStatusBar.SimpleText := sResFotos;
-     RestaurarStatusBar.Update;
-     RestoreFotos(IncludeTrailingPathDelimiter(Dir) + 'Img');
-   end;
+    InitWaitForm(SRestaurando2, SRestaurando2, 'RESPICON');
+    try
+      FTablasRestauradas := '';
+      if RClientes.Checked then
+      begin
+        IntRestaurar(Modulo.tblClientes);
+        IntRestaurar(Modulo.tblAutoriza);
+      end;
+      if RPeliculas.Checked then
+      begin
+        IntRestaurar(Modulo.tblPeliculas);
+        IntRestaurar(Modulo.tblFormatos);
+      end;
+      if RAlquiladas.Checked then
+        IntRestaurar(Modulo.tblAlquiladas);
+      if RIngresos.Checked then
+        IntRestaurar(Modulo.tblConta);
+      if RHistorial.Checked then
+        IntRestaurar(Modulo.tblVistas);
+      if RDeudas.Checked then
+        IntRestaurar(Modulo.tblDeudas);
+     if RestoreFotosChk.Checked then
+     begin
+       RestaurarStatusBar.SimpleText := sResFotos;
+       RestaurarStatusBar.Update;
+       RestoreFotos(IncludeTrailingPathDelimiter(Dir) + 'Img');
+     end;
+  finally
+    EndWaitForm;
+  end;
 end;
 
 procedure TCopiaFrm.ResAutoCopyClick(Sender: TObject);

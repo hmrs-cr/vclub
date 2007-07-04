@@ -1,7 +1,7 @@
 unit UPrinsipal;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -513,15 +513,15 @@ function NoHayPaso: Boolean;
      ErrorTables: String;
      Hnd: THandle;
 
-     procedure UpdateStatusText(TId: Integer);
+     procedure UpdateStatusText(TId: TVCTables);
      begin
        if EsVentana then
-         PostMessage(Hnd, HM_RESTORING_TABLE, TId, 0)
+         PostMessage(Hnd, HM_RESTORING_TABLE, Ord(TId), 0)
        else if not Silence then
          UpdateWaitForm(GetMsgFromTableId(TId));
      end;
 
-     procedure Restaurar(Tabla: TZTable; const TableId: Integer);
+     procedure Restaurar(Tabla: TZTable; const TableId: TVCTables);
      var
        SaveActive: Boolean;
      begin
@@ -583,15 +583,15 @@ function NoHayPaso: Boolean;
                InitWaitForm(SRestoringDataCaption, SWaitWhileRestoringData, 'RESPICON');
              try
                ErrorTables := '';
-               Restaurar(tblClientes, ClientesTID);
-               Restaurar(tblAutoriza, AutorizaTID);
-               Restaurar(tblDeudas, DeudasTID);
-               Restaurar(tblPeliculas, PeliculasTID);
-               Restaurar(tblFormatos, FormatosTID);
-               Restaurar(tblVistas, VistasTID);
-               Restaurar(tblAlquiladas, AlquiladasTID);
-               Restaurar(tblConta, ContaTID);
-               UpdateStatusText(FotosTID);
+               Restaurar(tblClientes, vctClientes);
+               Restaurar(tblAutoriza, vctAutoriza);
+               Restaurar(tblDeudas, vctDeudas);
+               Restaurar(tblPeliculas, vctPeliculas);
+               Restaurar(tblFormatos, vctFormatos);
+               Restaurar(tblVistas, vctVistas);
+               Restaurar(tblAlquiladas, vctAlquiladas);
+               Restaurar(tblConta, vctConta);
+               UpdateStatusText(TVCTables(FotosTID));
                RestoreFotos(IncludeTrailingPathDelimiter(Dir) + 'Img');
              finally
                if EsVentana then
@@ -2640,9 +2640,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
         //ContaQuery.BeforeOpen := DataSetBeforeOpen;
         if qryAlquiladasClientesContaId.Value <> 0 then
         begin
-          { TODO: Move a constantes }
-          ContaQuery.SQL.Text := Format('SELECT Ingreso FROM Conta WHERE Id = %d',
-             [qryAlquiladasClientesContaId.Value]);
+          ContaQuery.SQL.Text := Format(sSQLIngresoFromConta, [qryAlquiladasClientesContaId.Value]);
           ContaQuery.Open;
           if ContaQuery.RecordCount > 0 then
           begin
@@ -2667,9 +2665,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           for C := 0 to Count - 1 do
           begin
             ContaQuery.Close;
-            (* TODO: Move a constantes *)
-            ContaQuery.SQL.Text := Format('DELETE FROM Conta WHERE Id = %s',
-             [Strings[C]]);
+            ContaQuery.SQL.Text := Format(sSQLDeleteFromContaById, [Strings[C]]);
             ContaQuery.Open;
           end;
         finally
@@ -2689,9 +2685,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
         try
           DeudaQuery.Connection := DBConnection;
           DeudaQuery.BeforeOpen := DataSetBeforeOpen;
-          { TODO: Move a constantes }
-          DeudaQuery.SQL.Text := Format('SELECT Monto FROM Deudas WHERE Id = %d',
-            [qryAlquiladasClientesDeudaId.Value]);
+          DeudaQuery.SQL.Text := Format(sSQLMontoFromDeudas, [qryAlquiladasClientesDeudaId.Value]);
           DeudaQuery.Open;
           if DeudaQuery.RecordCount > 0 then
           begin
@@ -2758,6 +2752,7 @@ begin
           { TODO :Buscar otra manera de realizar el mantenimiento de
             la abase de datos}
           //RunDBRebuilder;
+          ErrorDlg('No implementado');
         finally
           Modulo.OpenSession;        
           Modulo.EnableAllControls;

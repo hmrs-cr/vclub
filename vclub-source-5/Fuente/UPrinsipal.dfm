@@ -36,7 +36,7 @@ object VC2MainForm: TVC2MainForm
     Top = 5
     Width = 792
     Height = 502
-    ActivePage = ClientesSec
+    ActivePage = InformacionSec
     Align = alClient
     HotTrack = True
     Images = Imagenes
@@ -143,7 +143,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista para la b'#250'squeda'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -171,10 +171,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarClientes
@@ -745,7 +745,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 17
+              Height = 22
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -1298,8 +1298,8 @@ object VC2MainForm: TVC2MainForm
           object SQLLbl: TStaticText
             Left = 0
             Top = 31
-            Width = 4
-            Height = 4
+            Width = 776
+            Height = 411
             Align = alClient
             Alignment = taCenter
             Font.Charset = DEFAULT_CHARSET

@@ -99,7 +99,7 @@ const
     'CREATE INDEX IF NOT EXISTS AlquiladasByPeliId ON Alquiladas(PeliculaId  ASC);' + sLineBreak +
     'CREATE INDEX IF NOT EXISTS AlquiladasByCliId ON Alquiladas(ClienteId  ASC);' + sLineBreak +
     'CREATE INDEX IF NOT EXISTS AlquiladasByDeudaId ON Alquiladas(DeudaId  ASC);' + sLineBreak +
-    'CREATE INDEX IF NOT EXISTS AlquiladasByFecha ON Alquiladas(Fecha  ASC);';
+    'CREATE INDEX IF NOT EXISTS AlquiladasByFecha ON Alquiladas(Fecha  DESC);';
 
   sSQLCreateTableAutoriza =
     'CREATE TABLE IF NOT EXISTS Autoriza (' + sLineBreak +
@@ -136,7 +136,7 @@ const
     'Ingreso FLOAT  NULL,' + sLineBreak +
     'Consepto VARCHAR(48)  NULL);' + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS ContaByFechaHora ON Conta(Fecha  ASC,Hora  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS ContaByFechaHora ON Conta(Fecha  DESC,Hora  DESC);' + sLineBreak +
     'CREATE INDEX IF NOT EXISTS ContaByCliId ON Conta(CarnedCliente  ASC);';
 
 
@@ -150,13 +150,13 @@ const
     'Consepto VARCHAR(48)  NULL,' + sLineBreak +
     'Selected BOOLEAN  NULL);' + sLineBreak +
 
-    'CREATE INDEX IF NOT EXISTS DeudasByFechaHora ON Deudas(Fecha  ASC,Hora  ASC);' + sLineBreak +
+    'CREATE INDEX IF NOT EXISTS DeudasByFechaHora ON Deudas(Fecha  DESC, Hora DESC);' + sLineBreak +
     'CREATE INDEX IF NOT EXISTS DeudasByClienteId ON Deudas(ClienteId  ASC);';
 
   sSQLCrateTableFormatos =
     'CREATE TABLE IF NOT EXISTS Formatos (' + sLineBreak +
     'Formato VARCHAR(16)  UNIQUE NOT NULL PRIMARY KEY,' + sLineBreak +
-    'Multa fLOAT  NULL);';
+    'Multa FLOAT  NULL);';
 
   sSQLCreateTablePeliculas =
     'CREATE TABLE IF NOT EXISTS Peliculas (' + sLineBreak +
