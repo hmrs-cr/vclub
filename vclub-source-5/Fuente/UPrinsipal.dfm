@@ -36,7 +36,7 @@ object VC2MainForm: TVC2MainForm
     Top = 5
     Width = 792
     Height = 502
-    ActivePage = InformacionSec
+    ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
     Images = Imagenes
@@ -478,7 +478,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -505,10 +505,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -745,7 +745,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 22
+              Height = 17
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -808,7 +808,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 22
+              Height = 17
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -881,8 +881,8 @@ object VC2MainForm: TVC2MainForm
             object DeudasLbl: TStaticText
               Left = 3
               Top = 3
-              Width = 770
-              Height = 14
+              Width = 4
+              Height = 4
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -958,7 +958,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 16
-              Height = 22
+              Height = 17
               Caption = ' a '
               TabOrder = 3
             end
@@ -1138,7 +1138,7 @@ object VC2MainForm: TVC2MainForm
               Left = 282
               Top = 0
               Width = 16
-              Height = 22
+              Height = 17
               Caption = ' a '
               TabOrder = 2
             end
@@ -1269,8 +1269,8 @@ object VC2MainForm: TVC2MainForm
             object IngresosLbl: TStaticText
               Left = 3
               Top = 3
-              Width = 770
-              Height = 22
+              Width = 4
+              Height = 4
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText

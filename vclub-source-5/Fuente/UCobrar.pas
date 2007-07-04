@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.2 2007/06/25 19:34:10 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.3 2007/06/29 19:27:49 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -138,7 +138,7 @@ function GetPeliculaMulta(const PeliculaId: string; const Devolucion: TDate): Do
 implementation
 
 uses Printers, UModulo, UOpciones, UPrinsipal, HMConsts, ShellAPI,
-  HMRegistry, VClubConsts, IniFiles, USeguridad;
+  HMRegistry, VClubConsts, IniFiles, USeguridad, SQLQueries;
 
 {$R *.DFM}
 

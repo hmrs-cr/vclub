@@ -20,7 +20,7 @@ program hmvclub;
 
 { Programa principal }
 
-{ $Id: hmvclub.dpr,v 1.1 2007/06/20 23:05:35 ranametal Exp $ }
+{ $Id: hmvclub.dpr,v 1.4 2007/07/02 17:50:16 ranametal Exp $ }
 
 {%File 'Utilidades\Config.inc'}
 {$R 'Recursos\HMRes.res' 'Recursos\HMRes.rc'}
@@ -69,7 +69,8 @@ uses
   PrintDBGrid in 'Utilidades\PrintDBGrid.pas',
   UProgressGUI in 'UProgressGUI.pas' {ProgresFrm},
   UAbonoDeudas in 'UAbonoDeudas.pas' {AbonoDeudasFrm},
-  UDuplicateEntry in 'UDuplicateEntry.pas' {DuplicateEntryFrm};
+  UDuplicateEntry in 'UDuplicateEntry.pas' {DuplicateEntryFrm},
+  SQLQueries in 'Utilidades\SQLQueries.pas';
 
 {$R *.RES}
 

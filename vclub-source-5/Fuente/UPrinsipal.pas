@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.5 2007/06/29 21:34:03 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.7 2007/07/03 18:32:01 ranametal Exp $ }
 
 interface
 
@@ -482,7 +482,7 @@ uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
   UEditPelicula, UEditCliente, XOpciones, PermUtils, URestore,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
   ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB,
-  Math;
+  Math, SQLQueries;
 
 {$R *.DFM}
 
@@ -2609,81 +2609,110 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
   procedure IncAnuldasCount;
   var
     SaveReadOnly: Boolean;
+    SaveBeforePost: TDataSetNotifyEvent;
   begin
-    EditRec(Modulo.tblClientes);
-    SaveReadOnly := Modulo.tblClientesAnuladasCount.ReadOnly;
-    Modulo.tblClientesAnuladasCount.ReadOnly := False;
-    Modulo.tblClientesAnuladasCount.Value := Modulo.tblClientesAnuladasCount.Value + 1;
-    Modulo.tblClientesAnuladasCount.ReadOnly := SaveReadOnly;
-    PostRec(Modulo.tblClientes);
+    SaveBeforePost := Modulo.tblClientes.BeforePost;
+    try
+      Modulo.tblClientes.BeforePost := nil;
+      SaveReadOnly := Modulo.tblClientesAnuladasCount.ReadOnly;
+      EditRec(Modulo.tblClientes);
+      Modulo.tblClientesAnuladasCount.ReadOnly := False;
+      Modulo.tblClientesAnuladasCount.Value := Modulo.tblClientesAnuladasCount.Value + 1;
+      Modulo.tblClientesAnuladasCount.ReadOnly := SaveReadOnly;
+      PostRec(Modulo.tblClientes);
+    finally
+      Modulo.tblClientes.BeforePost := SaveBeforePost;
+    end;
   end;
 
   procedure AnularAlquilerPagado;
   var
     NewValue: Double;
     C: Integer;
+    Field: TField;
+    DeudaQuery, ContaQuery: TZQuery;
   begin
     with Modulo do
     begin
-      { TODO: Buscar manera mas eficiente de hacer esto: }
-      tblConta.Open;
-      tblConta.DisableControls;
-      tblConta.Filtered := False;
+      ContaQuery := TZQuery.Create(nil);
       try
+        ContaQuery.Connection := DBConnection;
+        //ContaQuery.BeforeOpen := DataSetBeforeOpen;
         if qryAlquiladasClientesContaId.Value <> 0 then
         begin
-            if tblConta.Locate(tblContaId.FieldName, qryAlquiladasClientesContaId.Value, []) then
+          { TODO: Move a constantes }
+          ContaQuery.SQL.Text := Format('SELECT Ingreso FROM Conta WHERE Id = %d',
+             [qryAlquiladasClientesContaId.Value]);
+          ContaQuery.Open;
+          if ContaQuery.RecordCount > 0 then
+          begin
+            Field := ContaQuery.FieldByName(tblContaIngreso.FieldName);
+            NewValue := Field.AsFloat - qryAlquiladasClientesPrecio.Value;
+            if NewValue > 0.0 then
             begin
-              NewValue := tblContaIngreso.Value - qryAlquiladasClientesPrecio.Value;
-              if NewValue > 0.0 then
-              begin
-                tblConta.Edit;
-                tblContaIngreso.Value := NewValue;
-                PostRec(tblConta);
-              end else
-              begin
-                //while tblConta.Locate(tblContaId.FieldName, qryAlquiladasClientesContaId.Value, []) do
-                  tblConta.Delete;
-              end;
+              EditRec(ContaQuery);
+              Field.AsFloat := NewValue;
+              PostRec(ContaQuery);
+            end else
+            begin
+              //while tblConta.Locate(tblContaId.FieldName, qryAlquiladasClientesContaId.Value, []) do
+                ContaQuery.Delete;
             end;
+          end;
+          ContaQuery.Close;
         end;// else
         with TStringList.Create do
         try
           Text := qryAlquiladasClientesContaIds.Value;
           for C := 0 to Count - 1 do
           begin
-            if tblConta.Locate(tblContaId.FieldName, Strings[C], []) then
-               tblConta.Delete;
+            ContaQuery.Close;
+            (* TODO: Move a constantes *)
+            ContaQuery.SQL.Text := Format('DELETE FROM Conta WHERE Id = %s',
+             [Strings[C]]);
+            ContaQuery.Open;
           end;
         finally
           Free;
         end;
       finally
-            tblConta.EnableControls;
-            tblConta.Filtered := True;
-            tblConta.Close;
+        ContaQuery.Free;
       end;
+
+      if qryConta.Active then
+        qryConta.Refresh;
+
+      //****
       if qryAlquiladasClientesDeudaId.Value <> 0 then
       begin
-        tblDeudas.Open;
-        if tblDeudas.Locate(tblDeudasId.FieldName, qryAlquiladasClientesDeudaId.Value, []) then
-        begin
-          NewValue := tblDeudasMonto.Value - qryAlquiladasClientesPrecio.Value;
-          if NewValue > 0.0 then
+        DeudaQuery := TZQuery.Create(nil);
+        try
+          DeudaQuery.Connection := DBConnection;
+          DeudaQuery.BeforeOpen := DataSetBeforeOpen;
+          { TODO: Move a constantes }
+          DeudaQuery.SQL.Text := Format('SELECT Monto FROM Deudas WHERE Id = %d',
+            [qryAlquiladasClientesDeudaId.Value]);
+          DeudaQuery.Open;
+          if DeudaQuery.RecordCount > 0 then
           begin
-            tblDeudas.Edit;
-            tblDeudasMonto.Value := NewValue;
-            PostRec(tblDeudas);
-          end else
-          begin
-            //while tblDeudas.Locate(tblDeudasId.FieldName, qryAlquiladasClientesDeudaId.Value, []) do
-              tblDeudas.Delete;
-            if qryDeudosos.Active then
-              qryDeudosos.Refresh;
+            Field := DeudaQuery.FieldByName(tblDeudasMonto.FieldName);
+            NewValue := Field.AsFloat - qryAlquiladasClientesPrecio.Value;
+            if NewValue > 0.0 then
+            begin
+              EditRec(DeudaQuery);
+              Field.AsFloat := NewValue;
+              PostRec(DeudaQuery);
+            end else
+            begin
+              //while tblDeudas.Locate(tblDeudasId.FieldName, qryAlquiladasClientesDeudaId.Value, []) do
+                DeudaQuery.Delete;
+              if qryDeudosos.Active then
+                qryDeudosos.Refresh;
+            end;
           end;
+        finally
+          DeudaQuery.Free;
         end;
-        if VC2MainForm.AutoCloseTables then
-          tblDeudas.Close;
       end;
       qryAlquiladasClientes.Delete;
       IncAnuldasCount;

@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.6 2007/06/29 19:27:49 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.8 2007/07/03 18:32:03 ranametal Exp $ }
 
 interface
 
@@ -183,69 +183,6 @@ resourcestring
   SSQLDateTimeFormat = 'yyyy-mm-dd hh:nn:ss';
 
 
-  { SQL Queries }
-
-  //
-  sSQLClienteMoroso = 'SELECT DISTINCT ClienteId  FROM Alquiladas WHERE ' +
-    'Devolucion < ''%s'' AND ClienteId = ''%s''';
-  // Obtiene la lista de clientes morosos
-  SSQLMorosos = 'SELECT DISTINCT ClienteId, Nombre FROM Alquiladas, Clientes WHERE ' +
-    'Devolucion < ''%s'' AND ClienteId = Carned ORDER BY ClienteId';
-    
-  // Obtiene el total de registros del historial de alquileres de sierto cliente o
-  // pelicula
-  SSQLTotalVistas = 'SELECT Count(%s) AS Total FROM Vistas WHERE %s="%s"';
-
-  // Obtiene el historial de alquiler de sierto cliente
-  SSQLVistasClientes = 'SELECT * FROM Vistas WHERE ClienteId="%s" ORDER BY LastDate DESC';
-
-  // Obtiene el historial de alquiler de sierta pelicula
-  SSQLVistasPeliculas = 'SELECT * FROM Vistas WHERE PeliculaId="%s" ORDER BY LastDate DESC';
-
-  SSQLPeliCountByCliente = 'SELECT SUM(Vistas."Count") AS Total FROM Vistas WHERE ClienteId="%s"';
-
-
-  sSQLAlquiladasAll = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas ORDER BY Fecha DESC';
-  sSQLAlquiladasByDateCliente = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas WHERE ' +
-    '(Fecha BETWEEN ''%s 00:00:00'' AND ''%s 23:59:59'') AND PeliculaId LIKE ''%s'' ORDER BY Fecha DESC';
-  sSQLAlquildasByDate = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas WHERE (Fecha BETWEEN ''%s 00:00:00'' AND ''%s 23:59:59'') ORDER BY Fecha DESC';
- sSQLAlquildasByCliente = 'SELECT PeliculaId, ClienteId, Devolucion FROM Alquiladas WHERE PeliculaId LIKE ''%s'' ORDER BY Fecha DESC';
-
-
-  sSQLIngresosDate = 'SELECT * FROM Conta WHERE (Fecha BETWEEN ''%s'' AND ''%s'') ORDER BY Fecha DESC, Hora DESC';
-  sSQLIngresosAll = 'SELECT * FROM Conta ORDER BY Fecha DESC, Hora DESC';
-  sSQLIngresByCliente = 'SELECT * FROM Conta WHERE (CarnedCliente LIKE ''%s'') ORDER BY Fecha DESC, Hora DESC';
-  sSQLIngresByDateCliente = 'SELECT * FROM Conta WHERE ' +
-    '(Fecha BETWEEN ''%s'' AND ''%s'') AND (CarnedCliente LIKE ''%s'') ORDER BY Fecha DESC, Hora DESC';
-
-  sSQLSelectIdFromConta = 'SELECT Id FROM Conta WHERE Id = %d';
-  sSQLInsertConta = 'INSERT INTO Conta VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
-
-  sSQLSelectIdFromDeudas = 'SELECT Id FROM Deudas WHERE Id = %d';
-  sSQLInsertDeudas = 'INSERT INTO Deudas VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'', ''Y'')';
-
-
-  SSQLTotalIngresosDate = 'SELECT SUM(%s) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
-  sSQLTotalIngresosAll = 'SELECT SUM(%s) as Total FROM Conta';
-  sSQLTotalIngresByCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE (CarnedCliente = "%s")';
-  
-  sSQLTotalIngresByDateCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE ' +
-    '(Fecha BETWEEN "%s" AND "%s") AND (CarnedCliente = "%s")';
-
-  SSQLPelisConMulta = 'SELECT PeliculaId, Precio, MultaCancelada, MultaSelected, ' +
-    'Fecha, Devolucion, DeudaId, ContaId FROM Alquiladas WHERE ClienteId = "%s" AND ' +
-    'MultaCancelada = "N" AND Devolucion < "%s" ORDER BY Fecha DESC';
-
-  SSQLInsertIntoVistas = 'INSERT INTO Vistas VALUES (''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
-  SSQLSelectFromVistas = 'SELECT * FROM Vistas WHERE ClienteId=''%s'' AND PeliculaId=''%s''';    
-
-  SSQLPelisSinPagar = 'SELECT PeliculaId, Precio, Pagada, Selected, Fecha, DeudaId, ContaId ' +
-   'FROM Alquiladas WHERE ClienteId = "%s" AND  Pagada = "N" AND ' +
-   'Cortesia = "N" ORDER BY Fecha DESC';
-
-  
-  sSQLDeleteConta = 'DELETE FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
-  
   {----}
   SIngKeyCaption = 'Esta operación requiere clave de administrador';
   SIngKeyPrompt = 'Por favor ingrese la clave de administrador:';
@@ -303,11 +240,6 @@ resourcestring
   SClientesChartTitle = 'Los %d clientes más activos en %s %d %s';
   SPeliculasChartTitle = 'Las %d películas más solicitadas en %s %d %s';
   SEstadisticas = 'Estadísticas';
-
-  SClientesStaticsSQL = 'SELECT ClienteId, COUNT(ClienteId) AS Total FROM Vistas ' +
-    'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY ClienteId ORDER BY Total DESC';
-  SPeliculasStaticsSQL = 'SELECT PeliculaId, COUNT(PeliculaId) AS Total FROM Vistas ' +
-    'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY PeliculaId ORDER BY Total DESC';
 {$ENDIF}
 
   SRecrearDB = 'ATENCION: al reconstruir la base de datos perderá TODOS los datos. ' +

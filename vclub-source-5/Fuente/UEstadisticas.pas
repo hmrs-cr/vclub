@@ -1,6 +1,6 @@
 unit UEstadisticas;
 
-{ $Id: UEstadisticas.pas,v 1.2 2007/06/21 23:24:37 ranametal Exp $ }
+{ $Id: UEstadisticas.pas,v 1.4 2007/06/29 19:27:49 ranametal Exp $ }
 
 interface
 
@@ -62,7 +62,7 @@ type
 
 implementation
 
-uses UModulo, HMConsts, HMUtils, UPrinsipal, JPEG;
+uses UModulo, HMConsts, HMUtils, UPrinsipal, JPEG, SQLQueries;
 
 {$R *.DFM}
 

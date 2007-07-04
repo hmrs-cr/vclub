@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.10 2007/06/29 21:34:03 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.12 2007/07/03 18:32:01 ranametal Exp $ }
 
 interface
 
@@ -343,7 +343,7 @@ implementation
 uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      HMConsts, UCopia, ComCtrls, CommCtrl, UClientesVistaForm, UPeliculasVistaForm,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
-  UClientesAdicional, UCobrar, UDuplicateEntry;
+  UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries;
 
 {$R *.DFM}
 
@@ -1857,7 +1857,6 @@ function TModulo.TodalDeudosos: Double;
 var
   SavePos: TBookmark;
 begin
-  { TODO : Revisar esto }
   Result := 0.0;
   SavePos := qryDeudosos.GetBookmark;
   qryDeudosos.DisableControls;

@@ -18,7 +18,7 @@ unit PrintDBGrid;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: PrintDBGrid.pas,v 1.1 2007/06/20 23:05:39 ranametal Exp $ }
+{ $Id: PrintDBGrid.pas,v 1.2 2007/06/29 21:34:03 ranametal Exp $ }
 
 interface
 
@@ -105,8 +105,8 @@ procedure RegisterPrintClass(PrintDBGridClass: TPrintDBGridClass);
 procedure UnregisterPrintClass(PrintDBGridClass: TPrintDBGridClass);
 implementation
 uses
-  HMUtils, HMConsts, ShellAPI, VClubConsts, UPrintProgressGUI, HMRegistry,
-  UOpciones, UModulo;
+  HMUtils, HMConsts, ShellAPI, VClubConsts, HMRegistry,
+  UOpciones, UModulo, UProgressGUI;
 
 procedure PrintGrid(Grid: TDBGrid; const ATitle: string);
 var

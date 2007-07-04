@@ -20,7 +20,7 @@ unit UYaVistas;
 
 { Muestra las peliculas vistas por el cliente o los clientes que han visto la pelicula }
 
-{ $Id: UYaVistas.pas,v 1.2 2006/07/10 22:51:40 ranametal Exp $ }
+{ $Id: UYaVistas.pas,v 1.1 2007/06/20 23:05:34 ranametal Exp $ }
 
 interface
 
@@ -90,7 +90,7 @@ procedure ShowVistas(ShowVistasKind: TShowVistasKind);
 implementation
 
 uses UModulo, HMConsts, HMUtils, UEditPelicula, UEditCliente, UPrinsipal,
-  UOpciones, HMRegistry, PrintDBGrid;
+  UOpciones, HMRegistry, PrintDBGrid, SQLQueries;
 
 {$R *.DFM}
 
