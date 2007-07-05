@@ -128,7 +128,6 @@ function FileOperation(const From, _To: String; const Operation: UINT; const
   Flags: FILEOP_FLAGS = 0): Boolean;
 
 function ShellIconIndex(const FileName: String): Integer;
-procedure ParseCommandLine(const CommandLine: string = '');
 procedure FixXPToolBarButtons(Component: TComponent);
 
 procedure WriteSystemInfo(const FileName: string);
@@ -663,36 +662,7 @@ begin
       end;
   end;
 end;
-procedure ParseCommandLine(const CommandLine: string = '');
-// Busca si hay archivo SQL que ejecutar y lo ejecuta si lo hay.
 
-// Si el parametro CommandLine es pasado lo analiza esperando un parametro por
-// linea de lo contrario analiza la linea de comandos actual usando la funcion ParamStr()
-var
-  C: Integer;
-begin
-  if CommandLine <> '' then
-  begin
-    with TStringList.Create do
-    try
-      Text := CommandLine;
-      for C := 0 to Count - 1 do
-        if (Strings[C] = '/SQL') and (C + 1 < Count) and (VC2MainForm <> nil) then
-        begin
-          VC2MainForm.CargarConsulta(Strings[C + 1]);
-          Break;
-        end;
-    finally
-      Free;
-    end
-  end else
-    for C := 1 to ParamCount do
-      if (ParamStr(C) = '/SQL') and (C + 1 <= ParamCount) and (VC2MainForm <> nil) then
-      begin
-        VC2MainForm.CargarConsulta(ParamStr(C + 1));
-        Break;
-      end;
-end;
 
 function ShellIconIndex(const FileName: String): Integer;
 var
@@ -1444,6 +1414,8 @@ try
   if DirectoryExists(VClubTempDir) then
   begin
     BorrarArchivos(VClubTempDir);
+    BorrarArchivos(VClubTempDir + '\images');
+    RMDir(VClubTempDir + '\images');
     DeleteFile(VClubTempDir + '.tmp');
     RMDir(VClubTempDir);
   end;

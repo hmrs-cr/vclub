@@ -58,11 +58,17 @@ type
     function GetStartDate: TDate;
   public
     constructor Create(AComponent: TComponent); override;
+    procedure TabSheetActivated(Sender: TObject);
   end;
 
+var
+  EstadisticasSec: TTabSheet = nil;
+
+procedure AddEstadisticasInfoTabSheet;
 implementation
 
-uses UModulo, HMConsts, HMUtils, UPrinsipal, JPEG, SQLQueries;
+uses
+  UModulo, HMConsts, HMUtils, UPrinsipal, JPEG, SQLQueries, HMRegistry;
 
 {$R *.DFM}
 
@@ -72,6 +78,21 @@ const
   mlMeses = 2;
   mlAnos = 3;
 
+procedure AddEstadisticasInfoTabSheet;
+begin
+  if EstadisticasSec <> nil then
+    Exit;
+  if Reg.ReadBool(SStatics, True) then
+  begin
+    EstadisticasSec := VC2MainForm.AddInfoTab(SEstadisticas);
+    with TEstadisticasFrm.Create(VC2MainForm) do
+    begin
+      Parent := EstadisticasSec;
+      TVCInfoTabSheet(EstadisticasSec).OnTabActivated := TabSheetActivated;
+    end;
+  end;
+end;
+
 constructor TEstadisticasFrm.Create(AComponent: TComponent);
 begin
   inherited Create(AComponent);
@@ -80,8 +101,6 @@ begin
     qryPeliculas.BeforeOpen := Modulo.DataSetBeforeOpen;
     ClientesMetricLst.ItemIndex := mlDias;
     PeliculasMetricLst.ItemIndex := mlDias;
-    ClientesUpdateQuery(nil);
-    PeliculasUpdateQuery(nil);
     FixXPToolBarButtons(Self);
   except
     Application.HandleException(Self);
@@ -129,6 +148,9 @@ var
   C: Integer;
   Articulo: string;
 begin
+  if not qryClientes.Active then
+    Exit;
+    
   ClientesSeries.Clear;
   if ClientesMetricLst.ItemIndex = mlSemanas then
     Articulo := SArtFem
@@ -201,6 +223,9 @@ var
   C: Integer;
   Articulo: string;
 begin
+  if not qryPeliculas.Active then
+    Exit;
+    
   PeliculasSeries.Clear;
   if PeliculasMetricLst.ItemIndex = mlSemanas then
     Articulo := SArtFem
@@ -221,5 +246,13 @@ begin
   end;
 end;
 
+
+procedure TEstadisticasFrm.TabSheetActivated(Sender: TObject);
+begin
+  if not qryClientes.Active then
+    ClientesUpdateQuery(nil);
+  if not qryPeliculas.Active then
+    PeliculasUpdateQuery(nil);
+end;
 
 end.

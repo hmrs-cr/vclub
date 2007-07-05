@@ -19,7 +19,7 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config.inc,v 1.1 2007/06/20 23:05:37 ranametal Exp $ }
+{ $Id: Config.inc,v 1.2 2007/07/05 00:36:58 ranametal Exp $ }
 
 
 // Para compilar ELIMINAR LA SIGUIE LINEA:
@@ -68,6 +68,7 @@
 {$ENDIF}
 
 {$DEFINE VCLUB_USE_ESTADISTICAS}
+{$DEFINE VCLUB_USE_ADVANCED_SQL}
 
 // Si VCLUB_USE_SUPERUSER está definido el usuario con carned ###SUPER*USER###
 // tendra todas las peliculas de cortesia

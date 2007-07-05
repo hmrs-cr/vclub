@@ -31,12 +31,22 @@ uses
   HMUtils, ComCtrls, ToolWin, ExtCtrls, DBCtrls, ImgList, StdCtrls,
   UClientesVistaRegilla, UClientesVistaForm, UPeliculasVistaRegilla,
   UPeliculasVistaForm, EditGrd, Menus, DBGrids, Grids, Db, ZDataSet,
-  JPEG, ActnList,{$IFDEF VCLUB_USE_SYNEDIT}SynEditHighlighter, SynEdit,{$ENDIF}
-  Buttons, HMDBGrid, VClubConsts, ZAbstractRODataset,
+  JPEG, ActnList, Buttons, HMDBGrid, VClubConsts, ZAbstractRODataset,
   ZAbstractDataset;
 
 type
   TVista = (vNinguna, vForm, vGrid);
+
+  TVCInfoTabSheet = class(TTabSheet)
+  private
+    FOnTabActivated: TNotifyEvent;
+    FOnUpdateHint: TNotifyEvent;
+  public
+    property OnTabActivated: TNotifyEvent read FOnTabActivated write FOnTabActivated;
+    property OnUpdateHint: TNotifyEvent read FOnUpdateHint write FOnUpdateHint;
+    procedure DoOnTabActivated;
+    procedure DoOnUpdateHint;
+  end;
 
   TVC2MainForm = class(TForm)
     PagControl: TPageControl;
@@ -88,22 +98,6 @@ type
     AlquiladasFecha1: TDateTimePicker;
     AlquiladasGrd: THMDBGrid;
     YaVistasBtn: TButton;
-    ConsultaSec: TTabSheet;
-    ConsultaHerBar: TToolBar;
-    ToolButton14: TToolButton;
-    Splitter3: TSplitter;
-    ToolButton15: TToolButton;
-    ToolButton16: TToolButton;
-    ToolButton17: TToolButton;
-    qryConsulta: TZQuery;
-    dsConsulta: TDataSource;
-    ToolButton18: TToolButton;
-    ConsultaGrd: THMDBGrid;
-    ToolButton19: TToolButton;
-    GuardarSqlDlg: TSaveDialog;
-    AbrirDlg: TOpenDialog;
-    ToolButton12: TToolButton;
-    SQLLbl: TStaticText;
     Panel1: TPanel;
     IngresosLbl: TStaticText;
     BuscarPeliculaEdt: TEdit;
@@ -126,7 +120,6 @@ type
     ToolButton29: TToolButton;
     ToolButton30: TToolButton;
     ToolButton31: TToolButton;
-    ToolButton13: TToolButton;
     ShowWinCommmand: TAction;
     QuitarPeliculaCommand: TAction;
     CobrarCommand: TAction;
@@ -171,7 +164,6 @@ type
     MantenimientoCmd: TAction;
     N16: TMenuItem;
     Mantenimiento1: TMenuItem;
-    MRUPopup: TPopupMenu;
     ToolButton8: TToolButton;
     BorrarIngresosCmd: TAction;
     Copiarpida1: TMenuItem;
@@ -290,14 +282,6 @@ type
     procedure InfoPagCtrlChange(Sender: TObject);
     procedure TryBuscarRegistro(Sender: TObject; var Key: Word;
       Shift: TShiftState);
-    procedure EjecutarConsulta(Sender: TObject);
-    procedure nuevaConsulta(Sender: TObject);
-    procedure AbrirConsulta(Sender: TObject);
-    procedure GuardarConsulta(Sender: TObject);
-    procedure qryConsultaAfterOpen(DataSet: TDataSet);
-    procedure SQLEdtChange(Sender: TObject);
-    procedure qryConsultaBeforeOpen(DataSet: TDataSet);
-    procedure ConsultaGrdDblClick(Sender: TObject);
     procedure PeliculasValorKeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
     procedure PeliculasValorChange(Sender: TObject);
@@ -345,7 +329,6 @@ type
     procedure ActualizarCmdUpdate(Sender: TObject);
     procedure AnularCmdExecute(Sender: TObject);
     procedure MantenimientoCmdExecute(Sender: TObject);
-    procedure MRUItemClick(Sender: TObject);
     procedure BorrarIngresosCmdExecute(Sender: TObject);
     procedure FastCopyCmdExecute(Sender: TObject);
     procedure Opcionesdeseguridad1Click(Sender: TObject);
@@ -399,19 +382,9 @@ type
       Shift: TShiftState);
   private
     PV, ShowObjDesc: Boolean;
-    ConsultaFile, SQLStatus: String;
     ClientesVistaActual, PeliculasVistaActual: TVista;
     InfoLastPage: TTabSheet;
     AgregarPeliculasFrmVisible: Boolean;
-{$IFDEF VCLUB_USE_ESTADISTICAS}
-    EstadisticasSec: TTabSheet;
-{$ENDIF}
-{$IFDEF VCLUB_USE_SYNEDIT}
-    FSQLErrorLine: Integer;
-    SQLEdt: TSynEdit;
-{$ELSE}
-    SQLEdt: TMemo;
-{$ENDIF}
     MainPagesFocusCtrl: array[0..2] of TWinControl;
     Procedure ClientesCambiarVista(Vista: TVista);
     Procedure PeliculasCambiarVista(Vista: TVista);
@@ -419,22 +392,10 @@ type
     Procedure WMWinIniChange(var Msg: TMessage); message WM_WININICHANGE;
     procedure WMCheckForUpdate(var Msg: TMessage); message HM_CHECK_FOR_UPDATE;
     procedure HMCreateAPF(var Msg: TMessage); message HM_CREATE_APF;
-    Procedure PreguntarSQLCambios;
     Procedure SetTabVisible(Valor: Boolean);
     procedure Bloquear(Contenedor: TWinControl; Bloqueado: Boolean);
     procedure ApplicationException(Sender: TObject; E: Exception);
     procedure ApplicationMessage(var Msg: tagMSG; var Handled: Boolean);
-{$IFDEF VCLUB_USE_SYNEDIT}
-    procedure SQLSetErrorLine(const ALine: Integer; const AToken: string = '');
-    procedure SQLEdtMouseDown(Sender: TObject; Button: TMouseButton;
-      Shift: TShiftState; X, Y: Integer);
-    procedure SQLEdtKeyDown(Sender: TObject; var Key: Word;
-      Shift: TShiftState);
-    procedure SQLEdtSpecialLineColors(Sender: TObject; Line: Integer;
-      var Special: Boolean; var FG, BG: TColor);
-    procedure SQLEdtDropFiles(Sender: TObject; X, Y: Integer;
-      AFiles: TStrings);
-{$ENDIF}
   public
     ClientesVistaRegilla: TClientesVistaRegilla;
     ClientesVistaForm: TClientesVistaForm;
@@ -444,11 +405,10 @@ type
 
     AutoCloseTables: Boolean;
 
+    function AddInfoTab(const aCaption: string = ''): TVCInfoTabSheet;
     procedure ApplicationHint(Sender: TObject =  nil);
     procedure CheckDemoDataCap;
-    procedure CargarConsulta(Const FileName: String);
     procedure UpdStd(const S: String);
-    procedure AddToMRU(const FileName: String);
     function EsClienteActualMoroso: Boolean;
     function EsClienteActualAltamenteMoroso: Boolean;
     function EsClienteActualDeudoso: Boolean;
@@ -468,6 +428,7 @@ const
    STabStyle = 'Opciones|TabStyle';
    STabPos = 'Opciones|TabPos';
    SStatics = 'Opciones|UseStatics';
+   SConsultaSQL = 'Opciones|UseConsultaSQL';
 
 var
   VC2MainForm: TVC2MainForm;
@@ -477,12 +438,11 @@ procedure InitApplicationTitle;
 implementation
 
 uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
-  HMConsts, {$IFDEF VCLUB_USE_SYNEDIT}SynEditTypes, SynHighlighterBDESQL, {$ENDIF}
-  ShellAPI, UAboutBox,UBorrarIngresos, UWaitFrm, IniFiles, MD5,
+  HMConsts,  ShellAPI, UAboutBox,UBorrarIngresos, UWaitFrm, IniFiles, MD5,
   UEditPelicula, UEditCliente, XOpciones, PermUtils, URestore,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
   ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB,
-  Math, SQLQueries;
+  Math, SQLQueries {$IFDEF VCLUB_USE_ADVANCED_SQL}, UConsultaSQL{$ENDIF};
 
 {$R *.DFM}
 
@@ -722,6 +682,23 @@ begin
   ApplicationRunning := True;
 end;
 
+{ TVCInfoTabSheet }
+
+procedure TVCInfoTabSheet.DoOnTabActivated;
+begin
+  if Assigned(FOnTabActivated) then
+    FOnTabActivated(Self);
+end;
+
+
+procedure TVCInfoTabSheet.DoOnUpdateHint;
+begin
+  if Assigned(FOnUpdateHint) then
+    FOnUpdateHint(Self);
+end;
+
+{ TVC2MainForm }
+
 Procedure TVC2MainForm.CheckDemoDataCap;
 begin
   if DemoData and (not TextoEn(SDemoData, Caption)) then
@@ -822,6 +799,8 @@ begin
   if not Assigned(Application.OnException) then
     Application.OnException := ApplicationException;
 
+  Cerrando := False;
+  
   Imagenes.GetResource(rtBitmap, 'TOOLIMAGES', 16, [], clFuchsia);
   Application.OnHint := ApplicationHint;
   Application.OnMessage := ApplicationMessage;
@@ -830,32 +809,6 @@ begin
   AlquiladasFecha2.Date := AlquiladasFecha1.Date;
   ContaFecha1.Date := Date;
   ContaFecha2.Date := ContaFecha1.Date;
-
-  SQLEdt := {$IFDEF VCLUB_USE_SYNEDIT}TSynEdit{$ELSE}TMemo{$ENDIF}.Create(Self);
-
-  SQLEdt.Parent := ConsultaSec;
-  SQLEdt.Align := alTop;
-  SQLEdt.Height := 150;
-  SQLEdt.Modified := False;
-  Cerrando := False;
-
-{$IFDEF VCLUB_USE_SYNEDIT}
-  SQLEdt.Highlighter := TSynHighlighterBDESQL.Create(Self);
-  SQLEdt.OnSpecialLineColors :=  SQLEdtSpecialLineColors;
-  SQLEdt.Options := SQLEdt.Options + [eoDropFiles];
-  SQLEdt.OnDropFiles := SQLEdtDropFiles;
-  SQLEdt.OnMouseDown := SQLEdtMouseDown;
-  SQLEdt.OnKeyDown := SQLEdtKeyDown;
-  SQLEdt.Gutter.Width := 15;
-  SQLEdt.RightEdge := 0;
-{$ELSE}
-  SQLEdt.Font.Name := 'Courier New';
-  SQLEdt.Font.Size := 10;
-{$ENDIF}
-
-  // Esto asegura que la barra de herramientas estará donde debe.
-  ConsultaHerBar.Top := -1;
-
 
   PeliculasIndex.Clear;
   AddFieldListToStringList(Modulo.tblPeliculas, PeliculasIndex.Items, 10);
@@ -876,7 +829,6 @@ begin
   ClientesCampos.ItemIndex := 0;
 
 
-  SQLStatus := SNoConsulta;
   PV := True;
   CrearAPF;
   PostMessage(Handle, HM_CREATE_APF, 0, 0);
@@ -941,7 +893,6 @@ begin
     EstadoBar.Visible := ReadBool(SEstBarVis, EstadoBar.Visible);
     ShowObjDesc := ReadBool(SShowObjDesc, True);
     SetTabVisible(ReadBool(STabVisible, True));
-    try ReadMRU(MRUPopup.Items); except end;
 
     TmpBmp := TBitmap.Create;
     try
@@ -1002,18 +953,6 @@ begin
   end;
 {$ENDIF}
 
-{$IFDEF VCLUB_USE_ESTADISTICAS}
-  if Reg.ReadBool(SStatics, True) then
-  begin
-    EstadisticasSec := TTabSheet.Create(Self);
-    EstadisticasSec.PageControl := InfoPagCtrl;
-    EstadisticasSec.PageIndex := ConsultaSec.PageIndex;
-    EstadisticasSec.Caption := SEstadisticas;
-    with TEstadisticasFrm.Create(Self) do
-      Parent := EstadisticasSec;
-  end;
-{$ENDIF}
-
   // Se cargan las configuraciones de las DBGrids
   LoadGridFromReg(AlquiladasGrd);
 
@@ -1059,9 +998,6 @@ begin
     Buscaractualizacin1.Enabled := False;
   end;
 
-  if IsWin95 then
-    ToolButton17.Style := tbsButton;
-
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
 end;
 
@@ -1103,7 +1039,6 @@ procedure TVC2MainForm.FormDestroy(Sender: TObject);
         WriteInteger(SWinX2, Width);
         WriteInteger(SWinY2, Height);
       end;
-      WriteMRU(MRUPopup.Items);
     end;
   end;
 
@@ -1160,6 +1095,8 @@ Begin
 end;
 
 procedure TVC2MainForm.ApplicationHint(Sender: TObject = nil);
+var
+  C: Integer;
 begin
   if Modulo.Cerrando then Exit;
 
@@ -1281,19 +1218,15 @@ begin
       end else
         EstadoBar.SimpleText := SNoActiva;
     end else
-    if InfoPagCtrl.ActivePage = ConsultaSec then
     Begin
-      EstadoBar.SimplePanel := True;
-       with qryConsulta do
-       if Active then
-          EstadoBar.SimpleText :=  Format(SCampReg, [FieldCount, RecordCount])
-        else
-          Begin
-            EstadoBar.SimpleText := SQLStatus;
-            SQLLbl.Caption := SQLStatus;
-          end;
-    end else
-      EstadoBar.Panels[0].Text := '';
+      for C := 0 to InfoPagCtrl.PageCount - 1 do
+      if (InfoPagCtrl.ActivePage = InfoPagCtrl.Pages[C]) and
+       (InfoPagCtrl.Pages[C] is TVCInfoTabSheet) then
+       begin
+         TVCInfoTabSheet(InfoPagCtrl.Pages[C]).DoOnUpdateHint;
+         Break;
+       end;
+    end ;
   end;
 end;
 
@@ -1311,7 +1244,6 @@ begin
     Modulo.LockAllFields(False);
   end  else
     Modooperador1.Click;
-  ParseCommandLine();
 end;
 
 function DataSetLocateComboBox(DataSet: TDataSet; ComboBox: TComboBox;
@@ -1382,6 +1314,12 @@ begin
     end else
     if PagControl.ActivePage = InformacionSec then
     Begin
+{$IFDEF VCLUB_USE_ESTADISTICAS}
+      AddEstadisticasInfoTabSheet;
+{$ENDIF}
+{$IFDEF VCLUB_USE_ADVANCED_SQL}
+      AddConsultaSQLInfoTabSheet;
+{$ENDIF}
       InfoPagCtrlChange(InfoPagCtrl);
     end;
   end;
@@ -1602,7 +1540,10 @@ begin
   CanClose := Modulo.DSGuardarCambios(DS);
   if CanClose then
   Begin
-    PreguntarSQLCambios;
+{$IFDEF VCLUB_USE_ADVANCED_SQL}
+    if ConsultaSQLFrm <> nil then
+      ConsultaSQLFrm.PreguntarSQLCambios;
+{$ENDIF}
     FreeAPF;
     Screen.Cursor := crHourGlass;
     Enabled := False;
@@ -1731,6 +1672,8 @@ begin
 end;
 
 procedure TVC2MainForm.InfoPagCtrlChange(Sender: TObject);
+var
+  C: Integer;
 begin
   Application.ProcessMessages;
   with Modulo do
@@ -1756,8 +1699,15 @@ begin
     ContaFiltByClientChkClick(nil);
     ContaFiltByDateChkClick(nil);
   end else
-  if InfoPagCtrl.ActivePage = ConsultaSec then
-    SQLEdt.SetFocus;
+  begin
+    for C := 0 to InfoPagCtrl.PageCount - 1 do
+      if (InfoPagCtrl.ActivePage = InfoPagCtrl.Pages[C]) and
+       (InfoPagCtrl.Pages[C] is TVCInfoTabSheet) then
+       begin
+         TVCInfoTabSheet(InfoPagCtrl.Pages[C]).DoOnTabActivated;
+         Break;
+       end;
+  end;
   ApplicationHint;
 end;
 
@@ -1794,195 +1744,6 @@ begin
       PagControlChange(PagControl);
     end;
   end;
-end;
-
-procedure TVC2MainForm.EjecutarConsulta(Sender: TObject);
-
-  procedure ShowError(E: Exception);
-{$IFDEF VCLUB_USE_SYNEDIT}
-    function GetErrorLine: Integer;
-    var
-      S: String;
-    resourcestring
-      SErrorLine = 'Line Number:';
-    begin
-      S := Trim(Copy(E.Message, Pos(SErrorLine, E.Message) + Length(SErrorLine), MAXINT));
-      Result := StrToIntDef(S, 0);
-    end;
-
-    function GetToken: String;
-    var
-      PStr, P: PChar;
-      C: Integer;
-    resourcestring
-      SToken = 'Token:';
-    begin
-      PStr := PChar(Trim(Copy(E.Message, Pos(SToken, E.Message) + Length(SToken), MAXINT)));
-      P := PStr;
-      C := 0;
-      while not (P^ in [#0..#32]) do
-      begin
-        Inc(P);
-        Inc(C);
-      end;
-      SetString(Result, PStr, C);
-    end;
-{$ENDIF}
-  begin
-    SQLStatus := E.Message;
-    MessageBeep(MB_ICONERROR);
-{$IFDEF VCLUB_USE_SYNEDIT}
-    SQLSetErrorLine(GetErrorLine, GetToken);
-{$ENDIF}
-  end;
-
-  procedure CheckSequirityData;
-  // Busca palabras clabe que alterarian la base de datos como
-  // CREATE, DROP, DELETE ...
-  type
-    TKeyWordSet = set of (ksDangerous, ksAdmin);
-
-  const
-    DangerousKeys = 'CREATE'#13'ALTER'#13'DROP'#13'DELETE'#13;
-    AdminKeys = 'INSERT'#13'UPDATE'#13 + DangerousKeys;
-    NoResultKeys = AdminKeys;
-
-    function HaveWord(List: string): Boolean;
-    // Una manera lenta e inficente pero funciona :)
-    var
-      C: Integer;
-      Txt: String;
-    begin
-      Result := True;
-      with TStringList.Create do
-      try
-        Text := List;
-        Txt := UpperCase(SQLEdt.Text);
-        for C := 0 to Count - 1 do
-          if Pos(Strings[C], Txt) > 0 then
-            Exit;
-      finally
-        Free;
-      end;
-      Result := False;
-    end;
-
-  begin
-    if HaveWord(AdminKeys) then
-      CheckIfAdmin;
-    if HaveWord(DangerousKeys) and (PreguntaDlg(SDangerSQL, mbPreguntaDefBtn2) = mrNo) then
-      Abort;
-  end;
-
-begin
-  CheckSequirityData;
-
-  Screen.Cursor := crHourGlass;
-  try
-{$IFDEF VCLUB_USE_SYNEDIT}
-    SQLSetErrorLine(0);
-{$ENDIF}
-    qryConsulta.Close;
-    qryConsulta.SQL.Text := SQLEdt.Text;
-    qryConsulta.ReadOnly := not EsAdministrador;
-    try
-      qryConsulta.Open;
-      { Si el resultado no tiene campos quiere decir que fue una consulta
-        sin resultados (CREATE, ALTER, DROP, etc) por lo tanto no es nesesario
-        mostrar el DBGrid }
-      if qryConsulta.FieldCount = 0 then
-      begin
-        SQLStatus := SExecSQLDone;
-        MessageBeep(MB_ICONINFORMATION);
-        qryConsulta.Close;
-      end;
-    except
-      on E1: Exception do
-      begin
-        ShowError(E1);
-      end;
-    end;
-  finally
-    Screen.Cursor := crDefault;
-    ConsultaGrd.Visible := qryConsulta.Active;
-    SQLLbl.Visible := not ConsultaGrd.Visible;
-    Application.Hint := '';
-    ApplicationHint;
-  end;
-end;
-
-Procedure TVC2MainForm.PreguntarSQLCambios;
-Begin
-  if SQLEdt.Modified then
-  Begin
-    SQLEdt.Show;
-    Case PreguntaDlg(SGuardarQry, mbPreguntaCancelar) of
-      mrYes: GuardarConsulta(nil);
-      mrNo: { NADA };
-      mrCancel: Abort;
-    end;
-  end;
-end;
-
-procedure TVC2MainForm.NuevaConsulta(Sender: TObject);
-begin
-  PreguntarSQLCambios;
-  SQLEdt.Lines.Clear;
-  ConsultaFile := '';
-  qryConsulta.Close;
-  qryConsulta.SQL.Clear;
-  qryConsultaAfterOpen(nil);
-  SQLEdt.Modified := False;
-  SQLStatus := SNoConsulta;
-{$IFDEF VCLUB_USE_SYNEDIT}
-  SQLSetErrorLine(0);
-{$ENDIF}  
-end;
-
-procedure TVC2MainForm.AbrirConsulta(Sender: TObject);
-begin
-  AbrirDlg.InitialDir := ExtractFilePath(ParamStr(0)) + 'Consultas';
-  if AbrirDlg.Execute then
-    CargarConsulta(AbrirDlg.FileName);
-end;
-
-procedure TVC2MainForm.GuardarConsulta(Sender: TObject);
-begin
- GuardarSqlDlg.InitialDir := ExtractFilePath(ParamStr(0)) + 'Consultas';
- if ConsultaFile <> '' then
- begin
-   SQLEdt.Lines.SaveToFile(ConsultaFile);
-   SQLEdt.Modified := False;
- end else
- if GuardarSqlDlg.Execute then
- Begin
-   ConsultaFile := GuardarSqlDlg.FileName;
-   SQLEdt.Lines.SaveToFile(ConsultaFile);
-   SQLEdt.Modified := False;
- end else Abort;
-end;
-
-procedure TVC2MainForm.qryConsultaAfterOpen(DataSet: TDataSet);
-begin
-  ConsultaGrd.Visible := qryConsulta.Active;
-  SQLLbl.Visible := not ConsultaGrd.Visible;
-end;
-
-procedure TVC2MainForm.SQLEdtChange(Sender: TObject);
-begin
-    SQLEdt.Modified := True;
-end;
-
-procedure TVC2MainForm.qryConsultaBeforeOpen(DataSet: TDataSet);
-begin
-  Modulo.DataSetBeforeOpen(qryConsulta);
-  ConsultaGrd.Columns.Clear;
-end;
-
-procedure TVC2MainForm.ConsultaGrdDblClick(Sender: TObject);
-begin
-  if ConsultaGrd.SelectedField is TMemoField then
-    VerMemo(ConsultaGrd.SelectedField);
 end;
 
 procedure TVC2MainForm.PeliculasValorKeyDown(Sender: TObject;
@@ -2078,10 +1839,8 @@ procedure TVC2MainForm.OpGridCommandExecute(Sender: TObject);
       Result := AlquiladasGrd
     else if InfoPagCtrl.ActivePage = IngresosSec then
       Result := IngresosGrd
-    else if InfoPagCtrl.ActivePage = DeudasSec then
-      Result := DeudososGrd
-    else
-      Result := ConsultaGrd;
+    else 
+      Result := DeudososGrd;
   end;
 
 begin
@@ -2100,8 +1859,7 @@ procedure TVC2MainForm.OpGridCommandUpdate(Sender: TObject);
     Result := (InfoPagCtrl.ActivePage = MorososSec) or
       (InfoPagCtrl.ActivePage = AlquiladasSec) or
       (InfoPagCtrl.ActivePage = IngresosSec) or
-      (InfoPagCtrl.ActivePage = DeudasSec) or
-      ((InfoPagCtrl.ActivePage = ConsultaSec) and qryConsulta.Active);
+      (InfoPagCtrl.ActivePage = DeudasSec);
   end;
 
 begin
@@ -2178,10 +1936,6 @@ begin
       end else
         S := Format(sIngresosCliente, [Caption, GetClienteByCarned(CarnedClienteEdt.Text)]);
       PrintGrid(IngresosGrd, S);
-    end else
-    if InfoPagCtrl.ActivePage = ConsultaSec then
-    Begin
-      PrintGrid(ConsultaGrd, Format(SLConsulta, [Caption]));
     end else
     if InfoPagCtrl.ActivePage = DeudasSec then
     begin
@@ -2332,89 +2086,6 @@ begin
   if MemoFrm <> nil then
     FreeAndNil(MemoFrm);
 end;
-
-procedure TVC2MainForm.CargarConsulta(Const FileName: String);
-begin
-  SQLEdt.Show;
-  PreguntarSQLCambios;
-  Application.ProcessMessages;
-  Screen.Cursor := crHourGlass;
-  UpdStd(SCargandoSQL);
-  try
-    ConsultaFile := FileName;
-    SQLEdt.Lines.LoadFromFile(ConsultaFile);
-    if Reg.ReadBool('Opciones|RunQueryOnLoad', False) then
-      EjecutarConsulta(nil);
-    SQLEdt.Modified := False;
-    AddToMRU(FileName);
-  finally
-    Screen.Cursor := crDefault;
-    UpdStd('');
-  end;
-end;
-
-
-{$IFDEF VCLUB_USE_SYNEDIT}
-procedure TVC2MainForm.SQLSetErrorLine(const ALine: Integer; const AToken: string = '');
-
-  function GetTokenPos: Integer;
-  begin
-    Result := Pos(AToken, SQLEdt.Lines[ALine - 1]);
-  end;
-
-begin
-  if FSQLErrorLine > 0 then
-    SQLEdt.InvalidateLine (FSQLErrorLine);
-  FSQLErrorLine := ALine;
-  if FSQLErrorLine > 0 then
-  begin
-    SQLEdt.CaretY := FSQLErrorLine;
-    SQLEdt.CaretX := GetTokenPos;
-    if GetTokenPos > 0 then
-    begin
-      SQLEdt.BlockBegin := {$IFDEF VCLUB_NEW_SYNEDIT}TBufferCoord{$ENDIF}(Point(SQLEdt.CaretX, SQLEdt.CaretY));
-      SQLEdt.BlockEnd := {$IFDEF VCLUB_NEW_SYNEDIT}TBufferCoord{$ENDIF}(Point(SQLEdt.CaretX + Length(AToken), SQLEdt.CaretY));
-      FSQLErrorLine := 0;
-    end;
-{$IFDEF VCLUB_NEW_SYNEDIT}
-    SQLEdt.EnsureCursorPosVisibleEx(True);
-{$ELSE}
-    SQLEdt.EnsureCursorPosVisible{Ex(True)};
-{$ENDIF}
-    SQLEdt.InvalidateLine (FSQLErrorLine);
-  end;
-end;
-
-procedure TVC2MainForm.SQLEdtMouseDown(Sender: TObject;
-  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  SQLSetErrorLine(0);
-end;
-
-procedure TVC2MainForm.SQLEdtKeyDown(Sender: TObject; var Key: Word;
-  Shift: TShiftState);
-begin
-  SQLSetErrorLine(0);
-end;
-
-procedure TVC2MainForm.SQLEdtSpecialLineColors(Sender: TObject;
-  Line: Integer; var Special: Boolean; var FG, BG: TColor);
-begin
-  if (FSQLErrorLine > 0) and (FSQLErrorLine = Line) then
-  begin
-    Special := True;
-    FG := clWhite;
-    BG := clMaroon;
-  end;
-end;
-
-procedure TVC2MainForm.SQLEdtDropFiles(Sender: TObject; X, Y: Integer;
-  AFiles: TStrings);
-begin
-  if AFiles.Count > 0 then
-    CargarConsulta(AFiles[0]);
-end;
-{$ENDIF}
 
 procedure TVC2MainForm.WMWinIniChange(var Msg: TMessage);
 
@@ -2778,32 +2449,6 @@ begin
   end;
 end;
 
-
-procedure TVC2MainForm.AddToMRU(const FileName: String);
-var
-  C: Integer;
-  Item: TMenuItem;
-begin
-  C := 0;
-  while C < MRUPopup.Items.Count do
-  begin
-    if SameText(MRUPopup.Items[C].Caption, FileName) then
-      MRUPopup.Items.Delete(C)
-    else
-      Inc(C);
-  end;
-  Item := TMenuItem.Create(MRUPopup);
-  Item.Caption := FileName;
-  Item.OnClick := MRUItemClick;
-  MRUPopup.Items.Insert(0, Item);
-  while MRUPopup.Items.Count > MaxMRU do
-    MRUPopup.Items.Delete(MRUPopup.Items.Count-1);
-end;
-
-procedure TVC2MainForm.MRUItemClick(Sender: TObject);
-begin
-  CargarConsulta(TMenuItem(Sender).Caption);
-end;
 
 procedure TVC2MainForm.BorrarIngresosCmdExecute(Sender: TObject);
 begin
@@ -3169,9 +2814,9 @@ end;
 
 procedure TVC2MainForm.PrintCommandUpdate(Sender: TObject);
 begin
-  if (PagControl.ActivePage = InformacionSec) and (InfoPagCtrl.ActivePage = ConsultaSec) then
-    PrintCommand.Enabled := qryConsulta.Active
-  else
+//  if (PagControl.ActivePage = InformacionSec) and (InfoPagCtrl.ActivePage = ConsultaSec) then
+   // PrintCommand.Enabled := qryConsulta.Active
+  //else
     PrintCommand.Enabled := True;
 end;
 
@@ -3428,6 +3073,13 @@ begin
     PeliAlqJumpItem.Click;
     Abort;
   end;
+end;
+
+function TVC2MainForm.AddInfoTab(const aCaption: string = ''): TVCInfoTabSheet;
+begin
+  Result := TVCInfoTabSheet.Create(Self);
+  Result.PageControl := InfoPagCtrl;
+  Result.Caption := aCaption;
 end;
 
 initialization

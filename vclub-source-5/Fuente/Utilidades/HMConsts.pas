@@ -243,6 +243,8 @@ resourcestring
   SEstadisticas = 'Estadísticas';
 {$ENDIF}
 
+  SconsultaSQL = 'Consulta avanzada SQL';
+
   SRecrearDB = 'ATENCION: al reconstruir la base de datos perderá TODOS los datos. ' +
     'Haga una copia de seguridad antes de reconstruir la base de datos y restáurela ' +
     'al terminar de reconstruirla.'+ sLineBreak + sLineBreak +'Confirme que desea continuar:';

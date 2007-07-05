@@ -143,7 +143,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista para la b'#250'squeda'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -171,10 +171,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarClientes
@@ -478,7 +478,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -505,10 +505,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -1138,7 +1138,7 @@ object VC2MainForm: TVC2MainForm
               Left = 282
               Top = 0
               Width = 16
-              Height = 17
+              Height = 22
               Caption = ' a '
               TabOrder = 2
             end
@@ -1269,8 +1269,8 @@ object VC2MainForm: TVC2MainForm
             object IngresosLbl: TStaticText
               Left = 3
               Top = 3
-              Width = 4
-              Height = 4
+              Width = 770
+              Height = 22
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -1279,123 +1279,6 @@ object VC2MainForm: TVC2MainForm
               Font.Style = [fsBold]
               ParentFont = False
               TabOrder = 0
-            end
-          end
-        end
-        object ConsultaSec: TTabSheet
-          Caption = 'Consulta avanzada'
-          ImageIndex = 3
-          object Splitter3: TSplitter
-            Left = 0
-            Top = 28
-            Width = 776
-            Height = 3
-            Cursor = crVSplit
-            Align = alTop
-            AutoSnap = False
-            ResizeStyle = rsUpdate
-          end
-          object SQLLbl: TStaticText
-            Left = 0
-            Top = 31
-            Width = 776
-            Height = 411
-            Align = alClient
-            Alignment = taCenter
-            Font.Charset = DEFAULT_CHARSET
-            Font.Color = clWindowText
-            Font.Height = -13
-            Font.Name = 'MS Sans Serif'
-            Font.Style = [fsBold]
-            ParentFont = False
-            TabOrder = 2
-          end
-          object ConsultaGrd: THMDBGrid
-            Left = 0
-            Top = 31
-            Width = 776
-            Height = 411
-            Hint = 'Resultado de la consulta|'
-            Align = alClient
-            DataSource = dsConsulta
-            Font.Charset = DEFAULT_CHARSET
-            Font.Color = clWindowText
-            Font.Height = -11
-            Font.Name = 'MS Sans Serif'
-            Font.Style = []
-            ParentFont = False
-            TabOrder = 1
-            TitleFont.Charset = DEFAULT_CHARSET
-            TitleFont.Color = clWindowText
-            TitleFont.Height = -11
-            TitleFont.Name = 'MS Sans Serif'
-            TitleFont.Style = [fsBold]
-            Visible = False
-            OnDblClick = ConsultaGrdDblClick
-          end
-          object ConsultaHerBar: TToolBar
-            Left = 0
-            Top = 0
-            Width = 776
-            Height = 28
-            AutoSize = True
-            BorderWidth = 1
-            Flat = True
-            Images = Imagenes
-            TabOrder = 0
-            Wrapable = False
-            object ToolButton15: TToolButton
-              Left = 0
-              Top = 0
-              Hint = 'Nueva consulta'
-              ImageIndex = 12
-              OnClick = nuevaConsulta
-            end
-            object ToolButton17: TToolButton
-              Left = 23
-              Top = 0
-              Hint = 'Abrir consulta'
-              DropdownMenu = MRUPopup
-              ImageIndex = 11
-              Style = tbsDropDown
-              OnClick = AbrirConsulta
-            end
-            object ToolButton16: TToolButton
-              Left = 59
-              Top = 0
-              Hint = 'Guardar consulta'
-              ImageIndex = 10
-              OnClick = GuardarConsulta
-            end
-            object ToolButton18: TToolButton
-              Left = 82
-              Top = 0
-              Width = 8
-              ImageIndex = 0
-              Style = tbsSeparator
-            end
-            object ToolButton12: TToolButton
-              Left = 90
-              Top = 0
-              Action = OpGridCommand
-            end
-            object ToolButton13: TToolButton
-              Left = 113
-              Top = 0
-              Action = PrintCommand
-            end
-            object ToolButton14: TToolButton
-              Left = 136
-              Top = 0
-              Width = 9
-              Style = tbsSeparator
-            end
-            object ToolButton19: TToolButton
-              Left = 145
-              Top = 0
-              Hint = 'Ejecutar consulta'
-              ImageIndex = 13
-              OnClick = EjecutarConsulta
             end
           end
         end
@@ -1423,39 +1306,13 @@ object VC2MainForm: TVC2MainForm
     OnResize = EstadoBarResize
   end
   object Imagenes: TImageList
-    Left = 643
+    Left = 603
     Top = 161
-  end
-  object qryConsulta: TZQuery
-    BeforeOpen = qryConsultaBeforeOpen
-    AfterOpen = qryConsultaAfterOpen
-    Params = <>
-    Left = 678
-    Top = 253
-  end
-  object dsConsulta: TDataSource
-    DataSet = qryConsulta
-    Left = 673
-    Top = 161
-  end
-  object GuardarSqlDlg: TSaveDialog
-    DefaultExt = 'vcq'
-    Filter = 'Archivos VClub de consulta (*.vcq)|*.vcq'
-    Options = [ofOverwritePrompt, ofHideReadOnly, ofEnableSizing]
-    Title = 'Guardar consulta'
-    Left = 674
-    Top = 191
-  end
-  object AbrirDlg: TOpenDialog
-    Filter = 'Archivos VClub de consulta|*.vcq'
-    Title = 'Abrir consulta'
-    Left = 644
-    Top = 190
   end
   object ActionList1: TActionList
     Images = Imagenes
-    Left = 645
-    Top = 222
+    Left = 573
+    Top = 158
     object OpGridCommand: TAction
       Caption = 'Opciones de rejilla'
       Hint = 
@@ -1630,8 +1487,8 @@ object VC2MainForm: TVC2MainForm
     end
   end
   object MainMenu: TMainMenu
-    Left = 647
-    Top = 252
+    Left = 543
+    Top = 164
     object Archivo1: TMenuItem
       Caption = 'Archivo'
       SubMenuImages = Imagenes
@@ -1848,15 +1705,10 @@ object VC2MainForm: TVC2MainForm
       end
     end
   end
-  object MRUPopup: TPopupMenu
-    AutoHotkeys = maManual
-    Left = 650
-    Top = 287
-  end
   object AlquiladasPeliculasPopup: TPopupMenu
     OnPopup = AlquiladasPeliculasPopupPopup
-    Left = 680
-    Top = 284
+    Left = 544
+    Top = 196
     object Cambiarfechadedevolucin1: TMenuItem
       Caption = 'Cambiar fecha de devoluci'#243'n'
       OnClick = Cambiarfechadedevolucin1Click
@@ -1880,8 +1732,8 @@ object VC2MainForm: TVC2MainForm
   end
   object AlquiladasClientesPopup: TPopupMenu
     OnPopup = UpdatePopumenu
-    Left = 688
-    Top = 324
+    Left = 584
+    Top = 204
     object ClienteAlqInfoItem: TMenuItem
       Caption = 'Ver informaci'#243'n de cliente'
       Default = True

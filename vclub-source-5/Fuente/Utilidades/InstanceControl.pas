@@ -131,8 +131,6 @@ begin
       RestoreApp;
       CopyDataStruct := PCopyDataStruct(Msg.LParam);
       case CopyDataStruct^.dwData of
-        wmcopySecondInstCmds:
-          ParseCommandLine(GetWMCOPYDataString(CopyDataStruct));
         wmcopyShowRestoreForm:
           ShowRestoreForm(GetWMCOPYDataString(CopyDataStruct));
       end;

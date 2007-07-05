@@ -24,7 +24,7 @@ unit HMRegistry;
   VClub a Linux :)
 }
 
-{ $Id: HMRegistry.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
+{ $Id: HMRegistry.pas,v 1.2 2007/06/21 00:28:56 ranametal Exp $ }
 
 interface
 
@@ -60,8 +60,7 @@ type
     function WriteString(const Name, Value: string): Boolean;
     function WriteFloat(const Name: string; Value: Double): Boolean;
 
-    procedure ReadMRU(Root: TMenuItem);
-    procedure WriteMRU(Root: TMenuItem);
+    
 
     // Lee/escribe la configuración de las DBGrid's
     // Retornan True si la operación fue existosa.
@@ -365,28 +364,6 @@ begin
   except
     Result := False;
   end;    
-end;
-
-procedure THMRegistry.ReadMRU(Root: TMenuItem);
-var
-  C: Integer;
-  S: String;
-begin
-  Root.Clear;
-  for C := MaxMRU - 1 downto 0 do
-  begin
-    S := FIniFile.ReadString('SQLMRU', 'MRU' + IntToStr(C), '');
-    if (S <> '') and FileExists(S) then
-      VC2MainForm.AddToMRU(S);
-  end;
-end;
-
-procedure THMRegistry.WriteMRU(Root: TMenuItem);
-var
-  C: Integer;
-begin
-  for C := 0 to Root.Count - 1 do
-   FIniFile.WriteString('SQLMRU', 'MRU' +  IntToStr(C), Root.Items[C].Caption);
 end;
 
 type
