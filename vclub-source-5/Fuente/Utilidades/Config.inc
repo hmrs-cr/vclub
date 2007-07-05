@@ -19,7 +19,7 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config.inc,v 1.5 2007/06/05 20:08:23 ranametal Exp $ }
+{ $Id: Config.inc,v 1.1 2007/06/20 23:05:37 ranametal Exp $ }
 
 
 // Para compilar ELIMINAR LA SIGUIE LINEA:
@@ -44,7 +44,7 @@
 // http://prdownloads.sourceforge.net/synedit/SynEdit1.0.zip?download esto porque es
 // mas pequeña que las versiones posteriores.). Pero sino tiene SynEdit o sin desea usarlo
 // Debe quitar esta la siguiente línea:
-{x$DEFINE VCLUB_USE_SYNEDIT}
+{$DEFINE VCLUB_USE_SYNEDIT}
 
 {$IFDEF VCLUB_USE_SYNEDIT}
    // Si se usa una version reciente de SynEdit (por ejemplo alguna CVS)

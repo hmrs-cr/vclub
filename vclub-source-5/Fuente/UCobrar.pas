@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.3 2007/06/29 19:27:49 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.4 2007/07/04 01:29:05 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -493,6 +493,40 @@ begin
           qryMultasSinPagarDeudaId.Value := DeudaId;
           qryMultasSinPagarContaId.Value := ContaId;
           MustUpdateqryAlquiladas := True;
+          qryMultasSinPagar.Post;
+
+          { Cuanado se usaba la BDE no era nesesario el "Next" porque la BDE
+            automatica eleminaba el registro al actualizar el valor de la consulta,
+            ZeosDBO no hace esto automaticamente lo que ocasiona que se quede
+            en un ciclo infinito y el programa se "pegue" }
+          Next;
+        end else
+          Next;
+      end;
+    finally
+      EnableControls;
+    end;
+  end;
+
+  { TODO : Revisar por que pasa la "cosa extraña" }
+  { cuando se paga una multa el campo MultaCancelada se cambia a "True"
+    pero al pareser esto debe hacerse 2 veces, parese ¡que es un error en
+    los comnponentes de Zoz o algo asi l aunica solucion ue encontre por el
+    momente es hacer 2 veses el cambio aunque esto sea poco elegante poco eficiente,
+    y my pero muy feo }
+  qryMultasSinPagar.Close;
+  qryMultasSinPagar.Open;
+  with qryMultasSinPagar do
+  begin
+    DisableControls;
+    try
+      First;
+      while not Eof do
+      begin
+        if qryMultasSinPagarMultaSelected.Value then
+        begin
+          EditRec(qryMultasSinPagar);
+          qryMultasSinPagarMultaCancelada.Value := True;
           qryMultasSinPagar.Post;
 
           { Cuanado se usaba la BDE no era nesesario el "Next" porque la BDE
