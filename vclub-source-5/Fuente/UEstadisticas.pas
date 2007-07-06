@@ -16,7 +16,6 @@ type
     TabSheet2: TTabSheet;
     qryClientes: TZQuery;
     qryClientesClienteId: TStringField;
-    qryClientesTotal: TStringField;
     qryClientesClienteNombre: TStringField;
     ToolBar1: TToolBar;
     StaticText3: TStaticText;
@@ -45,8 +44,9 @@ type
     PeliculasSeries: TBarSeries;
     qryPeliculas: TZQuery;
     qryPeliculasPeliculaId: TStringField;
-    qryPeliculasTotal: TStringField;
     qryPeliculasPeliculaTitulo: TStringField;
+    qryPeliculasTotal: TLargeintField;
+    qryClientesTotal: TLargeintField;
     procedure ClientesUpdateQuery(Sender: TObject);
     procedure ClientesUpdateBars(Sender: TObject);
     procedure ToolButton1Click(Sender: TObject);

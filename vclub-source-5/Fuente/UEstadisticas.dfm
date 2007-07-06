@@ -319,9 +319,6 @@ object EstadisticasFrm: TEstadisticasFrm
       FieldName = 'ClienteId'
       Size = 16
     end
-    object qryClientesTotal: TStringField
-      FieldName = 'Total'
-    end
     object qryClientesClienteNombre: TStringField
       FieldKind = fkLookup
       FieldName = 'ClienteNombre'
@@ -331,6 +328,9 @@ object EstadisticasFrm: TEstadisticasFrm
       KeyFields = 'ClienteId'
       Size = 64
       Lookup = True
+    end
+    object qryClientesTotal: TLargeintField
+      FieldName = 'Total'
     end
   end
   object GuardarDlg: TSaveDialog
@@ -348,9 +348,6 @@ object EstadisticasFrm: TEstadisticasFrm
       FieldName = 'PeliculaId'
       Size = 16
     end
-    object qryPeliculasTotal: TStringField
-      FieldName = 'Total'
-    end
     object qryPeliculasPeliculaTitulo: TStringField
       FieldKind = fkLookup
       FieldName = 'PeliculaTitulo'
@@ -360,6 +357,9 @@ object EstadisticasFrm: TEstadisticasFrm
       KeyFields = 'PeliculaId'
       Size = 64
       Lookup = True
+    end
+    object qryPeliculasTotal: TLargeintField
+      FieldName = 'Total'
     end
   end
 end

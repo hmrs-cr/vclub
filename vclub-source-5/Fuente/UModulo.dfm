@@ -582,9 +582,9 @@ object Modulo: TModulo
       Size = 64
       Lookup = True
     end
-    object qryDeudososTotal2: TStringField
+    object qryDeudososTotal: TFloatField
       FieldName = 'Total'
-      Size = 255
+      currency = True
     end
   end
   object dsDeudosos: TDataSource
@@ -680,15 +680,15 @@ object Modulo: TModulo
     Top = 336
   end
   object DBConnection: TZConnection
-    Protocol = 'sqlite-3'
+    Protocol = 'mysql-5'
     HostName = 'localhost'
-    Database = 
-      'H:\Documents and Settings\Yo\Mis documentos\My-vclub-source\Data' +
-      '\default-data.vcdb'
+    Database = 'hmvclub'
     User = 'root'
     Password = 'rana'
+    AutoCommit = False
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
+    BeforeDisconnect = DBConnectionBeforeDisconnect
     Left = 200
     Top = 32
   end

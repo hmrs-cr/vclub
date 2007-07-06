@@ -22,6 +22,10 @@ unit UModulo;
 
 { $Id: UModulo.pas,v 1.12 2007/07/03 18:32:01 ranametal Exp $ }
 
+{ TODO: Eliminar todo vestigio de SQLlite }
+{ TODO: NO usar TZQuery en sentensias SQL que inserten o actualices datos  }
+{ TODO:  Agregar soperte para MySQl embedido }
+
 interface
 
 {$I Config.inc}
@@ -144,7 +148,6 @@ type
     qryAutorizaFoto: TStringField;
     qryAlquiladasClientesContaIds: TMemoField;
     DBConnection: TZConnection;
-    qryDeudososTotal2: TStringField;
     SQLProcessor: TZSQLProcessor;
     tblAlquiladasSelected: TBooleanField;
     tblAlquiladasMultaSelected: TBooleanField;
@@ -164,6 +167,7 @@ type
     qryAlquiladasPeliculaId: TStringField;
     qryAlquiladasCliente: TStringField;
     qryMorososNombre: TStringField;
+    qryDeudososTotal: TFloatField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -220,6 +224,7 @@ type
       StatementIndex: Integer; E: Exception;
       var ErrorHandleAction: TZErrorHandleAction);
     procedure qryAlquiladasClientesAfterPost(DataSet: TDataSet);
+    procedure DBConnectionBeforeDisconnect(Sender: TObject);
   private
     FNotOpenTables: Boolean;
     FNotConnectDataBase: Boolean;
@@ -602,13 +607,15 @@ begin
    if Components[C] is TDataSet then
    begin
      Tabla := TDataSet(Components[C]);
-     if Tabla.Active then
+     Tabla.Close;
+     {if Tabla.Active then
        //Tabla.FlushBuffers
      else
        // Para que se ejecute el evento BeforeClose
        if Assigned(Tabla.BeforeClose) and not FNotOpenTables then
-         Tabla.Open;
+         Tabla.Open;}
    end;
+   DBConnection.Disconnect;
 end;
 
 Procedure TModulo.BloquearDataControls(Contenedor: TWinControl; Bloquear: Boolean);
@@ -1565,6 +1572,7 @@ procedure TModulo.DBConnectionAfterConnect(Sender: TObject);
 begin
   { Con ZeozDBO ya no es nesesario este evente pero se mantiene para referncia
     futara }
+    DBConnection.StartTransaction;
 end;
 
 procedure TModulo.LockFields(DataSet: TDataSet; const Lock: Boolean);
@@ -1864,7 +1872,7 @@ begin
     qryDeudosos.First;
     while not qryDeudosos.Eof do
     begin
-      Result := MyStrToFloat(qryDeudososTotal2.Value) + Result;
+      Result := qryDeudososTotal.Value + Result;
       qryDeudosos.Next;
     end;
     qryDeudosos.GotoBookmark(SavePos);
@@ -1878,6 +1886,11 @@ procedure TModulo.qryAlquiladasClientesAfterPost(DataSet: TDataSet);
 begin
   if qryAlquiladas.Active then
     qryAlquiladas.Refresh;
+end;
+
+procedure TModulo.DBConnectionBeforeDisconnect(Sender: TObject);
+begin
+  DBConnection.Commit;
 end;
 
 initialization
