@@ -1,0 +1,498 @@
+unit UConsultaSQL;
+
+interface
+
+{$I Config.inc}
+                     
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, Grids, DBGrids, HMDBGrid, ExtCtrls, ComCtrls, ToolWin, DB,
+  {$IFDEF VCLUB_USE_SYNEDIT}SynEditHighlighter, SynEdit,{$ENDIF}
+  ZAbstractRODataset, ZAbstractDataset, ZDataset, Menus, StdCtrls;
+
+type
+  TConsultaSQLFrm = class(TFrame)
+    ConsultaHerBar: TToolBar;
+    ToolButton15: TToolButton;
+    ToolButton17: TToolButton;
+    ToolButton16: TToolButton;
+    ToolButton18: TToolButton;
+    OpGridBtn: TToolButton;
+    PrintGridBtn: TToolButton;
+    ToolButton14: TToolButton;
+    ToolButton19: TToolButton;
+    Splitter3: TSplitter;
+    ConsultaGrd: THMDBGrid;
+    qryConsulta: TZQuery;
+    GuardarSqlDlg: TSaveDialog;
+    MRUPopup: TPopupMenu;
+    SQLLbl: TStaticText;
+    AbrirDlg: TOpenDialog;
+    dsConsulta: TDataSource;
+    procedure EjecutarConsulta(Sender: TObject);
+    procedure qryConsultaAfterOpen(DataSet: TDataSet);
+    procedure NuevaConsulta(Sender: TObject);
+    procedure qryConsultaBeforeOpen(DataSet: TDataSet);
+    procedure ConsultaGrdDblClick(Sender: TObject);
+    procedure AbrirConsulta(Sender: TObject);
+    procedure GuardarConsulta(Sender: TObject);
+    procedure OpGridBtnClick(Sender: TObject);
+    procedure PrintGridBtnClick(Sender: TObject);
+  private
+{$IFDEF VCLUB_USE_SYNEDIT}
+    FSQLErrorLine: Integer;
+    SQLEdt: TSynEdit;
+{$ELSE}
+    SQLEdt: TMemo;
+{$ENDIF}
+    ConsultaFile, SQLStatus: String;
+{$IFDEF VCLUB_USE_SYNEDIT}
+    procedure SQLSetErrorLine(const ALine: Integer; const AToken: string = '');
+    procedure SQLEdtMouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure SQLEdtKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure SQLEdtSpecialLineColors(Sender: TObject; Line: Integer;
+      var Special: Boolean; var FG, BG: TColor);
+    procedure SQLEdtDropFiles(Sender: TObject; X, Y: Integer;
+      AFiles: TStrings);
+{$ENDIF}
+    procedure MRUItemClick(Sender: TObject);
+    procedure ReadMRU(Root: TMenuItem);
+    procedure WriteMRU(Root: TMenuItem);
+    procedure UpdateGridBtnsStatus;
+  public
+    constructor Create(AComponent: TComponent); override;
+    destructor Destroy; override;
+    procedure UpdateHint(Sender: TObject);
+    procedure TabSheetActivated(Sender: TObject);
+    procedure CargarConsulta(Const FileName: String);
+    procedure PreguntarSQLCambios;
+    procedure AddToMRU(const FileName: String);
+  end;
+
+var
+  ConsultaSQLFrm: TConsultaSQLFrm = nil;
+  ConsultaSQLSec: TTabSheet = nil;
+
+procedure AddConsultaSQLInfoTabSheet;
+implementation
+
+uses
+  HMRegistry, UPrinsipal, UModulo, HMUtils, HMConsts, USeguridad, UMemo,
+  {$IFDEF VCLUB_USE_SYNEDIT}SynEditTypes, SynHighlighterBDESQL{$ENDIF},
+  PrintDBGrid, EditGrd;
+
+{$R *.dfm}
+
+procedure AddConsultaSQLInfoTabSheet;
+begin
+  if ConsultaSQLSec <> nil then
+    Exit;
+  if Reg.ReadBool(SConsultaSQL, True) then
+  begin
+    ConsultaSQLSec := VC2MainForm.AddInfoTab(SconsultaSQL);
+    ConsultaSQLFrm := TConsultaSQLFrm.Create(VC2MainForm);
+    begin
+      ConsultaSQLFrm.Parent := ConsultaSQLSec;
+      TVCInfoTabSheet(ConsultaSQLSec).OnTabActivated := ConsultaSQLFrm.TabSheetActivated;
+      TVCInfoTabSheet(ConsultaSQLSec).OnUpdateHint := ConsultaSQLFrm.UpdateHint;
+    end;
+  end;
+end;
+
+{ TConsultaSQLFrm }
+
+constructor TConsultaSQLFrm.Create(AComponent: TComponent);
+begin
+  inherited Create(AComponent);
+  // Esto asegura que la barra de herramientas estará donde debe.
+  ConsultaHerBar.Top := -1;
+  if IsWin95 then
+    ToolButton17.Style := tbsButton;
+
+  SQLStatus := SNoConsulta;
+
+  SQLEdt := {$IFDEF VCLUB_USE_SYNEDIT}TSynEdit{$ELSE}TMemo{$ENDIF}.Create(Self);
+
+  SQLEdt.Parent := Self;
+  SQLEdt.Align := alTop;
+  SQLEdt.Height := 150;
+  SQLEdt.Modified := False;
+
+{$IFDEF VCLUB_USE_SYNEDIT}
+  SQLEdt.Highlighter := TSynHighlighterBDESQL.Create(Self);
+  SQLEdt.OnSpecialLineColors :=  SQLEdtSpecialLineColors;
+  SQLEdt.Options := SQLEdt.Options + [eoDropFiles];
+  SQLEdt.OnDropFiles := SQLEdtDropFiles;
+  SQLEdt.OnMouseDown := SQLEdtMouseDown;
+  SQLEdt.OnKeyDown := SQLEdtKeyDown;
+  SQLEdt.Gutter.Width := 15;
+  SQLEdt.RightEdge := 0;
+{$ELSE}
+  SQLEdt.Font.Name := 'Courier New';
+  SQLEdt.Font.Size := 10;
+{$ENDIF}
+
+  try ReadMRU(MRUPopup.Items); except end;
+  UpdateGridBtnsStatus;
+end;
+
+procedure TConsultaSQLFrm.EjecutarConsulta(Sender: TObject);
+
+  procedure ShowError(E: Exception);
+{$IFDEF VCLUB_USE_SYNEDIT}
+    function GetErrorLine: Integer;
+    var
+      S: String;
+    resourcestring
+      SErrorLine = 'Line Number:';
+    begin
+      S := Trim(Copy(E.Message, Pos(SErrorLine, E.Message) + Length(SErrorLine), MAXINT));
+      Result := StrToIntDef(S, 0);
+    end;
+
+    function GetToken: String;
+    var
+      PStr, P: PChar;
+      C: Integer;
+    resourcestring
+      SToken = 'Token:';
+    begin
+      PStr := PChar(Trim(Copy(E.Message, Pos(SToken, E.Message) + Length(SToken), MAXINT)));
+      P := PStr;
+      C := 0;
+      while not (P^ in [#0..#32]) do
+      begin
+        Inc(P);
+        Inc(C);
+      end;
+      SetString(Result, PStr, C);
+    end;
+{$ENDIF}
+  begin
+    SQLStatus := E.Message;
+    MessageBeep(MB_ICONERROR);
+{$IFDEF VCLUB_USE_SYNEDIT}
+    SQLSetErrorLine(GetErrorLine, GetToken);
+{$ENDIF}
+  end;
+
+  procedure CheckSequirityData;
+  // Busca palabras clabe que alterarian la base de datos como
+  // CREATE, DROP, DELETE ...
+  type
+    TKeyWordSet = set of (ksDangerous, ksAdmin);
+
+  const
+    DangerousKeys = 'CREATE'#13'ALTER'#13'DROP'#13'DELETE'#13;
+    AdminKeys = 'INSERT'#13'UPDATE'#13 + DangerousKeys;
+    NoResultKeys = AdminKeys;
+
+    function HaveWord(List: string): Boolean;
+    // Una manera lenta e inficente pero funciona :)
+    var
+      C: Integer;
+      Txt: String;
+    begin
+      Result := True;
+      with TStringList.Create do
+      try
+        Text := List;
+        Txt := UpperCase(SQLEdt.Text);
+        for C := 0 to Count - 1 do
+          if Pos(Strings[C], Txt) > 0 then
+            Exit;
+      finally
+        Free;
+      end;
+      Result := False;
+    end;
+
+  begin
+    if HaveWord(AdminKeys) then
+      CheckIfAdmin;
+    if HaveWord(DangerousKeys) and (PreguntaDlg(SDangerSQL, mbPreguntaDefBtn2) = mrNo) then
+      Abort;
+  end;
+
+begin
+  CheckSequirityData;
+
+  Screen.Cursor := crHourGlass;
+  try
+{$IFDEF VCLUB_USE_SYNEDIT}
+    SQLSetErrorLine(0);
+{$ENDIF}
+    qryConsulta.Close;
+    qryConsulta.SQL.Text := SQLEdt.Text;
+    qryConsulta.ReadOnly := not EsAdministrador;
+    try
+      qryConsulta.Open;
+      { Si el resultado no tiene campos quiere decir que fue una consulta
+        sin resultados (CREATE, ALTER, DROP, etc) por lo tanto no es nesesario
+        mostrar el DBGrid }
+      if qryConsulta.FieldCount = 0 then
+      begin
+        SQLStatus := SExecSQLDone;
+        MessageBeep(MB_ICONINFORMATION);
+        qryConsulta.Close;
+      end;
+    except
+      on E1: Exception do
+      begin
+        UpdateGridBtnsStatus;      
+        ShowError(E1);
+      end;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+    ConsultaGrd.Visible := qryConsulta.Active;
+    SQLLbl.Visible := not ConsultaGrd.Visible;
+    Application.Hint := '';
+    VC2MainForm.ApplicationHint;
+  end;
+end;
+
+procedure TConsultaSQLFrm.qryConsultaAfterOpen(DataSet: TDataSet);
+begin
+  ConsultaGrd.Visible := qryConsulta.Active;
+  SQLLbl.Visible := not ConsultaGrd.Visible;
+  UpdateGridBtnsStatus;
+end;
+
+procedure TConsultaSQLFrm.TabSheetActivated(Sender: TObject);
+begin
+  SQLEdt.SetFocus;
+end;
+
+procedure TConsultaSQLFrm.UpdateHint(Sender: TObject);
+begin
+  VC2MainForm.EstadoBar.SimplePanel := True;
+   with qryConsulta do
+     if Active then
+        VC2MainForm.EstadoBar.SimpleText :=  Format(SCampReg, [FieldCount, RecordCount])
+      else
+        Begin
+           VC2MainForm.EstadoBar.SimpleText := SQLStatus;
+           SQLLbl.Caption := SQLStatus;
+        end;
+end;
+
+procedure TConsultaSQLFrm.NuevaConsulta(Sender: TObject);
+begin
+  PreguntarSQLCambios;
+  SQLEdt.Lines.Clear;
+  ConsultaFile := '';
+  qryConsulta.Close;
+  qryConsulta.SQL.Clear;
+  qryConsultaAfterOpen(nil);
+  SQLEdt.Modified := False;
+  SQLStatus := SNoConsulta;
+{$IFDEF VCLUB_USE_SYNEDIT}
+  SQLSetErrorLine(0);
+{$ENDIF}
+end;
+
+procedure TConsultaSQLFrm.qryConsultaBeforeOpen(DataSet: TDataSet);
+begin
+  Modulo.DataSetBeforeOpen(qryConsulta);
+  ConsultaGrd.Columns.Clear;
+end;
+
+procedure TConsultaSQLFrm.ConsultaGrdDblClick(Sender: TObject);
+begin
+  if ConsultaGrd.SelectedField is TMemoField then
+    VerMemo(ConsultaGrd.SelectedField);
+end;
+
+procedure TConsultaSQLFrm.CargarConsulta(const FileName: String);
+begin
+  SQLEdt.Show;
+  PreguntarSQLCambios;
+  Application.ProcessMessages;
+  Screen.Cursor := crHourGlass;
+   VC2MainForm.UpdStd(SCargandoSQL);
+  try
+    ConsultaFile := FileName;
+    SQLEdt.Lines.LoadFromFile(ConsultaFile);
+    if Reg.ReadBool('Opciones|RunQueryOnLoad', False) then
+      EjecutarConsulta(nil);
+    SQLEdt.Modified := False;
+    AddToMRU(FileName);
+  finally
+    Screen.Cursor := crDefault;
+    VC2MainForm.UpdStd('');
+  end;
+end;
+
+procedure TConsultaSQLFrm.AbrirConsulta(Sender: TObject);
+begin
+  AbrirDlg.InitialDir := ExtractFilePath(ParamStr(0)) + 'Consultas';
+  if AbrirDlg.Execute then
+    CargarConsulta(AbrirDlg.FileName);
+end;
+
+procedure TConsultaSQLFrm.PreguntarSQLCambios;
+begin
+  if SQLEdt.Modified then
+  Begin
+    SQLEdt.Show;
+    Case PreguntaDlg(SGuardarQry, mbPreguntaCancelar) of
+      mrYes: GuardarConsulta(nil);
+      mrNo: { NADA };
+      mrCancel: Abort;
+    end;
+  end;
+end;
+
+{$IFDEF VCLUB_USE_SYNEDIT}
+procedure TConsultaSQLFrm.SQLEdtDropFiles(Sender: TObject; X, Y: Integer;
+  AFiles: TStrings);
+begin
+  if AFiles.Count > 0 then
+    CargarConsulta(AFiles[0]);
+end;
+
+procedure TConsultaSQLFrm.SQLEdtKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  SQLSetErrorLine(0);
+end;
+
+procedure TConsultaSQLFrm.SQLEdtMouseDown(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  SQLSetErrorLine(0);
+end;
+
+procedure TConsultaSQLFrm.SQLEdtSpecialLineColors(Sender: TObject;
+  Line: Integer; var Special: Boolean; var FG, BG: TColor);
+begin
+  if (FSQLErrorLine > 0) and (FSQLErrorLine = Line) then
+  begin
+    Special := True;
+    FG := clWhite;
+    BG := clMaroon;
+  end;
+end;
+
+procedure TConsultaSQLFrm.SQLSetErrorLine(const ALine: Integer;
+  const AToken: string);
+
+  function GetTokenPos: Integer;
+  begin
+    Result := Pos(AToken, SQLEdt.Lines[ALine - 1]);
+  end;
+
+begin
+  if FSQLErrorLine > 0 then
+    SQLEdt.InvalidateLine (FSQLErrorLine);
+  FSQLErrorLine := ALine;
+  if FSQLErrorLine > 0 then
+  begin
+    SQLEdt.CaretY := FSQLErrorLine;
+    SQLEdt.CaretX := GetTokenPos;
+    if GetTokenPos > 0 then
+    begin
+      SQLEdt.BlockBegin := {$IFDEF VCLUB_NEW_SYNEDIT}TBufferCoord{$ENDIF}(Point(SQLEdt.CaretX, SQLEdt.CaretY));
+      SQLEdt.BlockEnd := {$IFDEF VCLUB_NEW_SYNEDIT}TBufferCoord{$ENDIF}(Point(SQLEdt.CaretX + Length(AToken), SQLEdt.CaretY));
+      FSQLErrorLine := 0;
+    end;
+{$IFDEF VCLUB_NEW_SYNEDIT}
+    SQLEdt.EnsureCursorPosVisibleEx(True);
+{$ELSE}
+    SQLEdt.EnsureCursorPosVisible{Ex(True)};
+{$ENDIF}
+    SQLEdt.InvalidateLine (FSQLErrorLine);
+  end;
+end;
+{$ENDIF}
+
+procedure TConsultaSQLFrm.GuardarConsulta(Sender: TObject);
+begin
+ GuardarSqlDlg.InitialDir := ExtractFilePath(ParamStr(0)) + 'Consultas';
+ if ConsultaFile <> '' then
+ begin
+   SQLEdt.Lines.SaveToFile(ConsultaFile);
+   SQLEdt.Modified := False;
+ end else
+ if GuardarSqlDlg.Execute then
+ Begin
+   ConsultaFile := GuardarSqlDlg.FileName;
+   SQLEdt.Lines.SaveToFile(ConsultaFile);
+   SQLEdt.Modified := False;
+ end else Abort;
+end;
+
+procedure TConsultaSQLFrm.AddToMRU(const FileName: String);
+var
+  C: Integer;
+  Item: TMenuItem;
+begin
+  C := 0;
+  while C < MRUPopup.Items.Count do
+  begin
+    if SameText(MRUPopup.Items[C].Caption, FileName) then
+      MRUPopup.Items.Delete(C)
+    else
+      Inc(C);
+  end;
+  Item := TMenuItem.Create(MRUPopup);
+  Item.Caption := FileName;
+  Item.OnClick := MRUItemClick;
+  MRUPopup.Items.Insert(0, Item);
+  while MRUPopup.Items.Count > MaxMRU do
+    MRUPopup.Items.Delete(MRUPopup.Items.Count-1);
+end;
+
+destructor TConsultaSQLFrm.Destroy;
+begin
+  try WriteMRU(MRUPopup.Items); except end;
+  inherited Destroy;
+end;
+
+procedure TConsultaSQLFrm.MRUItemClick(Sender: TObject);
+begin
+  CargarConsulta(TMenuItem(Sender).Caption);
+end;
+
+procedure TConsultaSQLFrm.OpGridBtnClick(Sender: TObject);
+begin
+  EditGrid(ConsultaGrd);
+end;
+
+procedure TConsultaSQLFrm.PrintGridBtnClick(Sender: TObject);
+begin
+  PrintGrid(ConsultaGrd, Format(SLConsulta, [VC2MainForm.Caption]));
+end;
+
+procedure TConsultaSQLFrm.ReadMRU(Root: TMenuItem);
+var
+  C: Integer;
+  S: String;
+begin
+  Root.Clear;
+  for C := MaxMRU - 1 downto 0 do
+  begin
+    S := Reg.ReadString('SQLMRU|MRU' + IntToStr(C), '');
+    if (S <> '') and FileExists(S) then
+      AddToMRU(S);
+  end;
+end;
+
+procedure TConsultaSQLFrm.WriteMRU(Root: TMenuItem);
+var
+  C: Integer;
+begin
+ for C := 0 to Root.Count - 1 do
+   Reg.WriteString('SQLMRU|MRU' +  IntToStr(C), Root.Items[C].Caption);
+end;
+
+procedure TConsultaSQLFrm.UpdateGridBtnsStatus;
+begin
+        PrintGridBtn.Enabled := qryConsulta.Active;
+        OpGridBtn.Enabled := PrintGridBtn.Enabled;
+end;
+
+end.
