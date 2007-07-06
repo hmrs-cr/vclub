@@ -1,6 +1,6 @@
 object OpcionesFrm: TOpcionesFrm
-  Left = 203
-  Top = 82
+  Left = 207
+  Top = 133
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Opciones'
@@ -84,7 +84,7 @@ object OpcionesFrm: TOpcionesFrm
       Top = 1
       Width = 375
       Height = 376
-      ActivePage = TicketeTabSheet
+      ActivePage = DataBaseTabSheet
       Align = alClient
       MultiLine = True
       Style = tsButtons
@@ -790,89 +790,141 @@ object OpcionesFrm: TOpcionesFrm
           OnClick = Button2Click
         end
       end
-      object AvanzadoTabSheet: TTabSheet
-        Caption = 'Avanzado'
+      object DataBaseTabSheet: TTabSheet
+        Caption = 'Base de Datos'
         ImageIndex = 3
         TabVisible = False
-        object StaticText11: TStaticText
-          Left = 8
-          Top = 120
-          Width = 53
-          Height = 17
-          Caption = 'FlushLimit:'
-          FocusControl = FlushLimitEdt
-          TabOrder = 0
-        end
-        object FlushLimitEdt: TEdit
-          Left = 128
-          Top = 120
-          Width = 41
-          Height = 21
-          TabOrder = 1
-          Text = '0'
-        end
-        object DataExclusiveChk: TCheckBox
-          Left = 8
-          Top = 64
-          Width = 217
-          Height = 17
-          Caption = '&Abrir base de datos de manera exclusiva'
-          TabOrder = 2
-        end
-        object FlushLimitCount: TUpDown
-          Left = 169
-          Top = 120
-          Width = 15
-          Height = 21
-          Associate = FlushLimitEdt
-          TabOrder = 3
-        end
-        object StaticText12: TStaticText
-          Left = 8
-          Top = 8
-          Width = 338
-          Height = 41
-          AutoSize = False
-          Caption = 
-            'Estas son opciones avanzadas que solo deben ser cambiadas por pe' +
-            'rsonas que saben lo que est'#225'n haciendo, se recomienda no cambiar' +
-            ' estas opciones.'
-          TabOrder = 4
-        end
-        object AutoCloseTablesChk: TCheckBox
-          Left = 8
-          Top = 88
-          Width = 225
-          Height = 17
-          Caption = 'Cerrar tablas que no se necesiten'
-          TabOrder = 5
-        end
         object AutoBackupCount: TUpDown
-          Left = 169
-          Top = 152
+          Left = 177
+          Top = 280
           Width = 15
           Height = 21
           Associate = AutoBackupEdt
           Min = 1
           Position = 1
-          TabOrder = 6
+          TabOrder = 0
         end
         object AutoBackupEdt: TEdit
-          Left = 128
-          Top = 152
+          Left = 136
+          Top = 280
           Width = 41
           Height = 21
-          TabOrder = 7
+          TabOrder = 1
           Text = '1'
         end
         object StaticText2: TStaticText
           Left = 8
-          Top = 152
+          Top = 280
           Width = 117
           Height = 17
           Caption = 'Respaldos autom'#225'ticos:'
           FocusControl = AutoBackupEdt
-          TabOrder = 8
+          TabOrder = 2
+        end
+        object GroupBox3: TGroupBox
+          Left = 8
+          Top = 8
+          Width = 345
+          Height = 249
+          Caption = 'Configuraci'#243'n de la base de datos'
+          TabOrder = 3
+          object Label11: TLabel
+            Left = 24
+            Top = 32
+            Width = 109
+            Height = 13
+            Caption = '&Tipo de base de datos:'
+            FocusControl = DataBaseTipeComboBox
+          end
+          object DataBaseTipeComboBox: TComboBox
+            Left = 152
+            Top = 32
+            Width = 121
+            Height = 21
+            Style = csDropDownList
+            ItemHeight = 13
+            ItemIndex = 0
+            TabOrder = 0
+            Text = 'MySQL Embedido'
+            OnChange = DataBaseTipeComboBoxChange
+            Items.Strings = (
+              'MySQL Embedido'
+              'MySQL Remodo')
+          end
+          object Notebook: TNotebook
+            Left = 16
+            Top = 64
+            Width = 313
+            Height = 153
+            PageIndex = 1
+            TabOrder = 1
+            object TPage
+              Left = 0
+              Top = 0
+              Caption = 'SQLite'
+            end
+            object TPage
+              Left = 0
+              Top = 0
+              Caption = 'MySQL'
+              object Label13: TLabel
+                Left = 8
+                Top = 16
+                Width = 25
+                Height = 13
+                Caption = 'Host:'
+              end
+              object Label14: TLabel
+                Left = 8
+                Top = 48
+                Width = 39
+                Height = 13
+                Caption = 'Usuario:'
+              end
+              object Label15: TLabel
+                Left = 8
+                Top = 80
+                Width = 30
+                Height = 13
+                Caption = 'Clave:'
+              end
+              object Label16: TLabel
+                Left = 8
+                Top = 112
+                Width = 73
+                Height = 13
+                Caption = 'Base de Datos:'
+              end
+              object HostNameEdit: TEdit
+                Left = 144
+                Top = 16
+                Width = 153
+                Height = 21
+                TabOrder = 0
+              end
+              object UsuarioEdit: TEdit
+                Left = 144
+                Top = 48
+                Width = 153
+                Height = 21
+                TabOrder = 1
+              end
+              object PassEdit: TEdit
+                Left = 144
+                Top = 80
+                Width = 153
+                Height = 21
+                TabOrder = 2
+              end
+              object DBNameEdit: TEdit
+                Left = 144
+                Top = 112
+                Width = 153
+                Height = 21
+                TabOrder = 3
+              end
+            end
+          end
         end
       end
     end

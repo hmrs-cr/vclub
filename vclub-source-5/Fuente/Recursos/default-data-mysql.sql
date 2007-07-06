@@ -1,13 +1,9 @@
 BEGIN;
 
 /*
- *   Se crea la base de datos
- */
-CREATE DATABASE IF NOT EXISTS hmvclub;
-
-/*
  *   Tabla clientes
  */
+-- TABLE Clientes BEGIN
 CREATE TABLE  IF NOT EXISTS Clientes (
 Carned VARCHAR(16)  UNIQUE NOT NULL PRIMARY KEY,
 Nombre VARCHAR(64)  NULL,
@@ -22,10 +18,12 @@ AnuladasCount INTEGER  NULL,
 Notas TEXT  NULL);
 
 CREATE INDEX ClientesByNombre ON Clientes(Nombre  ASC);
+-- TABLE END
 
 /*
  *   Tabla autoriza
  */
+-- TABLE Autoriza BEGIN
 CREATE TABLE IF NOT EXISTS  Autoriza (
 ClienteId VARCHAR(16)  NULL,
 Nombre VARCHAR(64)  NULL,
@@ -34,11 +32,12 @@ Relacion VARCHAR(32)  NULL);
 
 CREATE INDEX AutorizaByCliId ON Autoriza(ClienteId  ASC);
 CREATE INDEX AutorizaByNombre ON Autoriza(Nombre  ASC);
-
+-- TABLE END
 
 /*
  *   Tabla peliculas
  */
+-- TABLE Peliculas BEGIN
 CREATE TABLE  IF NOT EXISTS Peliculas (
 Codigo VARCHAR(16)  UNIQUE NOT NULL PRIMARY KEY,
 Titulo VARCHAR(64)  NULL,
@@ -55,17 +54,21 @@ Notas TEXT  NULL);
 
 CREATE INDEX PeliculasByTitulo ON Peliculas(Titulo  ASC);
 CREATE INDEX PeliculasByGenero ON Peliculas(Genero  ASC);
+-- TABLE END
 
 /*
  *   Tabla formatos
  */
+-- TABLE Formatos BEGIN
 CREATE TABLE  IF NOT EXISTS Formatos (
 Formato VARCHAR(16)  UNIQUE NOT NULL PRIMARY KEY,
 Multa FLOAT  NULL);
+-- TABLE END
 
 /*
  *   Tabla alquiladas
  */
+-- TABLE Alquiladas BEGIN
 CREATE TABLE  IF NOT EXISTS Alquiladas (
 Id VARCHAR(32)  UNIQUE NOT NULL PRIMARY KEY,
 ClienteId VARCHAR(16)  NULL,
@@ -86,11 +89,12 @@ CREATE INDEX AlquiladasByPeliId ON Alquiladas(PeliculaId  ASC);
 CREATE INDEX AlquiladasByCliId ON Alquiladas(ClienteId  ASC);
 CREATE INDEX AlquiladasByDeudaId ON Alquiladas(DeudaId  ASC);
 CREATE INDEX AlquiladasByFecha ON Alquiladas(Fecha  DESC);
-
+-- TABLE END
 
 /*
  *   Tabla conta
  */
+-- TABLE Conta BEGIN
 CREATE TABLE IF NOT EXISTS Conta (
 Id INTEGER  NULL PRIMARY KEY,
 Fecha DATE  NULL,
@@ -101,11 +105,12 @@ Consepto VARCHAR(48)  NULL);
 
 CREATE INDEX ContaByFechaHora ON Conta(Fecha  DESC,Hora  DESC);
 CREATE INDEX ContaByCliId ON Conta(CarnedCliente  ASC);
-
+-- TABLE END
 
 /*
  *   Tabla deudas
  */
+-- TABLE Deudas BEGIN
 CREATE TABLE  IF NOT EXISTS Deudas (
 Id INTEGER  UNIQUE NOT NULL PRIMARY KEY,
 Fecha DATE  NULL,
@@ -117,11 +122,12 @@ Selected ENUM('N','Y')  NULL);
 
 CREATE INDEX DeudasByFechaHora ON Deudas(Fecha  DESC, Hora DESC);
 CREATE INDEX DeudasByClienteId ON Deudas(ClienteId  ASC);
-
+-- TABLE END
 
 /*
  *   Tabla vistas
  */
+-- TABLE Vistas BEGIN
 CREATE TABLE  IF NOT EXISTS Vistas (
 ClienteId VARCHAR(16)  NULL,
 PeliculaId VARCHAR(16)  NULL,
@@ -129,7 +135,7 @@ LastDate DATE  NULL,
 Count INTEGER  NULL,
 LastReturn DATE  NULL,
 PRIMARY KEY (ClienteId,PeliculaId));
-
+-- TABLE END
 
 
 /*

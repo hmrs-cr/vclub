@@ -1,4 +1,5 @@
 Script RCDATA "Backup.nsi"
+SQLScript RCDATA "default-data-mysql.sql"
 RESPICON ICON "backupicon.ico"
 REBUILDER ICON "rebuilder.ico"
 WORLD ICON "Communication.ico"

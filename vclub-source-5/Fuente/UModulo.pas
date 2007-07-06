@@ -20,10 +20,8 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.12 2007/07/03 18:32:01 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.15 2007/07/06 18:11:15 ranametal Exp $ }
 
-{ TODO: Eliminar todo vestigio de SQLlite }
-{ TODO: NO usar TZQuery en sentensias SQL que inserten o actualices datos  }
 { TODO:  Agregar soperte para MySQl embedido }
 
 interface
@@ -34,7 +32,7 @@ uses
   Windows, Messages, SysUtils, Classes, Variants,Graphics,
   Controls, Forms, Dialogs, Db, ZDataSet, DBCtrls, DBGrids, HMUtils, ShellAPI,
   ZAbstractRODataset, ZAbstractDataset, ZAbstractTable, ZConnection, ZSQLProcessor,
-  ZPlainSqLiteDriver, ZDbcIntfs, CreateDB;
+  ZDbcIntfs, CreateDB;
 
 type
   TRestoreMode = (rmAppend, rmReplase);
@@ -224,7 +222,6 @@ type
       StatementIndex: Integer; E: Exception;
       var ErrorHandleAction: TZErrorHandleAction);
     procedure qryAlquiladasClientesAfterPost(DataSet: TDataSet);
-    procedure DBConnectionBeforeDisconnect(Sender: TObject);
   private
     FNotOpenTables: Boolean;
     FNotConnectDataBase: Boolean;
@@ -234,10 +231,10 @@ type
     BackupDateTime: TDateTime;
     AutoBackupDir: string;
   public
-    FDBEngine: TDBEngine;
     DelOldAutobackups, Cerrando, PeliCodigoModified,
     CliCarnedModified, AutorizaRecordModified: Boolean;
     PeliCodigoOldValue, CliCarnedOldValue, AutorizaOldFotoValue: String;
+    FDBEngineEmbeded: Boolean;
 
     constructor CreateNotOpen;
 
@@ -305,12 +302,6 @@ const
 
   sVCLubSQLExt = '.vcsql';
 
-  sRegDBDriverSQLite = 'SQLite';
-  sRegDBDriverMySQL = 'MySQL';
-  RegistryDriverValueNames: array[TDBEngine] of String = (sRegDBDriverSQLite, sRegDBDriverMySQL);
-
-  SDataExclusive = 'Opciones|DataExclusive';
-
 var
   Modulo: TModulo;
   DemoData: Boolean;
@@ -354,15 +345,6 @@ uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
 
 
 { Rutanas utilitarias }
-
-function DName2DType(const DName: string): TDBEngine;
-begin
-  Result := dbeSQLite;
-  if SameText(DName, sZeosDriverSQLite) or SameText(DName, sRegDBDriverSQLite) then
-    Result := dbeSQLite
-  else if SameText(DName, sZeosDriverMySQL) or SameText(DName, sRegDBDriverMySQL) then
-    Result := dbeMySQL;
-end;
 
 var
   FNoSaveDataDir: Boolean;
@@ -462,14 +444,7 @@ end;
 
 function TModulo.IsKeyViolException(E: Exception): Boolean;
 begin
-  Result := False;
-  case FDBEngine of
-    dbeSQLite:
-      Result := (E is EZDatabaseError) and
-        (EZDatabaseError(E).Errorcode = SQLITE_CONSTRAINT);
-    dbeMySQL:
-      { TODO : Agregar soporte para errores de MySQL } ;
-  end;
+  Result := E is EZDatabaseError and (EZDatabaseError(E).ErrorCode = 1062);
 end;
 
 procedure TModulo.SaltarACliente(ClienteId: String);
@@ -530,27 +505,29 @@ begin
 
     with Reg do
     begin
-      DBConnection.HostName := ReadString(srDBHostName,  DBConnection.HostName);
-      DBConnection.User := ReadString(srDBUserName, DBConnection.User);
-      DBConnection.Password := ReadString(srDBPassword, DBConnection.Password);
-      DBConnection.Port := ReadInteger(srDBPort, DBConnection.Port);
-      FDBEngine := DName2DType(ReadString(srDBDriver, sRegDBDriverSQLite));
-      DBConnection.Protocol := ZeozDriverNames[FDBEngine];
-      case FDBEngine of
-        dbeSQLite:
-           if DemoData then
-            DBConnection.Database := ReadString(srDBDatabaseDemoNameSQLite,
-              IncludeTrailingPathDelimiter(DataBaseDir) + 'demo-data.vcdb')
-           else
-             DBConnection.Database := ReadString(srDBDatabaseNameSQLite,
-                IncludeTrailingPathDelimiter(DataBaseDir) + 'default-data.vcdb');
-        dbeMySQL:
-          if DemoData then
-            DBConnection.Database := ReadString(srDBDatabaseNameDemoMySQL, 'hmvclubdemo')
-          else
-            DBConnection.Database := ReadString(srDBDatabaseNameMySQL, 'hmvclub');
+      FDBEngineEmbeded := ReadBool(srDBMySQLEmbeded, False);
+      if FDBEngineEmbeded then
+      begin
+        DBConnection.Protocol := sZeosDriverMySQLEmbded;
+        DBConnection.Properties.Values['ServerArgument1'] := '--datadir=./Data';
+        DBConnection.Properties.Values['ServerArgument2'] := '--character-sets-dir=./Share/charsets';
+        DBConnection.Properties.Values['ServerArgument4'] := '--language=./Share/spanish';
+        DBConnection.Properties.Values['ServerArgument4'] := '--skip-innodb';
+        DBConnection.Properties.Values['ServerArgument6'] := '--key_buffer_size=32M';
+      end else
+      begin
+        DBConnection.Protocol := sZeosDriverMySQL;
+        DBConnection.HostName := ReadString(srDBHostName,  DBConnection.HostName);
+        DBConnection.User := ReadString(srDBUserName, DBConnection.User);
+        DBConnection.Password := ReadString(srDBPassword, DBConnection.Password);
+        DBConnection.Port := ReadInteger(srDBPort, DBConnection.Port);
       end;
+      if DemoData then
+          DBConnection.Database := ReadString(srDBDatabaseNameDemoMySQL, 'hmvclubdemo')
+       else
+          DBConnection.Database := ReadString(srDBDatabaseNameMySQL, 'hmvclub');
     end;
+
 
     if FNotConnectDataBase then
       Exit;
@@ -1472,7 +1449,6 @@ begin
   CloseSession;
   with CreateDBCreator(ADataBaseName) do
   try
-    SQLiteOverrideCreateDB := False;
     CreateDatabase;
     CreateTables;
     CreateTriggers;
@@ -1483,11 +1459,8 @@ end;
 
 function TModulo.DatabaseDirectory: string;
 begin
+  { TODO : REvisar MySQL Embeded }
   Result := ExtractFilePath(ParamStr(0)) + 'Data';
-  case FDBEngine of
-    dbeSQLite: Result := ExtractFileDir(DBConnection.Database);
-    dbeMySQL: { Nada };
-  end;
 end;
 
 constructor TModulo.CreateNotOpen;
@@ -1536,7 +1509,7 @@ begin
     Close;
     SQL.Text := Format(sSQLInsertConta, [Result, Date2SQLDate(SysUtils.Date),
     Time2SQLTime(SysUtils.Time), ClienteId, MyFloat2Str(Monto), Consepto]);
-    Open;
+    ExecSQL;
   finally
     Free;
   end;
@@ -1561,7 +1534,7 @@ begin
     Close;
     SQL.Text := Format(sSQLInsertDeudas, [Result, Date2SQLDate(SysUtils.Date),
     Time2SQLTime(SysUtils.Time), ClienteId, MyFloat2Str(Monto), Consepto]);
-    Open;
+    ExecSQL;
   finally
     Free;
   end;
@@ -1572,7 +1545,6 @@ procedure TModulo.DBConnectionAfterConnect(Sender: TObject);
 begin
   { Con ZeozDBO ya no es nesesario este evente pero se mantiene para referncia
     futara }
-    DBConnection.StartTransaction;
 end;
 
 procedure TModulo.LockFields(DataSet: TDataSet; const Lock: Boolean);
@@ -1850,8 +1822,9 @@ function TModulo.CreateDBCreator(aDataBaseName: string = ''): TDBCreator;
 begin
   if aDataBaseName = '' then
     aDataBaseName := DBConnection.Database;
-  Result := TDBCreator.Create(FDBEngine, ADataBaseName, DBConnection.HostName,
-    DBConnection.User, DBConnection.Password);
+  Result := TDBCreator.Create(FDBEngineEmbeded, DBConnection.Properties,
+     ADataBaseName, DBConnection.HostName, DBConnection.User,
+       DBConnection.Password);
 end;
 
 procedure TModulo.SQLProcessorError(Processor: TZSQLProcessor;
@@ -1886,11 +1859,6 @@ procedure TModulo.qryAlquiladasClientesAfterPost(DataSet: TDataSet);
 begin
   if qryAlquiladas.Active then
     qryAlquiladas.Refresh;
-end;
-
-procedure TModulo.DBConnectionBeforeDisconnect(Sender: TObject);
-begin
-  DBConnection.Commit;
 end;
 
 initialization

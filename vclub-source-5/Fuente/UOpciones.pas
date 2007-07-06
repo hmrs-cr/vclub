@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.2 2007/06/21 00:28:56 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.3 2007/06/29 19:27:49 ranametal Exp $ }
 
 interface
 
@@ -79,13 +79,7 @@ type
     PrintList: TComboBox;
     rgPrint: TRadioGroup;
     AnchoUd: TUpDown;
-    AvanzadoTabSheet: TTabSheet;
-    StaticText11: TStaticText;
-    FlushLimitEdt: TEdit;
-    DataExclusiveChk: TCheckBox;
-    FlushLimitCount: TUpDown;
-    StaticText12: TStaticText;
-    AutoCloseTablesChk: TCheckBox;
+    DataBaseTabSheet: TTabSheet;
     AutoBackupCount: TUpDown;
     AutoBackupEdt: TEdit;
     StaticText2: TStaticText;
@@ -117,6 +111,18 @@ type
     StaticText1: TStaticText;
     GroupBox1: TGroupBox;
     FactHeaderEdit: TMemo;
+    GroupBox3: TGroupBox;
+    DataBaseTipeComboBox: TComboBox;
+    Label11: TLabel;
+    Notebook: TNotebook;
+    Label13: TLabel;
+    Label14: TLabel;
+    Label15: TLabel;
+    Label16: TLabel;
+    HostNameEdit: TEdit;
+    UsuarioEdit: TEdit;
+    PassEdit: TEdit;
+    DBNameEdit: TEdit;
     procedure ExaminarBtnClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure Button1Click(Sender: TObject);
@@ -127,6 +133,7 @@ type
     procedure PaintBoxPaint(Sender: TObject);
     procedure Button2Click(Sender: TObject);
     procedure Button3Click(Sender: TObject);
+    procedure DataBaseTipeComboBoxChange(Sender: TObject);
   private
   public
     { Public declarations }
@@ -174,12 +181,11 @@ const
   srDBHostName = srDBOptions + 'HostName';
   srDBUserName = srDBOptions + 'UserName';
   srDBPassword = srDBOptions + 'Password';
+  srDBMySQLEmbeded = srDBOptions + 'MySQLEmbeded';
   srDBPort = srDBOptions + 'Port';
   srDBDriver = srDBOptions + 'Driver';
   srDBDatabaseNameMySQL = srDBOptions + 'MySQLDatabaseName';
-  srDBDatabaseNameSQLite = srDBOptions + 'SQLiteDatabaseName';
-  srDBDatabaseDemoNameSQLite =  srDBOptions + 'SQLiteDatabaseDemoName';
-   srDBDatabaseNameDemoMySQL = srDBOptions + 'MySQLDatabaseNameDemo';
+  srDBDatabaseNameDemoMySQL = srDBOptions + 'MySQLDatabaseNameDemo';
 
 
   SAutoUpdateDaysCount = 'AutoUpdate|DaysCount';
@@ -295,6 +301,11 @@ begin
       if Items.Count > 0 then
         ItemIndex := 0;
     end;
+
+    HostNameEdit.Text := ReadString(srDBHostName,  Modulo.DBConnection.HostName);
+    UsuarioEdit.Text := ReadString(srDBUserName, Modulo.DBConnection.User);
+    PassEdit.Text := ReadString(srDBPassword, Modulo.DBConnection.Password);
+    DBNameEdit.Text := ReadString(srDBDatabaseNameMySQL, Modulo.DBConnection.Database);
   end;
 {  Label8.Caption := CurrencyString;}
 
@@ -308,10 +319,7 @@ begin
   CortesiaCount.Position := Reg.ReadInteger(SCortesiaCount, 0);
   AutoBackupCount.Position := Reg.ReadInteger(SAutoBackupCount, 5);
 
-  FlushLimitCount.Position := Reg.ReadInteger(SFlushLimit, 0);
-  DataExclusiveChk.Checked := Reg.ReadBool(SDataExclusive, False);
   ClassicCobroChk.Checked := Reg.ReadBool(SClassicCobroWin, False);
-  AutoCloseTablesChk.Checked := VC2MainForm.AutoCloseTables;
 
   AutoUpdateUpDown.Position := Reg.ReadInteger(SAutoUpdateDaysCount, 15);
 
@@ -381,15 +389,17 @@ begin
       WriteInteger(SCortesiaCount, CortesiaCount.Position);
       WriteInteger(SAutoBackupCount, AutoBackupCount.Position);
 
-      WriteInteger(SFlushLimit, FlushLimitCount.Position);
-      WriteBool(SDataExclusive, DataExclusiveChk.Checked);
       WriteBool(SClassicCobroWin, ClassicCobroChk.Checked);
-      VC2MainForm.AutoCloseTables := AutoCloseTablesChk.Checked;
 
       WriteInteger(SAutoUpdateDaysCount, AutoUpdateUpDown.Position);
 
       WriteInteger(SPrint1, Impresion1Combo.ItemIndex);
       WriteInteger(SPrint2, Impresion2Combo.ItemIndex);
+
+      WriteString(srDBHostName,  HostNameEdit.Text);
+      WriteString(srDBUserName, UsuarioEdit.Text);
+      WriteString(srDBPassword, PassEdit.Text);
+      WriteString(srDBDatabaseNameMySQL, DBNameEdit.Text);
     end;
 end;
 
@@ -459,6 +469,11 @@ end;
 procedure TOpcionesFrm.Button3Click(Sender: TObject);
 begin
   ShowFormatosForm;
+end;
+
+procedure TOpcionesFrm.DataBaseTipeComboBoxChange(Sender: TObject);
+begin
+ Notebook.PageIndex := DataBaseTipeComboBox.ItemIndex;
 end;
 
 initialization

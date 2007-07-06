@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.7 2007/07/03 18:32:01 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.11 2007/07/06 18:11:15 ranametal Exp $ }
 
 interface
 
@@ -1625,10 +1625,7 @@ procedure TVC2MainForm.OpenQryIngresos(Sender: TObject);
       Open;
 
       try
-        { Debido a que SQLite debuelve algunos valores como string en lugar
-          integer o float hay que tomar algunas precauciones antes de trabajar con es
-          tipo de valores }
-        Result := MyStrToFloat(FieldByName('Total').AsString);
+        Result := FieldByName('Total').AsFloat;
       except
         try
           Result := FieldByName('Total').AsInteger;
@@ -2468,11 +2465,11 @@ procedure TVC2MainForm.FastCopyCmdExecute(Sender: TObject);
 var
   Dir: String;
 begin
-  if Modulo.FDBEngine <> dbeSQLite then
-    EXit;
+  if not Modulo.FDBEngineEmbeded then
+   Exit;
   Dir := LastCopyDir;
   if SelectDirectory(SDestDir, Dir) and
-    FileOperation(ExcludeTrailingPathDelimiter(Modulo.DBConnection.Database), Dir, FO_COPY) then
+    FileOperation(ExcludeTrailingPathDelimiter(Modulo.DatabaseDirectory), Dir, FO_COPY) then
     begin
       InfoDlg(SCopiaDone);
       LastCopyDir := Dir;
