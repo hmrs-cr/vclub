@@ -478,7 +478,7 @@ object CopiaFrm: TCopiaFrm
         Width = 425
         Height = 17
         Align = alTop
-        Caption = 'Fechas de las ultimas copias:'
+        Caption = 'Fechas de las '#250'ltimas copias:'
         Font.Charset = DEFAULT_CHARSET
         Font.Color = clWindowText
         Font.Height = -11
@@ -493,7 +493,7 @@ object CopiaFrm: TCopiaFrm
         Width = 425
         Height = 17
         Align = alTop
-        Caption = 'Tablas copiadas en la ultima copia manual:'
+        Caption = 'Tablas copiadas en la '#250'ltima copia manual:'
         Font.Charset = DEFAULT_CHARSET
         Font.Color = clWindowText
         Font.Height = -11
@@ -577,7 +577,7 @@ object CopiaFrm: TCopiaFrm
         Width = 425
         Height = 17
         Align = alTop
-        Caption = 'Tablas restauradas la ultima vez:'
+        Caption = 'Tablas restauradas la '#250'ltima vez:'
         Font.Charset = DEFAULT_CHARSET
         Font.Color = clWindowText
         Font.Height = -11

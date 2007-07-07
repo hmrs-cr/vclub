@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.15 2007/07/06 18:11:15 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.16 2007/07/06 22:33:19 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -339,7 +339,7 @@ implementation
 uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      HMConsts, UCopia, ComCtrls, CommCtrl, UClientesVistaForm, UPeliculasVistaForm,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
-  UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries;
+  UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm;
 
 {$R *.DFM}
 
@@ -549,8 +549,20 @@ begin
 
     DBConnection.Connect;
   except
-    { TODO : Agregar manejo inteligente de errores conosidos y mostrar al
-             usuario pasos a seguir para solucionar el problema }
+    on E: EZSQLException do
+    begin
+       //ShowMessage(E.ClassName + ' - ' + IntToSTr(E.ErrorCode));
+       case E.ErrorCode of
+         2003: begin
+                  EditDBParams(Format(sNoSeConectoMySQL, [DBConnection.Database]));
+                  Halt(1);
+                end;
+          1045: begin
+                  EditDBParams(Format(sNoSeConectoMySQLBadUser, [DBConnection.Database]));
+                  Halt(1);
+                end;
+       end;
+    end;
   end;
 
   if FNotOpenTables then

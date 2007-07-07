@@ -808,7 +808,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 17
+              Height = 22
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -881,8 +881,8 @@ object VC2MainForm: TVC2MainForm
             object DeudasLbl: TStaticText
               Left = 3
               Top = 3
-              Width = 4
-              Height = 4
+              Width = 770
+              Height = 14
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -958,7 +958,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 16
-              Height = 17
+              Height = 22
               Caption = ' a '
               TabOrder = 3
             end
@@ -1182,7 +1182,7 @@ object VC2MainForm: TVC2MainForm
               Top = 0
               Width = 158
               Height = 22
-              Caption = 'Filtrar por carned de cliente: '
+              Caption = 'Filtrar por carnet de cliente: '
               TabOrder = 4
               OnClick = ContaFiltByClientChkClick
             end

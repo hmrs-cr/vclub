@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.6 2007/07/04 20:52:31 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.7 2007/07/06 22:33:19 ranametal Exp $ }
 
 
 interface
@@ -39,6 +39,7 @@ type
     FSQLConnection: TZConnection;
     FSQLScript: TStrings;
     FTableList: TStrings;
+    FCatalogList: TStrings;
     function GetDatabaseExits: Boolean;
     procedure GetSQLScript(Strings: TStrings);
     function GetCreateTableScript(const Table: TVCTables): string;
@@ -170,6 +171,7 @@ begin
   FSQLConnection.Free;
   FSQLScript.Free;
   FTableList.Free;
+  FCatalogList.Free;
   inherited Destroy;
 end;
 
@@ -228,14 +230,27 @@ begin
 end;
 
 function TDBCreator.GetDatabaseExits: Boolean;
+var
+  I: Integer;
+  FSaveDatabaseName: string;
 begin
-  try
-    if not FSQLConnection.Connected then
-      FSQLConnection.Connect;
-  except
-    { Nada }
+  if FCatalogList = nil then
+  begin
+    FSaveDataBaseName := FSQLConnection.Database;
+    if FSQLConnection.Connected then
+      FSQLConnection.Disconnect;
+    FSQLConnection.Database := 'mysql';
+    FSQLConnection.Connect;
+    try
+      FCatalogList := TStringList.Create;
+      FSQLConnection.GetCatalogNames(FCatalogList);
+    finally
+      FSQLConnection.Database := FSaveDataBaseName;
+      if FSQLConnection.Connected then
+        FSQLConnection.Disconnect;
+    end;
   end;
-  Result := FSQLConnection.Connected;
+  Result := TStringList(FCatalogList).Find(FDatabaseName, I);
 end;
 
 procedure TDBCreator.GetSQLScript(Strings: TStrings);

@@ -352,7 +352,7 @@ object OpcionesFrm: TOpcionesFrm
             Width = 337
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
+            ItemHeight = 0
             TabOrder = 0
           end
         end
@@ -381,7 +381,7 @@ object OpcionesFrm: TOpcionesFrm
             Width = 337
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
+            ItemHeight = 0
             TabOrder = 0
           end
         end
@@ -661,7 +661,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Height = -11
           Font.Name = 'MS Sans Serif'
           Font.Style = []
-          ItemHeight = 13
+          ItemHeight = 0
           ParentFont = False
           TabOrder = 4
         end
@@ -853,7 +853,7 @@ object OpcionesFrm: TOpcionesFrm
           end
           object Notebook: TNotebook
             Left = 16
-            Top = 64
+            Top = 32
             Width = 313
             Height = 153
             PageIndex = 1
@@ -872,54 +872,58 @@ object OpcionesFrm: TOpcionesFrm
                 Top = 16
                 Width = 25
                 Height = 13
-                Caption = 'Host:'
+                Caption = '&Host:'
+                FocusControl = HostNameEdit
               end
               object Label14: TLabel
                 Left = 8
                 Top = 48
                 Width = 39
                 Height = 13
-                Caption = 'Usuario:'
+                Caption = '&Usuario:'
+                FocusControl = UsuarioEdit
               end
               object Label15: TLabel
                 Left = 8
                 Top = 80
                 Width = 30
                 Height = 13
-                Caption = 'Clave:'
+                Caption = '&Clave:'
+                FocusControl = PassEdit
               end
               object Label16: TLabel
                 Left = 8
                 Top = 112
                 Width = 73
                 Height = 13
-                Caption = 'Base de Datos:'
+                Caption = '&Base de Datos:'
+                FocusControl = DBNameEdit
               end
               object HostNameEdit: TEdit
-                Left = 144
+                Left = 104
                 Top = 16
-                Width = 153
+                Width = 193
                 Height = 21
                 TabOrder = 0
               end
               object UsuarioEdit: TEdit
-                Left = 144
+                Left = 104
                 Top = 48
-                Width = 153
+                Width = 193
                 Height = 21
                 TabOrder = 1
               end
               object PassEdit: TEdit
-                Left = 144
+                Left = 104
                 Top = 80
-                Width = 153
+                Width = 193
                 Height = 21
                 TabOrder = 2
               end
               object DBNameEdit: TEdit
-                Left = 144
+                Left = 104
                 Top = 112
-                Width = 153
+                Width = 193
                 Height = 21
                 TabOrder = 3
               end

@@ -20,13 +20,25 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.8 2007/07/03 18:32:03 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.11 2007/07/05 20:45:46 ranametal Exp $ }
 
 interface
 
 {$I Config.inc}
 
 resourcestring
+
+  sNoSeConectoMySQL = 'No se pudo conectar al servidor de Base de Datos "%s". ' +
+    'Al parecer MySQL no está funcionando. ' +
+    'Revise que la configuración sea la correcta he inténtelo de nuevo. ' + sLineBreak + sLineBreak +
+    'Si la configuración es correcta revise que el servidor MySQL se encuentre ' +
+    'ejecutándose y funcionando correctamente';
+
+  sNoSeConectoMySQLBadUser = 'No se pudo conectar al servidor de Base de Datos "%s". ' +
+    'Al parecer el nombre de usuario o contraseña no son válidos. '  + sLineBreak + sLineBreak +
+    'Por favor escriba el nombre de usuario o contraseña correctos';
+
+
   sImprimiendo = 'Imprimiendo ';
   
   SLPeliculas = '%s - Lista de películas';
