@@ -21,7 +21,7 @@ unit HMDBGrid;
 // Esta es una nueva DBGrid con un mejor soporte para la rueda del ratón
 // y otras pequeñas mejoras.
 
-{ $Id: HMDBGrid.pas,v 1.1 2005/08/11 19:47:48 ranametal Exp $ }
+{ $Id: HMDBGrid.pas,v 1.1 2007/06/20 23:05:25 ranametal Exp $ }
 
 interface
 
@@ -70,17 +70,27 @@ end;
 
 
 Function THMDBGrid.DoMouseWheelDown(Shift: TShiftState; MousePos: TPoint): Boolean;
+var
+  Key: Word;
 Begin
   Result := True;
   if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
-    DataLink.DataSet.Next;
+  begin
+    Key := VK_DOWN;
+    KeyDown(Key, []);
+  end;
 end;
 
 Function THMDBGrid.DoMouseWheelUp(Shift: TShiftState; MousePos: TPoint): Boolean;
+var
+  Key: Word;
 Begin
   Result := True;
   if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
-    DataLink.DataSet.Prior;
+  begin
+    Key := VK_UP;
+    KeyDown(Key, []);
+  end;
 end;
 
 

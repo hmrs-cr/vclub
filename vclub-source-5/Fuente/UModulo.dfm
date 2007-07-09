@@ -680,11 +680,11 @@ object Modulo: TModulo
     Top = 336
   end
   object DBConnection: TZConnection
-    Protocol = 'mysqld-5'
+    Protocol = 'mysql-5'
     HostName = 'localhost'
     Database = 'hmvclub'
     User = 'root'
-    Password = 'sue'
+    Password = 'rana'
     Properties.Strings = (
       'timeout=-1')
     BeforeConnect = DBConnectionBeforeConnect

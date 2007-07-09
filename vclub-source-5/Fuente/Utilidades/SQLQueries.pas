@@ -61,13 +61,13 @@ const
     'MultaCancelada = ''N'' AND Devolucion < ''%s'' ORDER BY Fecha DESC';
 
   SSQLInsertIntoVistas = 'INSERT INTO Vistas VALUES (''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
-  SSQLSelectFromVistas = 'SELECT * FROM Vistas WHERE ClienteId=''%s'' AND PeliculaId=''%s''';    
+  SSQLSelectFromVistas = 'SELECT * FROM Vistas WHERE ClienteId=''%s'' AND PeliculaId=''%s''';
 
   SSQLPelisSinPagar = 'SELECT PeliculaId, Precio, Pagada, Selected, Fecha, DeudaId, ContaId ' +
    'FROM Alquiladas WHERE ClienteId = ''%s'' AND  Pagada = ''N'' AND ' +
    'Cortesia = ''N'' ORDER BY Fecha DESC';
 
-  
+
   sSQLDeleteConta = 'DELETE FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
 
   // Estadisticas
@@ -75,6 +75,21 @@ const
     'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY ClienteId ORDER BY Total DESC LIMIT 100';
   SPeliculasStaticsSQL = 'SELECT PeliculaId, COUNT(PeliculaId) AS Total FROM Vistas ' +
     'WHERE (LastDate BETWEEN "%s" AND "%s") GROUP BY PeliculaId ORDER BY Total DESC LIMIT 100';
+
+  // Selecciona la suma total de cantidades recaudades por año en el rango de fechas indicado
+  sSQLContaByYear = 'SELECT YEAR(Fecha) as Ano, SUM(Ingreso) AS Total FROM Conta ' +
+    'WHERE Fecha BETWEEN ''%s'' AND ''%s'' GROUP BY Ano ORDER BY Ano';
+
+  // Selecciona la suma total de cantidades recaudades por mes en el rango de fechas indicado
+  sSQLContaByMes = 'SELECT YEAR(Fecha) as Ano, MONTH(Fecha) as Mes, SUM(Ingreso) ' +
+    'AS Total FROM Conta WHERE Fecha BETWEEN ''%s'' AND ''%s'' GROUP BY Ano, ' +
+    'Mes ORDER BY Ano, Mes';
+
+  // Selecciona la suma total de cantidades recaudades por dia en el rango de fechas indicado
+  sSQLContaByDay = 'SELECT Fecha, SUM(Ingreso) AS Total FROM Conta WHERE Fecha ' +
+    'BETWEEN ''%s'' AND ''%s'' GROUP BY Fecha ORDER BY Fecha';
+
+  sSQLGetYears = 'SELECT YEAR(Fecha) as Ano FROM Conta GROUP BY Ano ORDER BY Ano';
 
 implementation
 

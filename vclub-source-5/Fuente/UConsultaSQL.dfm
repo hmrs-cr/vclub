@@ -1,14 +1,14 @@
 object ConsultaSQLFrm: TConsultaSQLFrm
   Left = 0
   Top = 0
-  Width = 718
-  Height = 411
+  Width = 443
+  Height = 277
   Align = alClient
   TabOrder = 0
   object Splitter3: TSplitter
     Left = 0
     Top = 28
-    Width = 718
+    Width = 443
     Height = 3
     Cursor = crVSplit
     Align = alTop
@@ -18,8 +18,8 @@ object ConsultaSQLFrm: TConsultaSQLFrm
   object SQLLbl: TStaticText
     Left = 0
     Top = 31
-    Width = 718
-    Height = 380
+    Width = 443
+    Height = 246
     Align = alClient
     Alignment = taCenter
     Font.Charset = DEFAULT_CHARSET
@@ -33,7 +33,7 @@ object ConsultaSQLFrm: TConsultaSQLFrm
   object ConsultaHerBar: TToolBar
     Left = 0
     Top = 0
-    Width = 718
+    Width = 443
     Height = 28
     AutoSize = True
     BorderWidth = 1
@@ -101,8 +101,8 @@ object ConsultaSQLFrm: TConsultaSQLFrm
   object ConsultaGrd: THMDBGrid
     Left = 0
     Top = 31
-    Width = 718
-    Height = 380
+    Width = 443
+    Height = 246
     Hint = 'Resultado de la consulta|'
     Align = alClient
     DataSource = dsConsulta

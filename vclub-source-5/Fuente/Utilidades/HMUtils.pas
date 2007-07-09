@@ -128,7 +128,7 @@ function FileOperation(const From, _To: String; const Operation: UINT; const
   Flags: FILEOP_FLAGS = 0): Boolean;
 
 function ShellIconIndex(const FileName: String): Integer;
-procedure FixXPToolBarButtons(Component: TComponent);
+//procedure FixXPToolBarButtons(Component: TComponent);
 
 procedure WriteSystemInfo(const FileName: string);
 
@@ -151,6 +151,7 @@ function GetCRC32(const Buf; BufSize: Cardinal): Longint;
 function GetCurrentVersionInfo(const KeyName: string): string;
 
 function ForceForegroundWindow(WindowHandle: HWND): Boolean;
+procedure ErrorFatal(const ErrMsj: string = '');
 implementation
 uses
   UPrinsipal, UModulo, Consts, SysConst, HMConsts, ActiveX,
@@ -158,6 +159,17 @@ uses
   USeleccionarFecha, MD5, UOpciones, URestore, PermUtils, HMRegistry,
   InstanceControl;
 
+procedure ErrorFatal(const ErrMsj: string = '');
+var
+  S: string;
+begin
+  if ErrMsj <> '' then
+    S := ErrMsj + slineBreak + sLineBreak + SErrorFatal
+  else
+    S := SErrorFatal;
+  ErrorDlg(S);
+  Halt(1);
+end;
 
 function ForceForegroundWindow(WindowHandle: HWND): Boolean;
 var
@@ -257,70 +269,6 @@ begin
     Result := Format('%.2d:%.2d:%.2d', [Horas, Minutos, Segundos])
   else
     Result := Format('%.2d:%.2d', [Minutos, Segundos]);
-end;
-
-function GetIDAPIFileName: string;
-
-  function GetCurrentBDEPath : String;
-  const
-    BDE_KEY = '\Software\Borland\Database Engine';
-  begin
-    Result := '';
-    with TRegistry.Create do
-    try
-      RootKey := HKEY_LOCAL_MACHINE;
-      if OpenKeyReadOnly(BDE_KEY) then
-      begin
-        if ValueExists('DLLPATH') then
-          Result := ReadString('DLLPATH')
-        else
-          Result := '';
-        if (Result <> '') then
-          Result := Result + '\idapi32.dll';
-      end;
-    finally
-      Free;
-    end;
-  end;
-
-var
-  IDAPIHandle: HMODULE;
-begin
-  IDAPIHandle := GetModuleHandle('idapi32.dll');
-  if IDAPIHandle > 0 then
-  begin
-    SetLength(Result, MAX_PATH);
-    SetLength(Result, GetModuleFileName(IDAPIHandle, PChar(Result), MAX_PATH));
-  end else
-    Result := GetCurrentBDEPath;
-end;
-
-function GetIDAPIFileVersion: string;
-var
-  InfoSize : DWORD;
-  Len : Cardinal;
-  VerHandle : Cardinal;
-  InfoBuffer : PChar;
-  FileVerPtr : PChar;
-  FileName: String;
-begin
-  { Retrieves the "file version" of the specified file. }
-  try
-    FileName := GetIDAPIFileName;
-    InfoSize := GetFileVersionInfoSize(LPSTR(FileName), VerHandle);
-    if (InfoSize > 0) then
-      begin
-        InfoBuffer := StrAlloc(InfoSize);
-        GetFileVersionInfo(LPSTR(FileName), VerHandle, InfoSize, InfoBuffer);
-        VerQueryValue(InfoBuffer, '\StringFileInfo\040904E4\FileVersion', Pointer(FileVerPtr), Len);
-        Result := StrPas(FileVerPtr);
-        StrDispose(InfoBuffer);
-      end
-    else
-      Result := '';
-  except
-    Result := '';
-  end;
 end;
 
 function ExecAndWait(const CommandLine: string; const ShowCmd: Integer;
@@ -484,9 +432,6 @@ procedure WriteSystemInfo(const FileName: string);
       {$IFDEF VCLUB_NEW_SYNEDIT}
         'VCLUB_NEW_SYNEDIT,' +
       {$ENDIF}
-      {$IFDEF VCLUB_USE_THEME_MANAGER}
-        'VCLUB_USE_THEME_MANAGER,' +
-      {$ENDIF}
       {$IFDEF VCLUB_USE_TOOLS}
         'VCLUB_USE_TOOLS,' +
       {$ENDIF}
@@ -532,6 +477,7 @@ var
   P, Env: PChar;
   TickCount: DWord;
   Rc, C: Integer;
+  VarName, VarVal: string;
   MemoryStatus : TMemoryStatus;
 const
    PlataformIdStr: array[VER_PLATFORM_WIN32s..VER_PLATFORM_WIN32_NT] of string =
@@ -580,12 +526,18 @@ begin
       WriteString(SMemInfoSec, 'AvailVirtual', FormatBytes(dwAvailVirtual));
     end;
 
+
      Env := GetEnvironmentStrings;
      try
        P := Env;
        repeat
-         WriteString(SEnviroment, Copy(P, 1, Pos('=', P) - 1),
-           Copy(P, Pos('=', P) + 1, MAXINT));
+         VarName := Copy(P, 1, Pos('=', P) - 1);
+         if VarName = '' then
+           VarName := 'NONAME';
+         VarVal := Copy(P, Pos('=', P) + 1, MAXINT);
+         if VarVal = '' then
+           VarVal := 'NOVAL';
+         WriteString(SEnviroment, VarName, VarVal);
          Inc(P, StrLen(P) + 1);
        until P^ = #0;
      finally
@@ -639,7 +591,7 @@ begin
 end;
 
 
-procedure FixXPToolBarButtons(Component: TComponent);
+(*procedure FixXPToolBarButtons(Component: TComponent);
 var
   X, C: Integer;
 begin
@@ -661,7 +613,7 @@ begin
           Buttons[X].ControlStyle := Buttons[X].ControlStyle - [csCaptureMouse];
       end;
   end;
-end;
+end; *)
 
 
 function ShellIconIndex(const FileName: String): Integer;

@@ -36,7 +36,7 @@ object VC2MainForm: TVC2MainForm
     Top = 5
     Width = 792
     Height = 502
-    ActivePage = InformacionSec
+    ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
     Images = Imagenes
@@ -808,7 +808,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 73
-              Height = 22
+              Height = 17
               Caption = 'Buscar carnet:'
               TabOrder = 0
             end
@@ -881,8 +881,8 @@ object VC2MainForm: TVC2MainForm
             object DeudasLbl: TStaticText
               Left = 3
               Top = 3
-              Width = 770
-              Height = 14
+              Width = 4
+              Height = 4
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -958,7 +958,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 16
-              Height = 22
+              Height = 17
               Caption = ' a '
               TabOrder = 3
             end
@@ -1138,7 +1138,7 @@ object VC2MainForm: TVC2MainForm
               Left = 282
               Top = 0
               Width = 16
-              Height = 22
+              Height = 17
               Caption = ' a '
               TabOrder = 2
             end
@@ -1269,8 +1269,8 @@ object VC2MainForm: TVC2MainForm
             object IngresosLbl: TStaticText
               Left = 3
               Top = 3
-              Width = 770
-              Height = 22
+              Width = 4
+              Height = 4
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -1457,13 +1457,6 @@ object VC2MainForm: TVC2MainForm
         'o de haberla agregado por error.'
       OnExecute = AnularCmdExecute
     end
-    object MantenimientoCmd: TAction
-      Caption = 'Mantenimiento'
-      Hint = 
-        'Reestructura la base de datos para darle mantenimiento y cuidar ' +
-        'su integridad'
-      OnExecute = MantenimientoCmdExecute
-    end
     object BorrarIngresosCmd: TAction
       Caption = 'Borrar ingresos'
       Hint = 
@@ -1492,6 +1485,7 @@ object VC2MainForm: TVC2MainForm
     object Archivo1: TMenuItem
       Caption = 'Archivo'
       SubMenuImages = Imagenes
+      OnClick = Archivo1Click
       object Copiadeseguridad1: TMenuItem
         Caption = 'Copia de seguridad ...'
         Hint = 
@@ -1518,7 +1512,11 @@ object VC2MainForm: TVC2MainForm
         Caption = '-'
       end
       object Mantenimiento1: TMenuItem
-        Action = MantenimientoCmd
+        Caption = 'Mantenimiento'
+        Hint = 
+          'Reestructura la base de datos para darle mantenimiento y cuidar ' +
+          'su integridad'
+        OnClick = MantenimientoCmdExecute
       end
       object N9: TMenuItem
         Caption = '-'

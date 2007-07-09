@@ -24,7 +24,7 @@ unit ExceptionHandler;
 
 interface
 uses
-  SysUtils, Classes, Forms;
+  SysUtils, Classes, Dialogs, Forms, ZDbcIntfs;
 
 type
   EVClubSilentException = class(Exception);
@@ -50,6 +50,8 @@ procedure CreateExceptionLogFile;
 procedure LogToFile(const S, FileName: string);
 procedure RaiseSilentException(E: Exception);
 implementation
+uses
+  HMUtils, HMConsts;
 
 procedure RaiseSilentException(E: Exception);
 begin  
@@ -112,6 +114,9 @@ var
   ShowException: Boolean;
 begin
   try
+    if (E is EZSQLException) and (EZSQLException(E).ErrorCode = 2006) then
+      ErrorFatal(sMySQLGoneAway);
+
     CurrentDateTime := Now;
     ShowException := True;
 

@@ -84,7 +84,7 @@ object OpcionesFrm: TOpcionesFrm
       Top = 1
       Width = 375
       Height = 376
-      ActivePage = DataBaseTabSheet
+      ActivePage = GeneralTabSheet
       Align = alClient
       MultiLine = True
       Style = tsButtons
@@ -308,18 +308,6 @@ object OpcionesFrm: TOpcionesFrm
             'ea similar a las versiones anteriores'
           Caption = 'Usar Ventana de cobro cl'#225'sica'
           TabOrder = 17
-        end
-        object UseThemeManagerChk: TCheckBox
-          Left = 8
-          Top = 328
-          Width = 289
-          Height = 17
-          Hint = 
-            'Marque esta casilla solo si usted usa Windows XP con temas. Esto' +
-            ' har'#225' que los controles se vean de acuerdo al tema que usted tie' +
-            'ne instalado'
-          Caption = '&Usar manejador de temas para Windows XP'
-          TabOrder = 18
         end
       end
       object PrintTabSheet: TTabSheet

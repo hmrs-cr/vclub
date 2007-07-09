@@ -104,7 +104,6 @@ begin
     FUserName := aUserName;
     FPassword := aPassword;
 
-    // En caso de que aDatabaseName sea un nombre de archivo
     if DBEngineEmbeded then
       FSQLConnection.Protocol := sZeosDriverMySQLEmbded
     else

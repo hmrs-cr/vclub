@@ -8,7 +8,8 @@ uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, Grids, DBGrids, HMDBGrid, ExtCtrls, ComCtrls, ToolWin, DB,
   {$IFDEF VCLUB_USE_SYNEDIT}SynEditHighlighter, SynEdit,{$ENDIF}
-  ZAbstractRODataset, ZAbstractDataset, ZDataset, Menus, StdCtrls;
+  ZAbstractRODataset, ZAbstractDataset, ZDataset, Menus, StdCtrls,
+  ZSqlProcessor;
 
 type
   TConsultaSQLFrm = class(TFrame)
@@ -81,7 +82,7 @@ implementation
 uses
   HMRegistry, UPrinsipal, UModulo, HMUtils, HMConsts, USeguridad, UMemo,
   {$IFDEF VCLUB_USE_SYNEDIT}SynEditTypes, SynHighlighterBDESQL{$ENDIF},
-  PrintDBGrid, EditGrd;
+  PrintDBGrid, EditGrd, ZDbcIntfs;
 
 {$R *.dfm}
 
@@ -139,6 +140,8 @@ begin
 end;
 
 procedure TConsultaSQLFrm.EjecutarConsulta(Sender: TObject);
+var
+  ExecSQLFlag: Boolean;
 
   procedure ShowError(E: Exception);
 {$IFDEF VCLUB_USE_SYNEDIT}
@@ -211,12 +214,20 @@ procedure TConsultaSQLFrm.EjecutarConsulta(Sender: TObject);
 
   begin
     if HaveWord(AdminKeys) then
+    begin
       CheckIfAdmin;
-    if HaveWord(DangerousKeys) and (PreguntaDlg(SDangerSQL, mbPreguntaDefBtn2) = mrNo) then
-      Abort;
+      ExecSQLFlag := True;
+    end;
+    if HaveWord(DangerousKeys) then
+    begin
+      ExecSQLFlag := True;
+      if (PreguntaDlg(SDangerSQL, mbPreguntaDefBtn2) = mrNo) then
+        Abort;
+    end;
   end;
 
 begin
+  ExecSQLFlag := False;
   CheckSequirityData;
 
   Screen.Cursor := crHourGlass;
@@ -228,7 +239,10 @@ begin
     qryConsulta.SQL.Text := SQLEdt.Text;
     qryConsulta.ReadOnly := not EsAdministrador;
     try
-      qryConsulta.Open;
+      if ExecSQLFlag then
+        qryConsulta.ExecSQL
+      else
+        qryConsulta.Open;
       { Si el resultado no tiene campos quiere decir que fue una consulta
         sin resultados (CREATE, ALTER, DROP, etc) por lo tanto no es nesesario
         mostrar el DBGrid }
@@ -239,9 +253,14 @@ begin
         qryConsulta.Close;
       end;
     except
+      {on E: EZSQLException do
+      begin
+        ShowMessage(IntToStr(E.ErrorCode));
+        Exit;
+      end;}
       on E1: Exception do
       begin
-        UpdateGridBtnsStatus;      
+        UpdateGridBtnsStatus;
         ShowError(E1);
       end;
     end;

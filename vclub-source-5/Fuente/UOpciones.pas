@@ -1,7 +1,7 @@
 unit UOpciones;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2005  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.3 2007/06/29 19:27:49 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.4 2007/07/06 22:33:19 ranametal Exp $ }
 
 interface
 
@@ -107,7 +107,6 @@ type
     ResaltarClientesMorososChk: TCheckBox;
     AskChangesChk: TCheckBox;
     ClassicCobroChk: TCheckBox;
-    UseThemeManagerChk: TCheckBox;
     StaticText1: TStaticText;
     GroupBox1: TGroupBox;
     FactHeaderEdit: TMemo;
@@ -201,10 +200,6 @@ const
 
   MaxMRU = 7;
 
-{$IFDEF VCLUB_USE_THEME_MANAGER}
-var
-  UseThemeManager: Boolean;
-{$ENDIF}
 var
   ResaltarClientesMorosos: Boolean;
 
@@ -281,15 +276,6 @@ begin
     AskChangesChk.Checked := ReadBool(SAskChanges, True);
 
     ResaltarClientesMorososChk.Checked := ResaltarClientesMorosos;
-
-{$IFDEF VCLUB_USE_THEME_MANAGER}
-    UseThemeManagerChk.Enabled := IsWinXP;
-    if UseThemeManagerChk.Enabled then
-      UseThemeManagerChk.Checked := UseThemeManager;
-{$ELSE}
-  UseThemeManagerChk.Enabled := False;
-  UseThemeManagerChk.Visible := False;
-{$ENDIF}
 
     AnchoUd.Position := ReadInteger(STickAncho, 50);
     with PrintList do
@@ -371,11 +357,6 @@ begin
       WriteBool(SAskChanges, AskChangesChk.Checked);
 
       ResaltarClientesMorosos := ResaltarClientesMorososChk.Checked;
-
-{$IFDEF VCLUB_USE_THEME_MANAGER}
-      if UseThemeManagerChk.Enabled then
-        UseThemeManager := UseThemeManagerChk.Checked;
-{$ENDIF}        
 
       if AutoRunChk.Checked then CrearAccesoDirecto(ParamStr(0), '',
         AutoRunLnk, 'VClub') else DeleteFile(AutoRunLnk);
@@ -477,13 +458,5 @@ begin
 end;
 
 initialization
-{$IFDEF VCLUB_USE_THEME_MANAGER}
-//  if IsWinXP then
-    try UseThemeManager := Reg.ReadBool(SUseThemeManager, False) except end;
-{$ENDIF}
 finalization
-{$IFDEF VCLUB_USE_THEME_MANAGER}
-  if IsWinXP then
-    try Reg.WriteBool(SUseThemeManager, UseThemeManager); except end;
-{$ENDIF}
 end.

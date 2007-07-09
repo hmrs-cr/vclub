@@ -333,13 +333,13 @@ function DataDir: String;
 function GetBackUpDir: String;
 
 function Date2SQLDate(const Date: TDate): string;
-procedure ErrorFatal;
 implementation
 
 uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      HMConsts, UCopia, ComCtrls, CommCtrl, UClientesVistaForm, UPeliculasVistaForm,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
-  UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm;
+  UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm,
+  ZPlainMySql5;
 
 {$R *.DFM}
 
@@ -348,12 +348,6 @@ uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
 
 var
   FNoSaveDataDir: Boolean;
-
-procedure ErrorFatal;
-begin
-  ErrorDlg(SErrorFatal);
-  Halt(1);
-end;
 
 function Date2SQLDate(const Date: TDate): string;
 begin
@@ -549,10 +543,11 @@ begin
 
     DBConnection.Connect;
   except
-    on E: EZSQLException do
+    on E: Exception do
     begin
-       //ShowMessage(E.ClassName + ' - ' + IntToSTr(E.ErrorCode));
-       case E.ErrorCode of
+      if E is EZSQLException then
+      begin
+        case EZSQLException(E).ErrorCode of
          2003: begin
                   EditDBParams(Format(sNoSeConectoMySQL, [DBConnection.Database]));
                   Halt(1);
@@ -561,7 +556,11 @@ begin
                   EditDBParams(Format(sNoSeConectoMySQLBadUser, [DBConnection.Database]));
                   Halt(1);
                 end;
-       end;
+        end;
+      end else
+        if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or
+          not LibraryLoader.Loaded then
+            ErrorFatal(sNolibMySQL);
     end;
   end;
 
@@ -1872,6 +1871,7 @@ begin
   if qryAlquiladas.Active then
     qryAlquiladas.Refresh;
 end;
+
 
 initialization
   try

@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.11 2007/07/06 18:11:15 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.12 2007/07/06 22:33:19 ranametal Exp $ }
 
 interface
 
@@ -161,7 +161,6 @@ type
     N15: TMenuItem;
     AnularCmd: TAction;
     SpeedButton1: TButton;
-    MantenimientoCmd: TAction;
     N16: TMenuItem;
     Mantenimiento1: TMenuItem;
     ToolButton8: TToolButton;
@@ -380,6 +379,7 @@ type
       Shift: TShiftState);
     procedure PeliculasGrdKeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
+    procedure Archivo1Click(Sender: TObject);
   private
     PV, ShowObjDesc: Boolean;
     ClientesVistaActual, PeliculasVistaActual: TVista;
@@ -763,6 +763,13 @@ type
   end;
 {$ENDIF}
 
+{function MySQLLibFileName: string;
+begin
+  SetLength(Result, 255);
+  SetLEngth(Result,
+    GetModuleFileName(GetModuleHandle('libmysql.dll'), PChar(Result), 255));
+end;}
+
 procedure TVC2MainForm.FormCreate(Sender: TObject);
 var
   TmpBmp: TBitmap;
@@ -864,11 +871,15 @@ begin
 
     ClientesIndex.ItemIndex := ReadInteger(SClientIdx,
       ClientesIndex.Items.IndexOfObject(Modulo.tblClientesCarned));
+    if ClientesIndex.ItemIndex < 0 then
+      ClientesIndex.ItemIndex := ClientesIndex.Items.IndexOfObject(Modulo.tblClientesCarned);
     SetTblsIndex(ClientesIndex);
     Modulo.tblClientes.First;
 
     PeliculasIndex.ItemIndex := ReadInteger(SPeliIdx,
       PeliculasIndex.Items.IndexOfObject(Modulo.tblPeliculasCodigo));
+    if PeliculasIndex.ItemIndex < 0 then
+      PeliculasIndex.ItemIndex := PeliculasIndex.Items.IndexOfObject(Modulo.tblPeliculasCodigo);
     SetTblsIndex(PeliculasIndex);
     Modulo.tblPeliculas.First;
 
@@ -1016,8 +1027,10 @@ procedure TVC2MainForm.FormDestroy(Sender: TObject);
       WriteInteger(SClientPanelH, ClientesDetallePanel.Height);
       WriteInteger(SPeliPanelH, PeliculasDetallePanel.Height);
 
-      WriteInteger(SPeliIdx, PeliculasIndex.ItemIndex);
-      WriteInteger(SClientIdx, ClientesIndex.ItemIndex);
+      if PeliculasIndex.ItemIndex > -1 then
+        WriteInteger(SPeliIdx, PeliculasIndex.ItemIndex);
+      if ClientesIndex.ItemIndex > -1 then
+        WriteInteger(SClientIdx, ClientesIndex.ItemIndex);
 
       WriteInteger(STabStyle, Ord(PagControl.Style));
       WriteInteger(STabPos, Ord(PagControl.TabPosition));
@@ -2008,15 +2021,13 @@ begin
 end;
 
 procedure TVC2MainForm.QuitarPeliculaCommandExecute(Sender: TObject);
-begin
-  CheckNoBasia(Modulo.tblClientes, SNoLista);
-  if Modulo.qryAlquiladasClientes.RecordCount > 0 then
+
+  procedure InternalQuitarPelicula(DeleteAlquilda: Boolean = True);
   begin
-    with Modulo do  if PreguntaDlg(Format(SRegresar,
-     [tblClientesNombre.Value, qryAlquiladasClientesPelicula.Value])) = mrYes then
+    with Modulo do
      begin
        AgregarALlaVistas;
-       
+
        if EstaPeliculaSePaga and EstaPeliculaTieneDeuda then
          AddDeudaEntry(SAlquiler + ' + ' + SMulta + ': ' + qryAlquiladasClientesPeliculaId.Value,
            Modulo.tblClientesCarned.Value, qryAlquiladasClientesPrecio.Value +
@@ -2028,9 +2039,56 @@ begin
          AddDeudaEntry(SMulta + ': ' + qryAlquiladasClientesPeliculaId.Value, tblClientesCarned.Value, GetPeliculaMulta(qryAlquiladasClientesPeliculaId.Value,
            qryAlquiladasClientesDevolucion.Value));
 
-       qryAlquiladasClientes.Delete;
-       ApplicationHint;
+       if DeleteAlquilda then
+         qryAlquiladasClientes.Delete;
      end;
+  end;
+
+var
+  PeliTitles: string;
+  CurrRec: TBookmark;
+  C: Integer;
+begin
+  CheckNoBasia(Modulo.tblClientes, SNoLista);
+  if Modulo.qryAlquiladasClientes.RecordCount > 0 then
+  begin
+    if PeliculasGrd.SelectedRows.Count > 1 then
+    begin
+      CurrRec := Modulo.qryAlquiladasClientes.GetBookmark;
+      Modulo.qryAlquiladasClientes.DisableControls;
+      try
+        PeliTitles := sLineBreak + sLineBreak;
+        for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+        begin
+          Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
+          PeliTitles := PeliTitles + '    ' + Modulo.qryAlquiladasClientesPelicula.Value + sLineBreak;
+        end;
+        if PreguntaDlg(Format(SRegresarVarias, [Modulo.tblClientesNombre.Value,
+          PeliculasGrd.SelectedRows.Count, PeliTitles]), mbPreguntaDefBtn2) = mrYes then
+        begin
+          for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+          begin
+            if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
+            begin
+              Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
+              InternalQuitarPelicula(False);
+            end;
+          end;
+          PeliculasGrd.SelectedRows.Delete;
+        end;
+        if Modulo.qryAlquiladasClientes.BookmarkValid(CurrRec) then
+          Modulo.qryAlquiladasClientes.GotoBookmark(CurrRec)
+        else
+          Modulo.qryAlquiladasClientes.First;
+      finally
+        Modulo.qryAlquiladasClientes.EnableControls;
+        Modulo.qryAlquiladasClientes.FreeBookmark(CurrRec);
+      end;
+    end else
+     if PreguntaDlg(Format(SRegresar,
+       [Modulo.tblClientesNombre.Value, Modulo.qryAlquiladasClientesPelicula.Value])) = mrYes then
+          InternalQuitarPelicula;
+    ApplicationHint;
   end else
     AtencionDlg(SNoPeliculas);
 end;
@@ -2293,7 +2351,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
     end;
   end;
 
-  procedure AnularAlquilerPagado;
+  procedure AnularAlquilerPagado(DeleteAlquilda: Boolean = True);
   var
     NewValue: Double;
     C: Integer;
@@ -2334,7 +2392,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           begin
             ContaQuery.Close;
             ContaQuery.SQL.Text := Format(sSQLDeleteFromContaById, [Strings[C]]);
-            ContaQuery.Open;
+            ContaQuery.ExecSQL;
           end;
         finally
           Free;
@@ -2376,31 +2434,78 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           DeudaQuery.Free;
         end;
       end;
-      qryAlquiladasClientes.Delete;
+      if DeleteAlquilda then
+        qryAlquiladasClientes.Delete;
       IncAnuldasCount;
     end;
   end;
 
+
+  procedure InternalAnularAlquiler(DeleteAlquilda: Boolean = True);
+  begin
+    with Modulo do
+    begin
+       if not EstaPeliculaSePaga then
+       begin
+         if DifDias(Date, qryAlquiladasClientesFecha.Value) > Reg.ReadInteger(SAAPDaysCount, 0) then
+           ErrorDlg(Format(SNoAnular, [qryAlquiladasClientesPelicula.Value]))
+         else
+           AnularAlquilerPagado(DeleteAlquilda);
+       end else
+       begin
+         if DeleteAlquilda then
+           qryAlquiladasClientes.Delete;
+         IncAnuldasCount;
+       end;
+    end;
+  end;
+
+var
+  PeliTitles: string;
+  CurrRec: TBookmark;
+  C: Integer;
 begin
   CheckNoBasia(Modulo.tblClientes, SNoLista);
   CheckNoBasia(Modulo.qryAlquiladasClientes);
 
-  if PreguntaDlg(Format(SAnularAlquiler, [Modulo.qryAlquiladasClientesPelicula.Value]),
-    mbPreguntaDefBtn2) = mrYes then
-  with Modulo do
+  if PeliculasGrd.SelectedRows.Count > 1 then
   begin
-     if not EstaPeliculaSePaga then
-     begin
-       if DifDias(Date, qryAlquiladasClientesFecha.Value) > Reg.ReadInteger(SAAPDaysCount, 0) then
-         ErrorDlg(Format(SNoAnular, [qryAlquiladasClientesPelicula.Value]))
-       else
-         AnularAlquilerPagado;
-     end else
-     begin
-       qryAlquiladasClientes.Delete;
-       IncAnuldasCount;
-     end;
-  end;
+    CurrRec := Modulo.qryAlquiladasClientes.GetBookmark;
+    Modulo.qryAlquiladasClientes.DisableControls;
+    try
+      PeliTitles := sLineBreak + sLineBreak;
+      for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+      begin
+        Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
+        PeliTitles := PeliTitles + '    ' + Modulo.qryAlquiladasClientesPelicula.Value + sLineBreak;
+      end;
+      if PreguntaDlg(Format(SAnularAlquileres, [PeliculasGrd.SelectedRows.Count, PeliTitles]),
+         mbPreguntaDefBtn2) = mrYes then
+      begin
+        for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+        begin
+          if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
+          begin
+            Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
+            InternalAnularAlquiler(False);
+          end;
+        end;
+        PeliculasGrd.SelectedRows.Delete;
+      end;
+      if Modulo.qryAlquiladasClientes.BookmarkValid(CurrRec) then
+        Modulo.qryAlquiladasClientes.GotoBookmark(CurrRec)
+      else
+        Modulo.qryAlquiladasClientes.First;
+    finally
+      Modulo.qryAlquiladasClientes.EnableControls;
+      Modulo.qryAlquiladasClientes.FreeBookmark(CurrRec);
+    end;
+  end
+  else
+    if PreguntaDlg(Format(SAnularAlquiler, [Modulo.qryAlquiladasClientesPelicula.Value]),
+      mbPreguntaDefBtn2) = mrYes then
+         InternalAnularAlquiler;
+
   ApplicationHint;
 end;
 
@@ -3077,6 +3182,12 @@ begin
   Result := TVCInfoTabSheet.Create(Self);
   Result.PageControl := InfoPagCtrl;
   Result.Caption := aCaption;
+end;
+
+procedure TVC2MainForm.Archivo1Click(Sender: TObject);
+begin
+  Copiarpida1.Enabled := Modulo.FDBEngineEmbeded;
+  Mantenimiento1.Enabled := Modulo.FDBEngineEmbeded;
 end;
 
 initialization

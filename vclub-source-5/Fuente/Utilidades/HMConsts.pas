@@ -28,6 +28,12 @@ interface
 
 resourcestring
 
+  sMySQLGoneAway = 'La conexión con es servidor de Base se Datos MySQL se a ' +
+    'perdido. Por favor revise que el servidor MySQL se encuentre ejecutándose ' +
+    'y funcionando correctamente.';
+
+  sNolibMySQL = 'No se pudo cargar la biblioteca de MySQL. ' +
+     'La reinstalación de HM VClub puede solucionar el problema';
   sNoSeConectoMySQL = 'No se pudo conectar al servidor de Base de Datos "%s". ' +
     'Al parecer MySQL no está funcionando. ' +
     'Revise que la configuración sea la correcta he inténtelo de nuevo. ' + sLineBreak + sLineBreak +
@@ -97,6 +103,7 @@ resourcestring
   SBorrarCliente = '¿Seguro que desea borrar al cliente %s?';
   SBorrarPelicula = '¿Seguro que desea borrar la película "%s"?';
   SRegresar = '¿Está seguro que el cliente %s devuelve la película "%s"?';
+  SRegresarVarias = '¿Está seguro que el cliente %s devuelve las películas siguientes %d películas? %s';
   SYaPelicula = 'Ya hay una película con el código "%s"';
   SYaCliente = 'Ya hay un cliente con el carnet "%s"';
   SNoDupli = 'No se permiten registros duplicados.';
@@ -174,6 +181,7 @@ resourcestring
   SDeletingOldBackups = 'Borrando copias de respaldo antiguas';  
 
   SAnularAlquiler = '¿Está seguro que desea anular el alquiler de la película "%s"?';
+  SAnularAlquileres = '¿Está seguro que desea anular los alquileres de las siguientes %d películas? %s';
   SNoAnular = 'No se puede anular el alquiler de la película "%s" porque el tiempo para anular alquileres ya venció.';
   SBorrarImagen = '¿Está seguro que desea borrar la imágen?';
   SCargandoSQL = 'Cargando consulta...';
@@ -253,6 +261,13 @@ resourcestring
   SClientesChartTitle = 'Los %d clientes más activos en %s %d %s';
   SPeliculasChartTitle = 'Las %d películas más solicitadas en %s %d %s';
   SEstadisticas = 'Estadísticas';
+  sContaTitleChartByDay = 'Total de ingresos por día para las fechas entre el' +
+    sLineBreak + '%s y el %s';
+  sMyLongDateFormat = 'dddd dd "de" mmmm "de" yyyy';
+  sContaTitleChartByMes = 'Total de ingresos por mes para los meses entre' +
+    sLineBreak + '%s %s y %s %s';
+  sContaTitleChartByYear = 'Total de ingresos por año para los años entre' +
+    sLineBreak + '%s y %s';
 {$ENDIF}
 
   SconsultaSQL = 'Consulta avanzada SQL';
