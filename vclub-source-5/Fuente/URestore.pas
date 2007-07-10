@@ -26,22 +26,22 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, NewGroupBox, Db, ZDataSet, ActnList;
+  StdCtrls, Db, ZDataSet, ActnList;
 
 type
   TRestoreFrm = class(TForm)
-    NewGroupBox1: TNewGroupBox;
+    NewGroupBox1: TGroupBox;
     CClientes: TCheckBox;
     CPeliculas: TCheckBox;
     CAlquiladas: TCheckBox;
     CIngresos: TCheckBox;
     CHistorial: TCheckBox;
-    NewGroupBox2: TNewGroupBox;
+    NewGroupBox2: TGroupBox;
     AgregarChk: TRadioButton;
     RemplazarChk: TRadioButton;
     RestaurarBtn: TButton;
     CerrarBtn: TButton;
-    StaticText1: TStaticText;
+    StaticText1: TLabel;
     ActionList1: TActionList;
     Action1: TAction;
     AyudaBtn: TButton;

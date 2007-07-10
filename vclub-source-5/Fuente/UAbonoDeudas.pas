@@ -18,25 +18,25 @@ unit UAbonoDeudas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UAbonoDeudas.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UAbonoDeudas.pas,v 1.1 2007/06/20 23:05:26 ranametal Exp $ }
 
 interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, NewGroupBox;
+  Dialogs, StdCtrls;
 
 type
   TAbonoDeudasFrm = class(TForm)
-    NewGroupBox1: TNewGroupBox;
-    Label3: TStaticText;
+    NewGroupBox1: TGroupBox;
+    Label3: TLabel;
     ConseptoEdt: TEdit;
-    Label1: TStaticText;
-    Label2: TStaticText;
+    Label1: TLabel;
+    Label2: TLabel;
     PagaConEdt: TEdit;
     Button1: TButton;
     Button2: TButton;
-    SaldoLbl: TStaticText;
+    SaldoLbl: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure Button1Click(Sender: TObject);
     procedure PagaConEdtKeyPress(Sender: TObject; var Key: Char);

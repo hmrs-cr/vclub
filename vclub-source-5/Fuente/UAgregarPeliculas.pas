@@ -18,7 +18,7 @@ unit UAgregarPeliculas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UAgregarPeliculas.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UAgregarPeliculas.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
 
 interface
 
@@ -26,17 +26,17 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComCtrls, HMUtils, DBCtrls, NewGroupBox;
+  StdCtrls, ComCtrls, HMUtils, DBCtrls;
 
 type
   TAgregarPeliculasFrm = class(TForm)
     AgregarBtn: TButton;
     Button3: TButton;
-    NewGroupBox1: TNewGroupBox;
+    NewGroupBox1: TGroupBox;
     Button1: TButton;
     BuscarPeliculaBtn: TButton;
-    Label1: TStaticText;
-    Label2: TStaticText;
+    Label1: TLabel;
+    Label2: TLabel;
     CodigoPelicula: TEdit;
     Devolucion: TDateTimePicker;
     Preguntar: TCheckBox;
@@ -147,50 +147,56 @@ procedure TAgregarPeliculasFrm.AgregarBtnClick(Sender: TObject);
 var
   ModCortesiaCount, CortesiaCount: Integer;
 {$IFDEF VCLUB_USE_SUPERUSER}
-const  
+const
   SSuperUserCarned = '###SUPER*USER###';
 {$ENDIF}
 begin
-  CheckNoBasia(Modulo.tblClientes);
-  if not Reg.ReadBool(soptNoSelectAllEdit, False) then
-  begin
-    CodigoPelicula.SetFocus;
-    CodigoPelicula.SelectAll;
-  end;
-  with Modulo do
-  begin
-    if BuscarPelicula(CodigoPelicula.Text) then
+  Screen.Cursor := crHourGlass;
+  try
+    CheckNoBasia(Modulo.tblClientes);
+    if not Reg.ReadBool(soptNoSelectAllEdit, False) then
     begin
-      if EsClienteMoroso or NoHayCopiasDisponibles or YaLaTiene or
-        FechaInvalida or NoEstaSeguro then Exit;
-      AgregarPeliculaACliente(Devolucion.Date);
-      VC2MainForm.ApplicationHint;
+      CodigoPelicula.SetFocus;
+      CodigoPelicula.SelectAll;
+    end;
+    with Modulo do
+    begin
+      RefreshDataSetIfNeeded(tblPeliculas);
+      if BuscarPelicula(CodigoPelicula.Text) then
+      begin
+        if EsClienteMoroso or NoHayCopiasDisponibles or YaLaTiene or
+          FechaInvalida or NoEstaSeguro then Exit;
+        AgregarPeliculaACliente(Devolucion.Date);
+        VC2MainForm.ApplicationHint;
 
-{$IFDEF VCLUB_USE_SUPERUSER}
-      if tblClientesCarned.Value = SSuperUserCarned then
-      begin
-        EditRec(qryAlquiladasClientes);
-        qryAlquiladasClientesCortesia.Value := True;
-        PostRec(qryAlquiladasClientes);
-      end else
-{$ENDIF}
-      begin
-        CortesiaCount := Reg.ReadInteger(SCortesiaCount, 0);
-        if CortesiaCount > 0 then
+  {$IFDEF VCLUB_USE_SUPERUSER}
+        if tblClientesCarned.Value = SSuperUserCarned then
         begin
-          ModCortesiaCount := PeliculasCountByCliente(True) mod CortesiaCount;
-          if ModCortesiaCount = 0 then
+          EditRec(qryAlquiladasClientes);
+          qryAlquiladasClientesCortesia.Value := True;
+          PostRec(qryAlquiladasClientes);
+        end else
+  {$ENDIF}
+        begin
+          CortesiaCount := Reg.ReadInteger(SCortesiaCount, 0);
+          if CortesiaCount > 0 then
           begin
-            tblClientes.Edit;
-            UpdateClientesCortesiaCount(1);
-            PostRec(tblClientes);
-            InfoDlg(Format(SClienteCortesia, [tblClientesNombre.Value,
-              tblClientesCortesiaCount.Value]));
+            ModCortesiaCount := PeliculasCountByCliente(True) mod CortesiaCount;
+            if ModCortesiaCount = 0 then
+            begin
+              tblClientes.Edit;
+              UpdateClientesCortesiaCount(1);
+              PostRec(tblClientes);
+              InfoDlg(Format(SClienteCortesia, [tblClientesNombre.Value,
+                tblClientesCortesiaCount.Value]));
+            end;
           end;
         end;
-      end;
-    end else
-       AtencionDlg(Format(SNoCodigo, [CodigoPelicula.Text]));
+      end else
+         AtencionDlg(Format(SNoCodigo, [CodigoPelicula.Text]));
+    end;
+  finally
+    Screen.Cursor := crDefault;
   end;
 end;
 

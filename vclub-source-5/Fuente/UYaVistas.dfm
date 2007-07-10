@@ -1,6 +1,6 @@
 object YaVistasFrm: TYaVistasFrm
-  Left = 120
-  Top = 150
+  Left = 132
+  Top = 153
   BorderStyle = bsDialog
   BorderWidth = 8
   ClientHeight = 296
@@ -129,16 +129,15 @@ object YaVistasFrm: TYaVistasFrm
       ImageIndex = 5
       Style = tbsSeparator
     end
-    object StaticText: TStaticText
+    object StaticText: TLabel
       Left = 62
       Top = 0
-      Width = 8
+      Width = 4
       Height = 22
       Caption = '*'
-      TabOrder = 0
     end
     object ComboBox: TComboBox
-      Left = 70
+      Left = 66
       Top = 0
       Width = 133
       Height = 21
@@ -153,27 +152,26 @@ object YaVistasFrm: TYaVistasFrm
         'siempre')
     end
     object ToolButton5: TToolButton
-      Left = 203
+      Left = 199
       Top = 0
       Width = 8
       Caption = 'ToolButton5'
       ImageIndex = 6
       Style = tbsSeparator
     end
-    object BuscarLbl: TStaticText
-      Left = 211
+    object BuscarLbl: TLabel
+      Left = 207
       Top = 0
-      Width = 58
+      Width = 54
       Height = 22
       Caption = 'Buscar por '
-      TabOrder = 2
     end
     object BuscarEdt: TEdit
-      Left = 269
+      Left = 261
       Top = 0
       Width = 92
       Height = 22
-      TabOrder = 3
+      TabOrder = 0
       OnChange = BuscarEdtChange
     end
   end

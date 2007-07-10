@@ -1,5 +1,5 @@
 object OpcionesFrm: TOpcionesFrm
-  Left = 207
+  Left = 228
   Top = 133
   BorderStyle = bsDialog
   BorderWidth = 8
@@ -84,7 +84,7 @@ object OpcionesFrm: TOpcionesFrm
       Top = 1
       Width = 375
       Height = 376
-      ActivePage = GeneralTabSheet
+      ActivePage = UpdateTabSheet
       Align = alClient
       MultiLine = True
       Style = tsButtons
@@ -92,26 +92,19 @@ object OpcionesFrm: TOpcionesFrm
       object GeneralTabSheet: TTabSheet
         Caption = 'General'
         TabVisible = False
-        object Label1: TStaticText
+        object Label1: TLabel
           Left = 8
           Top = 8
-          Width = 109
-          Height = 17
+          Width = 99
+          Height = 13
           Caption = '&T'#237'tulo de la ventana:'
           FocusControl = TituloEdt
-          Font.Charset = DEFAULT_CHARSET
-          Font.Color = clWindowText
-          Font.Height = -11
-          Font.Name = 'MS Sans Serif'
-          Font.Style = []
-          ParentFont = False
-          TabOrder = 0
         end
-        object Label2: TStaticText
+        object Label2: TLabel
           Left = 8
           Top = 55
-          Width = 155
-          Height = 17
+          Width = 145
+          Height = 13
           Caption = '&Im'#225'gen para la Splash Screen:'
           FocusControl = SplashImgEdt
           Font.Charset = DEFAULT_CHARSET
@@ -120,7 +113,27 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 2
+        end
+        object StaticText8: TLabel
+          Left = 8
+          Top = 112
+          Width = 260
+          Height = 13
+          Caption = 'Cantidad de dias en los que se puede anular alquileres:'
+        end
+        object StaticText9: TLabel
+          Left = 8
+          Top = 144
+          Width = 178
+          Height = 13
+          Caption = 'Avisar de alquileres de cortes'#237'a cada '
+        end
+        object StaticText10: TLabel
+          Left = 227
+          Top = 144
+          Width = 134
+          Height = 13
+          Caption = 'alquileres (0 para no permitir)'
         end
         object TituloEdt: TEdit
           Tag = 35
@@ -137,7 +150,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 1
+          TabOrder = 0
         end
         object SplashImgEdt: TEdit
           Tag = 32
@@ -154,7 +167,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 3
+          TabOrder = 1
         end
         object ExaminarBtn: TButton
           Left = 326
@@ -163,23 +176,15 @@ object OpcionesFrm: TOpcionesFrm
           Height = 21
           Hint = 'Examinar ...'
           Caption = '...'
-          TabOrder = 4
+          TabOrder = 2
           OnClick = ExaminarBtnClick
-        end
-        object StaticText8: TStaticText
-          Left = 8
-          Top = 112
-          Width = 264
-          Height = 17
-          Caption = 'Cantidad de dias en los que se puede anular alquileres:'
-          TabOrder = 5
         end
         object AADCEdit: TEdit
           Left = 272
           Top = 112
           Width = 49
           Height = 21
-          TabOrder = 6
+          TabOrder = 3
           Text = '0'
         end
         object AADCount: TUpDown
@@ -189,22 +194,14 @@ object OpcionesFrm: TOpcionesFrm
           Height = 21
           Associate = AADCEdit
           Max = 32767
-          TabOrder = 7
-        end
-        object StaticText9: TStaticText
-          Left = 8
-          Top = 144
-          Width = 182
-          Height = 17
-          Caption = 'Avisar de alquileres de cortes'#237'a cada '
-          TabOrder = 8
+          TabOrder = 4
         end
         object Edit1: TEdit
           Left = 184
           Top = 144
           Width = 25
           Height = 21
-          TabOrder = 9
+          TabOrder = 7
           Text = '0'
         end
         object CortesiaCount: TUpDown
@@ -214,15 +211,7 @@ object OpcionesFrm: TOpcionesFrm
           Height = 21
           Associate = Edit1
           Max = 32767
-          TabOrder = 10
-        end
-        object StaticText10: TStaticText
-          Left = 227
-          Top = 144
-          Width = 138
-          Height = 17
-          Caption = 'alquileres (0 para no permitir)'
-          TabOrder = 11
+          TabOrder = 9
         end
         object AutoRunChk: TCheckBox
           Tag = 33
@@ -259,7 +248,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 13
+          TabOrder = 5
         end
         object MorososChk: TCheckBox
           Tag = 34
@@ -274,7 +263,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 14
+          TabOrder = 6
         end
         object ResaltarClientesMorososChk: TCheckBox
           Left = 8
@@ -283,7 +272,7 @@ object OpcionesFrm: TOpcionesFrm
           Height = 17
           Hint = 'Marca de color rojo los clientes morosos'
           Caption = 'Resaltar clientes morosos'
-          TabOrder = 15
+          TabOrder = 8
         end
         object AskChangesChk: TCheckBox
           Left = 8
@@ -296,7 +285,7 @@ object OpcionesFrm: TOpcionesFrm
             'mbios o no, de lo contrario siempre se guardaran los cambios sin' +
             ' preguntar'
           Caption = 'Siempre preguntar si se desean &guardar los cambios'
-          TabOrder = 16
+          TabOrder = 10
         end
         object ClassicCobroChk: TCheckBox
           Left = 8
@@ -307,14 +296,14 @@ object OpcionesFrm: TOpcionesFrm
             'Esconde las opciones avanzadas de la ventana de cobro para que s' +
             'ea similar a las versiones anteriores'
           Caption = 'Usar Ventana de cobro cl'#225'sica'
-          TabOrder = 17
+          TabOrder = 11
         end
       end
       object PrintTabSheet: TTabSheet
         Caption = 'Impresi'#243'n'
         ImageIndex = 5
         TabVisible = False
-        object NewGroupBox4: TNewGroupBox
+        object NewGroupBox4: TGroupBox
           Left = 8
           Top = 128
           Width = 353
@@ -344,7 +333,7 @@ object OpcionesFrm: TOpcionesFrm
             TabOrder = 0
           end
         end
-        object NewGroupBox5: TNewGroupBox
+        object NewGroupBox5: TGroupBox
           Left = 8
           Top = 16
           Width = 353
@@ -378,7 +367,7 @@ object OpcionesFrm: TOpcionesFrm
         Caption = 'Devoluciones y multas'
         ImageIndex = 1
         TabVisible = False
-        object NewGroupBox1: TNewGroupBox
+        object NewGroupBox1: TGroupBox
           Left = 7
           Top = 96
           Width = 346
@@ -414,7 +403,7 @@ object OpcionesFrm: TOpcionesFrm
             OnClick = Button3Click
           end
         end
-        object GroupBox2: TNewGroupBox
+        object GroupBox2: TGroupBox
           Left = 8
           Top = 8
           Width = 345
@@ -427,26 +416,19 @@ object OpcionesFrm: TOpcionesFrm
           Font.Style = []
           ParentFont = False
           TabOrder = 0
-          object Label5: TStaticText
+          object Label5: TLabel
             Left = 16
             Top = 24
-            Width = 87
-            Height = 17
+            Width = 77
+            Height = 13
             Caption = 'D'#237'a&s de alquiler:'
             FocusControl = DiasEdt
-            Font.Charset = DEFAULT_CHARSET
-            Font.Color = clWindowText
-            Font.Height = -11
-            Font.Name = 'MS Sans Serif'
-            Font.Style = []
-            ParentFont = False
-            TabOrder = 0
           end
-          object Label6: TStaticText
+          object Label6: TLabel
             Left = 168
             Top = 24
-            Width = 129
-            Height = 17
+            Width = 125
+            Height = 13
             Caption = 'Calcular fecha salt'#225'ndose:'
             Font.Charset = DEFAULT_CHARSET
             Font.Color = clWindowText
@@ -454,7 +436,6 @@ object OpcionesFrm: TOpcionesFrm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 2
           end
           object DiasEdt: TEdit
             Left = 16
@@ -467,7 +448,7 @@ object OpcionesFrm: TOpcionesFrm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 1
+            TabOrder = 0
             Text = '0'
             OnKeyPress = CheckOnlyNumbers
           end
@@ -497,7 +478,7 @@ object OpcionesFrm: TOpcionesFrm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 4
+            TabOrder = 1
           end
           object DiasUd: TUpDown
             Left = 89
@@ -505,40 +486,46 @@ object OpcionesFrm: TOpcionesFrm
             Width = 15
             Height = 21
             Associate = DiasEdt
-            TabOrder = 5
+            TabOrder = 2
           end
         end
-        object NewGroupBox2: TNewGroupBox
+        object NewGroupBox2: TGroupBox
           Left = 8
           Top = 216
           Width = 345
           Height = 145
           Caption = 'Mensages de alerta'
           TabOrder = 2
-          object StaticText5: TStaticText
+          object StaticText5: TLabel
             Left = 16
             Top = 24
-            Width = 48
-            Height = 17
+            Width = 38
+            Height = 13
             Caption = '&Moroso:'
             FocusControl = ClienteMorosoMsgEdt
-            TabOrder = 0
+          end
+          object StaticText6: TLabel
+            Left = 16
+            Top = 56
+            Width = 87
+            Height = 13
+            Caption = '&Altamente moroso:'
+            FocusControl = ClienteAltamenteMorosoMsgEdt
+          end
+          object StaticText7: TLabel
+            Left = 16
+            Top = 88
+            Width = 95
+            Height = 13
+            Caption = '&Deudas pendientes:'
+            FocusControl = ClienteDeudosoMsgEdt
           end
           object ClienteMorosoMsgEdt: TEdit
             Left = 112
             Top = 24
             Width = 217
             Height = 21
-            TabOrder = 1
-          end
-          object StaticText6: TStaticText
-            Left = 16
-            Top = 56
-            Width = 97
-            Height = 17
-            Caption = '&Altamente moroso:'
-            FocusControl = ClienteAltamenteMorosoMsgEdt
-            TabOrder = 2
+            TabOrder = 0
           end
           object ClienteAltamenteMorosoMsgEdt: TEdit
             Left = 112
@@ -553,23 +540,14 @@ object OpcionesFrm: TOpcionesFrm
             Width = 185
             Height = 17
             Caption = 'Emitir sonido de alerta'
-            TabOrder = 4
-          end
-          object StaticText7: TStaticText
-            Left = 16
-            Top = 88
-            Width = 105
-            Height = 17
-            Caption = '&Deudas pendientes:'
-            FocusControl = ClienteDeudosoMsgEdt
-            TabOrder = 5
+            TabOrder = 1
           end
           object ClienteDeudosoMsgEdt: TEdit
             Left = 112
             Top = 88
             Width = 217
             Height = 21
-            TabOrder = 6
+            TabOrder = 2
           end
         end
       end
@@ -577,11 +555,11 @@ object OpcionesFrm: TOpcionesFrm
         Caption = 'Tiquete de caja'
         ImageIndex = 2
         TabVisible = False
-        object Label4: TStaticText
+        object Label4: TLabel
           Left = 8
           Top = 48
-          Width = 112
-          Height = 17
+          Width = 102
+          Height = 13
           Caption = '&Ancho en caracteres:'
           FocusControl = AnchoEdt
           Font.Charset = DEFAULT_CHARSET
@@ -590,13 +568,12 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 0
         end
-        object Label3: TStaticText
+        object Label3: TLabel
           Left = 8
           Top = 103
-          Width = 104
-          Height = 17
+          Width = 94
+          Height = 13
           Caption = 'I&mpresora de salida:'
           FocusControl = PrintList
           Font.Charset = DEFAULT_CHARSET
@@ -605,7 +582,16 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 3
+        end
+        object StaticText1: TLabel
+          Left = 8
+          Top = 8
+          Width = 353
+          Height = 41
+          AutoSize = False
+          Caption = 
+            'Para que los cambios tengan efecto debe cerrar y volver a abrir ' +
+            'HM VClub'
         end
         object AnchoEdt: TEdit
           Tag = 32
@@ -619,7 +605,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 1
+          TabOrder = 0
           Text = '0'
           OnKeyPress = CheckOnlyNumbers
         end
@@ -635,7 +621,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Name = 'MS Sans Serif'
           Font.Style = []
           ParentFont = False
-          TabOrder = 2
+          TabOrder = 1
           OnClick = Button1Click
         end
         object PrintList: TComboBox
@@ -651,7 +637,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Style = []
           ItemHeight = 0
           ParentFont = False
-          TabOrder = 4
+          TabOrder = 3
         end
         object rgPrint: TRadioGroup
           Left = 8
@@ -676,18 +662,7 @@ object OpcionesFrm: TOpcionesFrm
           Width = 15
           Height = 21
           Associate = AnchoEdt
-          TabOrder = 6
-        end
-        object StaticText1: TStaticText
-          Left = 8
-          Top = 8
-          Width = 353
-          Height = 41
-          AutoSize = False
-          Caption = 
-            'Para que los cambios tengan efecto debe cerrar y volver a abrir ' +
-            'HM VClub'
-          TabOrder = 7
+          TabOrder = 2
         end
         object GroupBox1: TGroupBox
           Left = 8
@@ -699,7 +674,7 @@ object OpcionesFrm: TOpcionesFrm
             'incipal. Los caracteres  "%d" son reemplazados por el n'#250'mero de ' +
             'de secuencia de la factura.'
           Caption = 'Encabezado'
-          TabOrder = 8
+          TabOrder = 4
           object FactHeaderEdit: TMemo
             Left = 8
             Top = 20
@@ -715,20 +690,44 @@ object OpcionesFrm: TOpcionesFrm
         Caption = 'Actualizaci'#243'n en l'#237'nea'
         ImageIndex = 4
         TabVisible = False
-        object StaticText4: TStaticText
+        object StaticText4: TLabel
           Left = 8
           Top = 72
-          Width = 224
-          Height = 17
+          Width = 220
+          Height = 13
           Caption = 'Buscar actualizaciones autom'#225'ticamente cada'
-          TabOrder = 0
+        end
+        object StaticText13: TLabel
+          Left = 282
+          Top = 72
+          Width = 24
+          Height = 13
+          Caption = 'd'#237'as.'
+        end
+        object StaticText14: TLabel
+          Left = 8
+          Top = 104
+          Width = 233
+          Height = 13
+          Caption = 'Seleccione 0 para nunca buscar actualizaciones.'
+        end
+        object StaticText15: TLabel
+          Left = 8
+          Top = 8
+          Width = 353
+          Height = 41
+          AutoSize = False
+          Caption = 
+            'Si est'#225' conectado a Internet HM VClub puede buscar actualizacion' +
+            'es autom'#225'ticamente cada cierto tiempo. Esto le permitir'#225' mantene' +
+            'r el programa actualizado con los '#250'ltimos arreglos y mejoras.'
         end
         object AutoUpdateEdt: TEdit
           Left = 232
           Top = 72
           Width = 33
           Height = 21
-          TabOrder = 1
+          TabOrder = 0
           Text = '0'
         end
         object AutoUpdateUpDown: TUpDown
@@ -740,41 +739,13 @@ object OpcionesFrm: TOpcionesFrm
           Max = 365
           TabOrder = 2
         end
-        object StaticText13: TStaticText
-          Left = 282
-          Top = 72
-          Width = 28
-          Height = 17
-          Caption = 'd'#237'as.'
-          TabOrder = 3
-        end
-        object StaticText14: TStaticText
-          Left = 8
-          Top = 104
-          Width = 237
-          Height = 17
-          Caption = 'Seleccione 0 para nunca buscar actualizaciones.'
-          TabOrder = 4
-        end
-        object StaticText15: TStaticText
-          Left = 8
-          Top = 8
-          Width = 353
-          Height = 41
-          AutoSize = False
-          Caption = 
-            'Si est'#225' conectado a Internet HM VClub puede buscar actualizacion' +
-            'es autom'#225'ticamente cada cierto tiempo. Esto le permitir'#225' mantene' +
-            'r el programa actualizado con los '#250'ltimos arreglos y mejoras.'
-          TabOrder = 5
-        end
         object Button2: TButton
           Left = 104
           Top = 160
           Width = 161
           Height = 25
           Caption = 'Buscar actualizaciones ahora'
-          TabOrder = 6
+          TabOrder = 1
           OnClick = Button2Click
         end
       end
@@ -782,6 +753,14 @@ object OpcionesFrm: TOpcionesFrm
         Caption = 'Base de Datos'
         ImageIndex = 3
         TabVisible = False
+        object StaticText2: TLabel
+          Left = 8
+          Top = 280
+          Width = 113
+          Height = 13
+          Caption = 'Respaldos autom'#225'ticos:'
+          FocusControl = AutoBackupEdt
+        end
         object AutoBackupCount: TUpDown
           Left = 177
           Top = 280
@@ -800,22 +779,13 @@ object OpcionesFrm: TOpcionesFrm
           TabOrder = 1
           Text = '1'
         end
-        object StaticText2: TStaticText
-          Left = 8
-          Top = 280
-          Width = 117
-          Height = 17
-          Caption = 'Respaldos autom'#225'ticos:'
-          FocusControl = AutoBackupEdt
-          TabOrder = 2
-        end
         object GroupBox3: TGroupBox
           Left = 8
           Top = 8
           Width = 345
           Height = 249
           Caption = 'Configuraci'#243'n de la base de datos'
-          TabOrder = 3
+          TabOrder = 2
           object Label11: TLabel
             Left = 24
             Top = 32

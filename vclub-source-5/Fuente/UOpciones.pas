@@ -28,7 +28,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, Buttons, HMUtils, UPrinsipal, ExtCtrls, Menus, NewGroupBox,
+  StdCtrls, Buttons, HMUtils, UPrinsipal, ExtCtrls, Menus, 
   ComCtrls, ExtDlgs;
 
 type
@@ -41,39 +41,39 @@ type
     Panel2: TPanel;
     PageControl1: TPageControl;
     GeneralTabSheet: TTabSheet;
-    Label1: TStaticText;
-    Label2: TStaticText;
+    Label1: TLabel;
+    Label2: TLabel;
     TituloEdt: TEdit;
     SplashImgEdt: TEdit;
     ExaminarBtn: TButton;
-    StaticText8: TStaticText;
+    StaticText8: TLabel;
     AADCEdit: TEdit;
     AADCount: TUpDown;
-    StaticText9: TStaticText;
+    StaticText9: TLabel;
     Edit1: TEdit;
     CortesiaCount: TUpDown;
-    StaticText10: TStaticText;
+    StaticText10: TLabel;
     UpdateTabSheet: TTabSheet;
     MoroTabSheet: TTabSheet;
-    NewGroupBox1: TNewGroupBox;
-    GroupBox2: TNewGroupBox;
-    Label5: TStaticText;
-    Label6: TStaticText;
+    NewGroupBox1: TGroupBox;
+    GroupBox2: TGroupBox;
+    Label5: TLabel;
+    Label6: TLabel;
     DiasEdt: TEdit;
     DomingoChk: TCheckBox;
     SabadoChk: TCheckBox;
     DiasUd: TUpDown;
-    NewGroupBox2: TNewGroupBox;
-    StaticText5: TStaticText;
+    NewGroupBox2: TGroupBox;
+    StaticText5: TLabel;
     ClienteMorosoMsgEdt: TEdit;
-    StaticText6: TStaticText;
+    StaticText6: TLabel;
     ClienteAltamenteMorosoMsgEdt: TEdit;
     MorososSoundChk: TCheckBox;
-    StaticText7: TStaticText;
+    StaticText7: TLabel;
     ClienteDeudosoMsgEdt: TEdit;
     TicketeTabSheet: TTabSheet;
-    Label4: TStaticText;
-    Label3: TStaticText;
+    Label4: TLabel;
+    Label3: TLabel;
     AnchoEdt: TEdit;
     Button1: TButton;
     PrintList: TComboBox;
@@ -82,23 +82,23 @@ type
     DataBaseTabSheet: TTabSheet;
     AutoBackupCount: TUpDown;
     AutoBackupEdt: TEdit;
-    StaticText2: TStaticText;
+    StaticText2: TLabel;
     PaintBox: TPaintBox;
     Label9: TLabel;
-    StaticText4: TStaticText;
+    StaticText4: TLabel;
     AutoUpdateEdt: TEdit;
     AutoUpdateUpDown: TUpDown;
-    StaticText13: TStaticText;
-    StaticText14: TStaticText;
-    StaticText15: TStaticText;
+    StaticText13: TLabel;
+    StaticText14: TLabel;
+    StaticText15: TLabel;
     Button2: TButton;
     Button3: TButton;
     Label7: TLabel;
     PrintTabSheet: TTabSheet;
-    NewGroupBox4: TNewGroupBox;
+    NewGroupBox4: TGroupBox;
     Impresion2Combo: TComboBox;
     Label10: TLabel;
-    NewGroupBox5: TNewGroupBox;
+    NewGroupBox5: TGroupBox;
     Impresion1Combo: TComboBox;
     Label8: TLabel;
     AutoRunChk: TCheckBox;
@@ -107,7 +107,7 @@ type
     ResaltarClientesMorososChk: TCheckBox;
     AskChangesChk: TCheckBox;
     ClassicCobroChk: TCheckBox;
-    StaticText1: TStaticText;
+    StaticText1: TLabel;
     GroupBox1: TGroupBox;
     FactHeaderEdit: TMemo;
     GroupBox3: TGroupBox;
@@ -185,6 +185,7 @@ const
   srDBDriver = srDBOptions + 'Driver';
   srDBDatabaseNameMySQL = srDBOptions + 'MySQLDatabaseName';
   srDBDatabaseNameDemoMySQL = srDBOptions + 'MySQLDatabaseNameDemo';
+  srDBAutoRefreshDatasets = srDBOptions + 'AutoRefreshDatasets';
 
 
   SAutoUpdateDaysCount = 'AutoUpdate|DaysCount';

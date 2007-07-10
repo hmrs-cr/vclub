@@ -1,6 +1,6 @@
 object ParamsFrm: TParamsFrm
-  Left = 199
-  Top = 153
+  Left = 224
+  Top = 159
   BorderStyle = bsDialog
   Caption = 'Parametros del servidor de Base de Datos'
   ClientHeight = 283

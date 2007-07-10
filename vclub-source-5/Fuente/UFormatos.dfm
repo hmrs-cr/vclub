@@ -1,6 +1,6 @@
 object FormatosFrm: TFormatosFrm
-  Left = 233
-  Top = 73
+  Left = 253
+  Top = 82
   ActiveControl = AceptarBtn
   BorderStyle = bsDialog
   BorderWidth = 8
@@ -59,14 +59,20 @@ object FormatosFrm: TFormatosFrm
     Height = 11
     Shape = bsTopLine
   end
-  object Label8: TStaticText
+  object Label8: TLabel
     Left = 0
     Top = 240
-    Width = 111
-    Height = 17
+    Width = 101
+    Height = 13
     Caption = 'M&ulta por de defecto:'
     FocusControl = Multa4defectoEdt
-    TabOrder = 4
+  end
+  object StaticText1: TLabel
+    Left = 112
+    Top = 240
+    Width = 4
+    Height = 13
+    Caption = '*'
   end
   object DBNavigator1: TDBNavigator
     Left = 4
@@ -114,14 +120,6 @@ object FormatosFrm: TFormatosFrm
         Visible = True
       end>
   end
-  object StaticText1: TStaticText
-    Left = 112
-    Top = 240
-    Width = 8
-    Height = 17
-    Caption = '*'
-    TabOrder = 2
-  end
   object Multa4defectoEdt: TEdit
     Left = 128
     Top = 240
@@ -137,7 +135,7 @@ object FormatosFrm: TFormatosFrm
     Caption = 'Aceptar'
     Default = True
     ModalResult = 1
-    TabOrder = 5
+    TabOrder = 2
   end
   object CancelarBtn: TButton
     Left = 170
@@ -147,6 +145,6 @@ object FormatosFrm: TFormatosFrm
     Cancel = True
     Caption = 'Cancelar'
     ModalResult = 2
-    TabOrder = 6
+    TabOrder = 4
   end
 end

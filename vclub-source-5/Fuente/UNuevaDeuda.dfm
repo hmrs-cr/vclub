@@ -1,6 +1,6 @@
 object NuevaDeudaFrm: TNuevaDeudaFrm
-  Left = 192
-  Top = 103
+  Left = 202
+  Top = 108
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Nueva deuda'
@@ -17,11 +17,11 @@ object NuevaDeudaFrm: TNuevaDeudaFrm
   OnCreate = FormCreate
   PixelsPerInch = 96
   TextHeight = 13
-  object Label3: TStaticText
+  object Label3: TLabel
     Left = 0
     Top = 0
-    Width = 62
-    Height = 17
+    Width = 58
+    Height = 13
     Caption = 'Consepto:'
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
@@ -29,20 +29,12 @@ object NuevaDeudaFrm: TNuevaDeudaFrm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 0
   end
-  object ConseptoEdt: TEdit
-    Left = 0
-    Top = 18
-    Width = 201
-    Height = 21
-    TabOrder = 1
-  end
-  object Label1: TStaticText
+  object Label1: TLabel
     Left = 0
     Top = 48
-    Width = 130
-    Height = 17
+    Width = 126
+    Height = 13
     Caption = 'Total:                       '
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
@@ -50,7 +42,13 @@ object NuevaDeudaFrm: TNuevaDeudaFrm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 2
+  end
+  object ConseptoEdt: TEdit
+    Left = 0
+    Top = 18
+    Width = 201
+    Height = 21
+    TabOrder = 0
   end
   object TotalCompraEdt: TEdit
     Left = 136
@@ -69,7 +67,7 @@ object NuevaDeudaFrm: TNuevaDeudaFrm
     Height = 25
     Caption = 'Aceptar'
     Default = True
-    TabOrder = 4
+    TabOrder = 1
     OnClick = Button1Click
   end
   object Button2: TButton
@@ -80,6 +78,6 @@ object NuevaDeudaFrm: TNuevaDeudaFrm
     Cancel = True
     Caption = 'Cancelar'
     ModalResult = 2
-    TabOrder = 5
+    TabOrder = 2
   end
 end

@@ -1,6 +1,6 @@
 object CobrarFrm: TCobrarFrm
-  Left = 164
-  Top = 8
+  Left = 175
+  Top = 19
   HelpContext = 50
   BorderStyle = bsDialog
   BorderWidth = 8
@@ -222,7 +222,7 @@ object CobrarFrm: TCobrarFrm
     TabOrder = 1
     OnClick = AceptarBtnClick
   end
-  object GroupBox2: TNewGroupBox
+  object GroupBox2: TGroupBox
     Left = 0
     Top = 0
     Width = 289
@@ -237,11 +237,11 @@ object CobrarFrm: TCobrarFrm
       Shape = bsTopLine
       Style = bsRaised
     end
-    object Label1: TStaticText
+    object Label1: TLabel
       Left = 16
       Top = 72
-      Width = 151
-      Height = 17
+      Width = 148
+      Height = 13
       Caption = 'Sub total:                       '
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
@@ -249,13 +249,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 5
     end
-    object Label4: TStaticText
+    object Label4: TLabel
       Left = 16
       Top = 128
-      Width = 139
-      Height = 17
+      Width = 128
+      Height = 13
       Caption = '&Porcentaje descuento:'
       FocusControl = DescuentoEdt
       Font.Charset = DEFAULT_CHARSET
@@ -264,13 +263,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Shell Dlg'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 6
     end
-    object Label5: TStaticText
+    object Label5: TLabel
       Left = 224
       Top = 131
-      Width = 17
-      Height = 20
+      Width = 14
+      Height = 16
       Caption = '%'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
@@ -278,13 +276,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 7
     end
-    object Label7: TStaticText
+    object Label7: TLabel
       Left = 16
       Top = 160
-      Width = 157
-      Height = 17
+      Width = 147
+      Height = 13
       Caption = 'P&aga con                       '
       FocusControl = PagaConEdt
       Font.Charset = DEFAULT_CHARSET
@@ -293,13 +290,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 8
     end
-    object Label6: TStaticText
+    object Label6: TLabel
       Left = 16
       Top = 208
-      Width = 84
-      Height = 17
+      Width = 81
+      Height = 13
       Caption = 'Total a pagar:'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
@@ -307,13 +303,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 9
     end
-    object TotalAPagarLbl: TStaticText
+    object TotalAPagarLbl: TLabel
       Left = 184
       Top = 208
-      Width = 91
-      Height = 17
+      Width = 88
+      Height = 13
       Caption = 'TotalAPagarLbl'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clMaroon
@@ -321,13 +316,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 10
     end
-    object Label8: TStaticText
+    object Label8: TLabel
       Left = 16
       Top = 232
-      Width = 49
-      Height = 17
+      Width = 46
+      Height = 13
       Caption = 'Cambio:'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
@@ -335,13 +329,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 11
     end
-    object CambioLbl: TStaticText
+    object CambioLbl: TLabel
       Left = 184
       Top = 232
-      Width = 53
-      Height = 17
+      Width = 49
+      Height = 13
       Caption = 'CambioLbl'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clMaroon
@@ -349,13 +342,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = []
       ParentFont = False
-      TabOrder = 12
     end
-    object Label2: TStaticText
+    object Label2: TLabel
       Left = 16
       Top = 96
-      Width = 151
-      Height = 17
+      Width = 148
+      Height = 13
       Caption = 'Monto extra:                   '
       FocusControl = DescuentoEdt
       Font.Charset = DEFAULT_CHARSET
@@ -364,13 +356,12 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 13
     end
-    object Label3: TStaticText
+    object Label3: TLabel
       Left = 16
       Top = 24
-      Width = 62
-      Height = 17
+      Width = 59
+      Height = 13
       Caption = 'Concepto:'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
@@ -378,7 +369,6 @@ object CobrarFrm: TCobrarFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 14
     end
     object PagaConEdt: TEdit
       Left = 176

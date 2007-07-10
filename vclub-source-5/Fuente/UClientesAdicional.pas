@@ -18,24 +18,24 @@ unit UClientesAdicional;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UClientesAdicional.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UClientesAdicional.pas,v 1.1 2007/06/20 23:05:28 ranametal Exp $ }
 
 interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, Grids, DBGrids, HMDBGrid, ExtCtrls, NewGroupBox, DBCtrls, ExtDlgs, Menus;
+  StdCtrls, Grids, DBGrids, HMDBGrid, ExtCtrls, DBCtrls, ExtDlgs, Menus;
 
 type
   TClientesAdicionalFrm = class(TForm)
-    GroupBox1: TNewGroupBox;
+    GroupBox1: TGroupBox;
     DBGrid: THMDBGrid;
     Button1: TButton;
     Button2: TButton;
     DBNavigator1: TDBNavigator;
     Bevel1: TBevel;
-    NewGroupBox1: TNewGroupBox;
-    StaticText1: TStaticText;
+    NewGroupBox1: TGroupBox;
+    StaticText1: TLabel;
     DBCheckBox1: TDBCheckBox;
     ClientesFotoPanel: TPanel;
     Foto: TImage;

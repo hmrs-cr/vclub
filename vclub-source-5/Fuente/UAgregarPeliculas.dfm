@@ -1,7 +1,7 @@
 object AgregarPeliculasFrm: TAgregarPeliculasFrm
   Tag = 26
-  Left = 166
-  Top = 173
+  Left = 179
+  Top = 180
   BorderStyle = bsToolWindow
   BorderWidth = 8
   ClientHeight = 139
@@ -40,18 +40,18 @@ object AgregarPeliculasFrm: TAgregarPeliculasFrm
     TabOrder = 1
     OnClick = Button3Click
   end
-  object NewGroupBox1: TNewGroupBox
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 0
     Width = 209
     Height = 137
     Caption = 'Seleccione la pelicula'
     TabOrder = 2
-    object Label1: TStaticText
+    object Label1: TLabel
       Left = 8
       Top = 16
-      Width = 102
-      Height = 17
+      Width = 92
+      Height = 13
       Caption = '&C'#243'digo de pel'#237'cula:'
       FocusControl = CodigoPelicula
       Font.Charset = DEFAULT_CHARSET
@@ -60,13 +60,12 @@ object AgregarPeliculasFrm: TAgregarPeliculasFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = []
       ParentFont = False
-      TabOrder = 5
     end
-    object Label2: TStaticText
+    object Label2: TLabel
       Left = 8
       Top = 64
-      Width = 98
-      Height = 17
+      Width = 88
+      Height = 13
       Caption = '&Fecha devoluci'#243'n:'
       FocusControl = Devolucion
       Font.Charset = DEFAULT_CHARSET
@@ -75,7 +74,6 @@ object AgregarPeliculasFrm: TAgregarPeliculasFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = []
       ParentFont = False
-      TabOrder = 6
     end
     object Button1: TButton
       Left = 178

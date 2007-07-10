@@ -1252,24 +1252,30 @@ begin
    Result := Result + '.';
 end;
 
+function InternalMessageBox(const Msg, Title: string; Flags: Integer): Integer;
+begin
+  Screen.Cursor := crDefault;
+  Result := Application.MessageBox(PChar(Msg), PChar(Title), Flags);
+end;
+
 function PreguntaDlg(Const Msg: String; Flags: Integer = mbPregunta): Integer;
 begin
-  Result := Application.MessageBox(PChar(Msg), PChar(SMsgDlgConfirm), Flags);
+  Result := InternalMessageBox(Msg, SMsgDlgConfirm, Flags);
 end;
 
 function ErrorDlg(Const Msg: String; Flags: Integer = mbError): Integer;
 begin
-  Result := Application.MessageBox(PChar(Msg), PChar(SMsgDlgError), Flags);
+  Result := InternalMessageBox(Msg, SMsgDlgError, Flags);
 end;
 
 function AtencionDlg(Const Msg: String; Flags: Integer = mbAtencion): Integer;
 begin
-  Result := Application.MessageBox(PChar(Msg), PChar(SMsgDlgWarning), Flags);
+  Result := InternalMessageBox(Msg, SMsgDlgWarning, Flags);
 end;
 
 function InfoDlg(Const Msg: String; Flags: Integer = mbInformacion): Integer;
 begin
-  Result := Application.MessageBox(PChar(Msg), PChar(SMsgDlgInformation), Flags);
+  Result := InternalMessageBox(Msg, SMsgDlgInformation, Flags);
 end;
 
 function SeleccionarFuente(const Fuente: TFont): Boolean;

@@ -27,7 +27,7 @@ type
     qryConsulta: TZQuery;
     GuardarSqlDlg: TSaveDialog;
     MRUPopup: TPopupMenu;
-    SQLLbl: TStaticText;
+    SQLLbl: TLabel;
     AbrirDlg: TOpenDialog;
     dsConsulta: TDataSource;
     procedure EjecutarConsulta(Sender: TObject);

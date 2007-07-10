@@ -1,6 +1,6 @@
 object ProgresFrm: TProgresFrm
-  Left = 174
-  Top = 142
+  Left = 190
+  Top = 154
   BorderIcons = []
   BorderStyle = bsDialog
   BorderWidth = 8

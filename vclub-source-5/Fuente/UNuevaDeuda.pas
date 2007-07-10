@@ -20,7 +20,7 @@ unit UNuevaDeuda;
 
 { Formulario para agregar nueva deuda a la lista de deudas del cliente }
 
-{ $Id: UNuevaDeuda.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: UNuevaDeuda.pas,v 1.1 2007/06/20 23:05:31 ranametal Exp $ }
 
 interface
 
@@ -30,9 +30,9 @@ uses
 
 type
   TNuevaDeudaFrm = class(TForm)
-    Label3: TStaticText;
+    Label3: TLabel;
     ConseptoEdt: TEdit;
-    Label1: TStaticText;
+    Label1: TLabel;
     TotalCompraEdt: TEdit;
     Button1: TButton;
     Button2: TButton;

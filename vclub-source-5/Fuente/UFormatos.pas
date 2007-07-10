@@ -18,7 +18,7 @@ unit UFormatos;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UFormatos.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UFormatos.pas,v 1.1 2007/06/20 23:05:30 ranametal Exp $ }
 
 interface
 
@@ -32,8 +32,8 @@ type
   TFormatosFrm = class(TForm)
     DBNavigator1: TDBNavigator;
     FormatosGrid: THMDBGrid;
-    Label8: TStaticText;
-    StaticText1: TStaticText;
+    Label8: TLabel;
+    StaticText1: TLabel;
     Multa4defectoEdt: TEdit;
     Label1: TLabel;
     Label2: TLabel;

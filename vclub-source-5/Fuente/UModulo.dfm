@@ -22,6 +22,8 @@ object Modulo: TModulo
     OnPostError = tblClientesPostError
     OnNewRecord = tblClientesNewRecord
     TableName = 'Clientes'
+    Properties.Strings = (
+      'KeyFields=Carned')
     Left = 28
     Top = 72
     object tblClientesCarned: TStringField
@@ -102,6 +104,8 @@ object Modulo: TModulo
     AfterDelete = GuardarCambios
     OnPostError = tblPeliculasPostError
     TableName = 'Peliculas'
+    Properties.Strings = (
+      'KeyFields=Codigo')
     Left = 312
     Top = 72
     object tblPeliculasCodigo: TStringField
@@ -311,6 +315,8 @@ object Modulo: TModulo
         'Devolucion < '#39'2007-07-02'#39'  AND ClienteId = Carned ORDER BY Clien' +
         'teId')
     Params = <>
+    Properties.Strings = (
+      'KeyFields=ClienteId')
     Left = 176
     Top = 208
     object qryMorososClienteId: TStringField
@@ -565,6 +571,8 @@ object Modulo: TModulo
         'SELECT ClienteId, SUM(Monto) AS Total FROM Deudas GROUP BY Clien' +
         'teId')
     Params = <>
+    Properties.Strings = (
+      'KeyFields=ClienteId')
     Left = 24
     Top = 384
     object qryDeudososClienteId: TStringField
@@ -706,6 +714,8 @@ object Modulo: TModulo
     SQL.Strings = (
       'SELECT * FROM Conta')
     Params = <>
+    Properties.Strings = (
+      'KeyFields=Id')
     Left = 176
     Top = 320
     object qryContaId: TIntegerField
@@ -747,6 +757,8 @@ object Modulo: TModulo
     SQL.Strings = (
       'SELECT * FROM Alquiladas')
     Params = <>
+    Properties.Strings = (
+      'KeyFields=PeliculaId,ClienteId')
     Left = 200
     Top = 120
     object qryAlquiladasPeliculaId: TStringField

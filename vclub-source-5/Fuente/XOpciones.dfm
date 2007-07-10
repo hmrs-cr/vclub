@@ -1,6 +1,6 @@
 object XOpcionesFrm: TXOpcionesFrm
-  Left = 309
-  Top = 147
+  Left = 323
+  Top = 152
   BorderIcons = [biSystemMenu, biMinimize]
   BorderStyle = bsSingle
   BorderWidth = 5
@@ -18,28 +18,59 @@ object XOpcionesFrm: TXOpcionesFrm
   OnCreate = FormCreate
   PixelsPerInch = 96
   TextHeight = 13
-  object NewGroupBox1: TNewGroupBox
+  object StaticText2: TLabel
+    Left = 8
+    Top = 96
+    Width = 151
+    Height = 13
+    Caption = 'D&irectorios de datos de ejemplo:'
+    FocusControl = DemoDataDirEdt
+  end
+  object StaticText5: TLabel
+    Left = 8
+    Top = 136
+    Width = 111
+    Height = 13
+    Caption = 'Direc&torio de respaldos:'
+    FocusControl = BackupDirEdt
+  end
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 0
     Width = 337
     Height = 233
     Caption = 'Rutas'
     TabOrder = 0
-    object StaticText1: TStaticText
+    object StaticText1: TLabel
       Left = 8
       Top = 56
-      Width = 102
-      Height = 17
+      Width = 92
+      Height = 13
       Caption = '&Directorio de datos:'
       FocusControl = DataDirEdt
-      TabOrder = 3
+    end
+    object StaticText4: TLabel
+      Left = 8
+      Top = 176
+      Width = 112
+      Height = 13
+      Caption = 'Dir&ectorio de red: (BDE)'
+      FocusControl = NetDirEdt
+    end
+    object StaticText6: TLabel
+      Left = 8
+      Top = 16
+      Width = 98
+      Height = 13
+      Caption = 'Dire&ctorio de trabajo:'
+      FocusControl = WorkDirEdt
     end
     object DataDirEdt: TEdit
       Left = 8
       Top = 72
       Width = 289
       Height = 21
-      TabOrder = 4
+      TabOrder = 3
     end
     object Button2: TButton
       Left = 304
@@ -50,21 +81,12 @@ object XOpcionesFrm: TXOpcionesFrm
       TabOrder = 5
       OnClick = Button2Click
     end
-    object StaticText4: TStaticText
-      Left = 8
-      Top = 176
-      Width = 122
-      Height = 17
-      Caption = 'Dir&ectorio de red: (BDE)'
-      FocusControl = NetDirEdt
-      TabOrder = 6
-    end
     object NetDirEdt: TEdit
       Left = 8
       Top = 192
       Width = 289
       Height = 21
-      TabOrder = 7
+      TabOrder = 2
     end
     object Button5: TButton
       Left = 304
@@ -72,24 +94,15 @@ object XOpcionesFrm: TXOpcionesFrm
       Width = 19
       Height = 21
       Caption = '...'
-      TabOrder = 8
+      TabOrder = 4
       OnClick = Button5Click
-    end
-    object StaticText6: TStaticText
-      Left = 8
-      Top = 16
-      Width = 108
-      Height = 17
-      Caption = 'Dire&ctorio de trabajo:'
-      FocusControl = WorkDirEdt
-      TabOrder = 0
     end
     object WorkDirEdt: TEdit
       Left = 8
       Top = 32
       Width = 289
       Height = 21
-      TabOrder = 1
+      TabOrder = 0
       OnChange = WorkDirEdtChange
     end
     object Button1: TButton
@@ -98,25 +111,16 @@ object XOpcionesFrm: TXOpcionesFrm
       Width = 19
       Height = 21
       Caption = '...'
-      TabOrder = 2
+      TabOrder = 1
       OnClick = Button1Click
     end
-  end
-  object StaticText2: TStaticText
-    Left = 8
-    Top = 96
-    Width = 161
-    Height = 17
-    Caption = 'D&irectorios de datos de ejemplo:'
-    FocusControl = DemoDataDirEdt
-    TabOrder = 3
   end
   object DemoDataDirEdt: TEdit
     Left = 8
     Top = 112
     Width = 289
     Height = 21
-    TabOrder = 4
+    TabOrder = 3
   end
   object Button3: TButton
     Left = 304
@@ -147,21 +151,12 @@ object XOpcionesFrm: TXOpcionesFrm
     ModalResult = 2
     TabOrder = 2
   end
-  object StaticText5: TStaticText
-    Left = 8
-    Top = 136
-    Width = 121
-    Height = 17
-    Caption = 'Direc&torio de respaldos:'
-    FocusControl = BackupDirEdt
-    TabOrder = 6
-  end
   object BackupDirEdt: TEdit
     Left = 8
     Top = 152
     Width = 289
     Height = 21
-    TabOrder = 8
+    TabOrder = 4
   end
   object Button4: TButton
     Left = 304
@@ -169,7 +164,7 @@ object XOpcionesFrm: TXOpcionesFrm
     Width = 19
     Height = 21
     Caption = '...'
-    TabOrder = 9
+    TabOrder = 6
     OnClick = Button4Click
   end
   object SaveMoveBtn: TButton

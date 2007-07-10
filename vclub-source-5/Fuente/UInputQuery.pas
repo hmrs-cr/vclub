@@ -14,7 +14,7 @@ uses
 
 type
   TInputQueryFrm = class(TForm)
-    Label1: TStaticText;
+    Label1: TLabel;
     Edit1: TEdit;
     Button1: TButton;
     Button2: TButton;

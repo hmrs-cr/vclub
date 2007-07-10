@@ -1,6 +1,6 @@
 object DebugFrm: TDebugFrm
-  Left = -7
-  Top = -1
+  Left = 2
+  Top = 5
   Width = 704
   Height = 540
   BorderIcons = [biSystemMenu, biMaximize]
@@ -27,7 +27,7 @@ object DebugFrm: TDebugFrm
     Align = alTop
     Shape = bsSpacer
   end
-  object NewGroupBox1: TNewGroupBox
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 0
     Width = 680
@@ -36,42 +36,42 @@ object DebugFrm: TDebugFrm
     Caption = 'Informaci'#243'n del sistema'
     TabOrder = 0
     object Bevel6: TBevel
-      Left = 0
-      Top = 0
-      Width = 680
+      Left = 2
+      Top = 15
+      Width = 676
       Height = 17
       Align = alTop
       Shape = bsSpacer
     end
     object Bevel7: TBevel
-      Left = 0
-      Top = 17
+      Left = 2
+      Top = 32
       Width = 8
-      Height = 216
+      Height = 199
       Align = alLeft
       Shape = bsSpacer
     end
     object Bevel8: TBevel
-      Left = 0
-      Top = 233
-      Width = 680
+      Left = 2
+      Top = 231
+      Width = 676
       Height = 8
       Align = alBottom
       Shape = bsSpacer
     end
     object Bevel9: TBevel
-      Left = 672
-      Top = 17
+      Left = 670
+      Top = 32
       Width = 8
-      Height = 216
+      Height = 199
       Align = alRight
       Shape = bsSpacer
     end
     object SysInfoEdt: TMemo
-      Left = 8
-      Top = 17
-      Width = 664
-      Height = 216
+      Left = 10
+      Top = 32
+      Width = 660
+      Height = 199
       Align = alClient
       Font.Charset = ANSI_CHARSET
       Font.Color = clWindowText
@@ -86,51 +86,51 @@ object DebugFrm: TDebugFrm
       WordWrap = False
     end
   end
-  object NewGroupBox2: TNewGroupBox
+  object NewGroupBox2: TGroupBox
     Left = 0
     Top = 249
     Width = 680
-    Height = 214
+    Height = 207
     Align = alClient
     Caption = 'Bit'#225'cora de exceptiones'
     TabOrder = 1
     object Bevel2: TBevel
-      Left = 0
-      Top = 0
-      Width = 680
+      Left = 2
+      Top = 15
+      Width = 676
       Height = 17
       Align = alTop
       Shape = bsSpacer
     end
     object Bevel3: TBevel
-      Left = 0
-      Top = 206
-      Width = 680
+      Left = 2
+      Top = 197
+      Width = 676
       Height = 8
       Align = alBottom
       Shape = bsSpacer
     end
     object Bevel4: TBevel
-      Left = 0
-      Top = 17
+      Left = 2
+      Top = 32
       Width = 8
-      Height = 189
+      Height = 165
       Align = alLeft
       Shape = bsSpacer
     end
     object Bevel5: TBevel
-      Left = 672
-      Top = 17
+      Left = 670
+      Top = 32
       Width = 8
-      Height = 189
+      Height = 165
       Align = alRight
       Shape = bsSpacer
     end
     object ExceptLogEdt: TRichEdit
-      Left = 8
-      Top = 17
-      Width = 664
-      Height = 189
+      Left = 10
+      Top = 32
+      Width = 660
+      Height = 165
       Align = alClient
       Font.Charset = ANSI_CHARSET
       Font.Color = clWindowText
@@ -147,7 +147,7 @@ object DebugFrm: TDebugFrm
   end
   object Panel1: TPanel
     Left = 0
-    Top = 463
+    Top = 456
     Width = 680
     Height = 34
     Align = alBottom

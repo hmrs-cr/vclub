@@ -1,19 +1,19 @@
 object PeliculasVistaForm: TPeliculasVistaForm
   Left = 0
   Top = 0
-  Width = 779
-  Height = 279
+  Width = 443
+  Height = 270
   HorzScrollBar.Tracking = True
   VertScrollBar.Tracking = True
   Align = alClient
   TabOrder = 0
   OnMouseWheelDown = FrameMouseWheelDown
   OnMouseWheelUp = FrameMouseWheelUp
-  object Label1: TStaticText
+  object Label1: TLabel
     Left = 176
     Top = 8
-    Width = 54
-    Height = 17
+    Width = 44
+    Height = 13
     Caption = '&C'#243'digo:'
     FocusControl = CodigoEdt
     Font.Charset = DEFAULT_CHARSET
@@ -22,13 +22,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 13
   end
-  object Label2: TStaticText
+  object Label2: TLabel
     Left = 181
     Top = 40
-    Width = 49
-    Height = 17
+    Width = 39
+    Height = 13
     Caption = '&T'#237'tulo:'
     FocusControl = TituloEdt
     Font.Charset = DEFAULT_CHARSET
@@ -37,13 +36,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 14
   end
-  object Label3: TStaticText
+  object Label3: TLabel
     Left = 174
     Top = 72
-    Width = 56
-    Height = 17
+    Width = 46
+    Height = 13
     Caption = '&G'#233'nero:'
     FocusControl = GeneroEdt
     Font.Charset = DEFAULT_CHARSET
@@ -52,13 +50,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 15
   end
-  object Label4: TStaticText
+  object Label4: TLabel
     Left = 570
     Top = 104
-    Width = 60
-    Height = 17
+    Width = 50
+    Height = 13
     Caption = '&Formato:'
     FocusControl = PrecioEdt
     Font.Charset = DEFAULT_CHARSET
@@ -67,13 +64,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 16
   end
-  object Label5: TStaticText
+  object Label5: TLabel
     Left = 570
     Top = 72
-    Width = 51
-    Height = 17
+    Width = 41
+    Height = 13
     Caption = '&Precio:'
     FocusControl = FormatoEdt
     Font.Charset = DEFAULT_CHARSET
@@ -82,13 +78,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 17
   end
-  object Label6: TStaticText
+  object Label6: TLabel
     Left = 164
     Top = 104
-    Width = 66
-    Height = 17
+    Width = 56
+    Height = 13
     Caption = '&Duraci'#243'n:'
     FocusControl = DuracionEdt
     Font.Charset = DEFAULT_CHARSET
@@ -97,13 +92,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 18
   end
-  object Label7: TStaticText
+  object Label7: TLabel
     Left = 178
     Top = 136
-    Width = 53
-    Height = 17
+    Width = 43
+    Height = 13
     Caption = 'C&opias:'
     FocusControl = CopiasEdt
     Font.Charset = DEFAULT_CHARSET
@@ -112,13 +106,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 19
   end
-  object Label8: TStaticText
+  object Label8: TLabel
     Left = 318
     Top = 136
-    Width = 80
-    Height = 17
+    Width = 70
+    Height = 13
     Caption = 'D&isponibles:'
     FocusControl = DisponibleEdt
     Font.Charset = DEFAULT_CHARSET
@@ -127,13 +120,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 20
   end
-  object Label9: TStaticText
+  object Label9: TLabel
     Left = 594
     Top = 136
-    Width = 37
-    Height = 17
+    Width = 27
+    Height = 13
     Caption = '&A'#241'o:'
     FocusControl = AnoEdt
     Font.Charset = DEFAULT_CHARSET
@@ -142,13 +134,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 21
   end
-  object Label10: TStaticText
+  object Label10: TLabel
     Left = 24
     Top = 168
-    Width = 135
-    Height = 17
+    Width = 125
+    Height = 13
     Caption = 'Acto&r/Actriz principal:'
     FocusControl = ActorEdt
     Font.Charset = DEFAULT_CHARSET
@@ -157,13 +148,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 22
   end
-  object Label11: TStaticText
+  object Label11: TLabel
     Left = 112
     Top = 200
-    Width = 48
-    Height = 17
+    Width = 38
+    Height = 13
     Caption = '&Notas:'
     FocusControl = NotasEdt
     Font.Charset = DEFAULT_CHARSET
@@ -172,13 +162,12 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 23
   end
-  object Label12: TStaticText
+  object Label12: TLabel
     Left = 474
     Top = 168
-    Width = 60
-    Height = 17
+    Width = 50
+    Height = 13
     Caption = 'Dir&ector:'
     FocusControl = DirectorEdt
     Font.Charset = DEFAULT_CHARSET
@@ -187,7 +176,6 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 24
   end
   object PrecioEdt: TDBEdit
     Left = 624
@@ -361,7 +349,7 @@ object PeliculasVistaForm: TPeliculasVistaForm
     Height = 20
     Hint = 'Editar formatos ...'
     Caption = '...'
-    TabOrder = 25
+    TabOrder = 13
     OnClick = EditFormatosBtnClick
   end
   object AbrirFotoDlg: TOpenPictureDialog

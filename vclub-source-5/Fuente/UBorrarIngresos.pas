@@ -27,11 +27,11 @@ uses
 
 type
   TBorrarIngresosFrm = class(TForm)
-    Label1: TStaticText;
+    Label1: TLabel;
     Picker1: TDateTimePicker;
     CancelarBtn: TButton;
     BorrarBtn: TButton;
-    StaticText1: TStaticText;
+    StaticText1: TLabel;
     Picker2: TDateTimePicker;
     procedure BorrarBtnClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);

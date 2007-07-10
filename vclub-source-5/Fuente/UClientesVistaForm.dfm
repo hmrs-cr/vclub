@@ -2,7 +2,7 @@ object ClientesVistaForm: TClientesVistaForm
   Left = 0
   Top = 0
   Width = 443
-  Height = 277
+  Height = 270
   HorzScrollBar.Tracking = True
   VertScrollBar.Tracking = True
   Align = alClient
@@ -29,11 +29,11 @@ object ClientesVistaForm: TClientesVistaForm
     Transparent = False
     OnClick = EmailBtnClick
   end
-  object Label1: TStaticText
+  object Label1: TLabel
     Left = 200
     Top = 8
-    Width = 52
-    Height = 17
+    Width = 42
+    Height = 13
     Caption = '&Carnet:'
     FocusControl = CarnedEdt
     Font.Charset = DEFAULT_CHARSET
@@ -42,13 +42,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 10
   end
-  object Label2: TStaticText
+  object Label2: TLabel
     Left = 195
     Top = 40
-    Width = 58
-    Height = 17
+    Width = 48
+    Height = 13
     Caption = '&Nombre:'
     FocusControl = NombreEdt
     Font.Charset = DEFAULT_CHARSET
@@ -57,13 +56,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 11
   end
-  object Label3: TStaticText
+  object Label3: TLabel
     Left = 183
     Top = 72
-    Width = 69
-    Height = 17
+    Width = 59
+    Height = 13
     Caption = '&Direcci'#243'n:'
     FocusControl = DireccionEdt
     Font.Charset = DEFAULT_CHARSET
@@ -72,13 +70,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 12
   end
-  object Label4: TStaticText
+  object Label4: TLabel
     Left = 198
     Top = 104
-    Width = 54
-    Height = 17
+    Width = 44
+    Height = 13
     Caption = 'C'#233'du&la:'
     FocusControl = CedulaEdt
     Font.Charset = DEFAULT_CHARSET
@@ -87,13 +84,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 13
   end
-  object Label5: TStaticText
+  object Label5: TLabel
     Left = 174
     Top = 136
-    Width = 71
-    Height = 17
+    Width = 68
+    Height = 13
     Caption = 'Nacimiento:'
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
@@ -101,13 +97,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 14
   end
-  object Label6: TStaticText
+  object Label6: TLabel
     Left = 520
     Top = 136
-    Width = 65
-    Height = 17
+    Width = 55
+    Height = 13
     Caption = '&Tel'#233'fono:'
     FocusControl = TelefenoEdt
     Font.Charset = DEFAULT_CHARSET
@@ -116,13 +111,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 15
   end
-  object Label7: TStaticText
+  object Label7: TLabel
     Left = 8
     Top = 168
-    Width = 48
-    Height = 17
+    Width = 38
+    Height = 13
     Caption = 'N&otas:'
     FocusControl = NotasEdt
     Font.Charset = DEFAULT_CHARSET
@@ -131,13 +125,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 16
   end
-  object Label9: TStaticText
+  object Label9: TLabel
     Left = 536
     Top = 104
-    Width = 49
-    Height = 17
+    Width = 39
+    Height = 13
     Caption = '&E-mail:'
     FocusControl = EmailEdt
     Font.Charset = DEFAULT_CHARSET
@@ -146,13 +139,12 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 17
   end
-  object MorosoLbl: TStaticText
+  object MorosoLbl: TLabel
     Left = 424
     Top = 8
-    Width = 11
-    Height = 24
+    Width = 8
+    Height = 20
     Caption = '*'
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clRed
@@ -160,7 +152,6 @@ object ClientesVistaForm: TClientesVistaForm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 18
     Visible = False
   end
   object DireccionEdt: TDBEdit

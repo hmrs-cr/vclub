@@ -1,6 +1,6 @@
 object RestoreFrm: TRestoreFrm
-  Left = 265
-  Top = 68
+  Left = 279
+  Top = 70
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Restaurar copia de seguridad'
@@ -17,13 +17,23 @@ object RestoreFrm: TRestoreFrm
   Position = poScreenCenter
   PixelsPerInch = 96
   TextHeight = 13
-  object NewGroupBox1: TNewGroupBox
+  object StaticText1: TLabel
+    Left = 0
+    Top = 0
+    Width = 297
+    Height = 33
+    AutoSize = False
+    Caption = 
+      'Restaurar copia de seguridad realizada en la siguiente fecha y h' +
+      'ora: %s'
+  end
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 32
     Width = 297
     Height = 201
     Caption = 'Seleccione las tablas que desea restaurar'
-    TabOrder = 1
+    TabOrder = 0
     object CClientes: TCheckBox
       Left = 16
       Top = 24
@@ -131,13 +141,13 @@ object RestoreFrm: TRestoreFrm
       TabOrder = 6
     end
   end
-  object NewGroupBox2: TNewGroupBox
+  object NewGroupBox2: TGroupBox
     Left = 0
     Top = 240
     Width = 297
     Height = 97
     Caption = 'Seleccione la manera en que los datos ser'#225'n  restaurados'
-    TabOrder = 2
+    TabOrder = 1
     object AgregarChk: TRadioButton
       Left = 16
       Top = 32
@@ -164,7 +174,7 @@ object RestoreFrm: TRestoreFrm
     Height = 25
     Caption = 'Restaurar'
     Default = True
-    TabOrder = 3
+    TabOrder = 2
     OnClick = RestaurarBtnClick
   end
   object CerrarBtn: TButton
@@ -177,24 +187,13 @@ object RestoreFrm: TRestoreFrm
     TabOrder = 4
     OnClick = CerrarBtnClick
   end
-  object StaticText1: TStaticText
-    Left = 0
-    Top = 0
-    Width = 297
-    Height = 33
-    AutoSize = False
-    Caption = 
-      'Restaurar copia de seguridad realizada en la siguiente fecha y h' +
-      'ora: %s'
-    TabOrder = 0
-  end
   object AyudaBtn: TButton
     Left = 223
     Top = 349
     Width = 75
     Height = 25
     Caption = 'Ayuda'
-    TabOrder = 5
+    TabOrder = 3
     OnClick = AyudaBtnClick
   end
   object ActionList1: TActionList

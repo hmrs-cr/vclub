@@ -26,7 +26,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, Db, ZDataSet, Grids, DBGrids, NewGroupBox, HMDBGrid, ComCtrls,
+  StdCtrls, Db, ZDataSet, Grids, DBGrids, HMDBGrid, ComCtrls,
   ExtCtrls, DBCtrls, ToolWin, ZAbstractRODataset, ZAbstractDataset;
 
 type
@@ -58,7 +58,7 @@ type
     TotalPagosLbl: TLabel;
     AlquiladasHerBar: TToolBar;
     PagosFecha1: TDateTimePicker;
-    Label4: TStaticText;
+    Label4: TLabel;
     PagosFecha2: TDateTimePicker;
     ToolButton32: TToolButton;
     ToolButton6: TToolButton;

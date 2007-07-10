@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.4 2007/07/04 01:29:05 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.5 2007/07/05 00:36:57 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -28,30 +28,30 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, ExtCtrls, StdCtrls, HMUtils, NewGroupBox, DB, ZDataSet,
+  Dialogs, ExtCtrls, StdCtrls, HMUtils, DB, ZDataSet,
   ComCtrls, Grids, DBGrids, HMDBGrid, ToolWin, ZAbstractRODataset,
   ZAbstractDataset;
 
 type
   TCobrarFrm = class(TForm)
     CerrarBtn: TButton;
-    GroupBox2: TNewGroupBox;
-    Label1: TStaticText;
+    GroupBox2: TGroupBox;
+    Label1: TLabel;
     PagaConEdt: TEdit;
     DescuentoEdt: TEdit;
-    Label4: TStaticText;
-    Label5: TStaticText;
-    Label7: TStaticText;
+    Label4: TLabel;
+    Label5: TLabel;
+    Label7: TLabel;
     Bevel1: TBevel;
-    Label6: TStaticText;
-    TotalAPagarLbl: TStaticText;
-    Label8: TStaticText;
-    CambioLbl: TStaticText;
+    Label6: TLabel;
+    TotalAPagarLbl: TLabel;
+    Label8: TLabel;
+    CambioLbl: TLabel;
     AceptarBtn: TButton;
-    Label2: TStaticText;
+    Label2: TLabel;
     ExtraEdt: TEdit;
     TotalCompraEdt: TEdit;
-    Label3: TStaticText;
+    Label3: TLabel;
     ConseptoEdt: TEdit;
     Estado: TStatusBar;
     Button1: TButton;

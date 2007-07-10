@@ -1,6 +1,6 @@
 object CancelDeudadFrm: TCancelDeudadFrm
-  Left = 340
-  Top = 174
+  Left = 347
+  Top = 180
   ActiveControl = PagaConEdt
   BorderStyle = bsDialog
   BorderWidth = 8
@@ -18,17 +18,17 @@ object CancelDeudadFrm: TCancelDeudadFrm
   OnCreate = FormCreate
   PixelsPerInch = 96
   TextHeight = 13
-  object NewGroupBox1: TNewGroupBox
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = -5
     Width = 225
     Height = 166
     TabOrder = 0
-    object Label3: TStaticText
+    object Label3: TLabel
       Left = 8
       Top = 16
-      Width = 62
-      Height = 17
+      Width = 59
+      Height = 13
       Caption = 'Concepto:'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
@@ -36,14 +36,66 @@ object CancelDeudadFrm: TCancelDeudadFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 0
+    end
+    object Label1: TLabel
+      Left = 8
+      Top = 64
+      Width = 126
+      Height = 13
+      Caption = 'Total:                       '
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object Label8: TLabel
+      Left = 8
+      Top = 136
+      Width = 46
+      Height = 13
+      Caption = 'Cambio:'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object CambioLbl: TLabel
+      Left = 144
+      Top = 136
+      Width = 49
+      Height = 13
+      Caption = 'CambioLbl'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clMaroon
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Font.Style = []
+      ParentFont = False
+    end
+    object Label2: TLabel
+      Left = 8
+      Top = 96
+      Width = 127
+      Height = 13
+      Caption = 'P&aga con                  '
+      FocusControl = PagaConEdt
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Font.Style = [fsBold]
+      ParentFont = False
     end
     object ConseptoEdt: TEdit
       Left = 8
       Top = 34
       Width = 201
       Height = 21
-      TabOrder = 1
+      TabOrder = 0
       Text = 'Deudas canceladas'
     end
     object TotalCompraEdt: TEdit
@@ -58,70 +110,13 @@ object CancelDeudadFrm: TCancelDeudadFrm
       OnChange = UpdateCambioLbl
       OnKeyPress = BlockChars
     end
-    object Label1: TStaticText
-      Left = 8
-      Top = 64
-      Width = 129
-      Height = 17
-      Caption = 'Total:                       '
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWindowText
-      Font.Height = -11
-      Font.Name = 'MS Sans Serif'
-      Font.Style = [fsBold]
-      ParentFont = False
-      TabOrder = 3
-    end
-    object Label8: TStaticText
-      Left = 8
-      Top = 136
-      Width = 49
-      Height = 17
-      Caption = 'Cambio:'
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWindowText
-      Font.Height = -11
-      Font.Name = 'MS Sans Serif'
-      Font.Style = [fsBold]
-      ParentFont = False
-      TabOrder = 4
-    end
-    object CambioLbl: TStaticText
-      Left = 144
-      Top = 136
-      Width = 53
-      Height = 17
-      Caption = 'CambioLbl'
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clMaroon
-      Font.Height = -11
-      Font.Name = 'MS Sans Serif'
-      Font.Style = []
-      ParentFont = False
-      TabOrder = 5
-    end
-    object Label2: TStaticText
-      Left = 8
-      Top = 96
-      Width = 137
-      Height = 17
-      Caption = 'P&aga con                  '
-      FocusControl = PagaConEdt
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWindowText
-      Font.Height = -11
-      Font.Name = 'MS Sans Serif'
-      Font.Style = [fsBold]
-      ParentFont = False
-      TabOrder = 6
-    end
     object PagaConEdt: TEdit
       Left = 144
       Top = 96
       Width = 65
       Height = 21
       MaxLength = 8
-      TabOrder = 7
+      TabOrder = 1
       Text = '0'
       OnChange = UpdateCambioLbl
       OnKeyPress = BlockChars

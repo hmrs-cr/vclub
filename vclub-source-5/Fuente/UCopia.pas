@@ -27,7 +27,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  ExtCtrls, Buttons, StdCtrls, ComCtrls, HMUtils, ActnList, NewGroupBox, DB,
+  ExtCtrls, Buttons, StdCtrls, ComCtrls, HMUtils, ActnList, DB,
   ZDataSet, UModulo;
 
 type
@@ -36,32 +36,32 @@ type
     pagCopiar: TTabSheet;
     pagRestaurar: TTabSheet;
     pagInformacion: TTabSheet;
-    GroupBox1: TNewGroupBox;
+    GroupBox1: TGroupBox;
     CClientes: TCheckBox;
     CPeliculas: TCheckBox;
     CAlquiladas: TCheckBox;
     CopiarBtn: TButton;
     RestaurarBtn: TButton;
-    GroupBox2: TNewGroupBox;
+    GroupBox2: TGroupBox;
     RClientes: TCheckBox;
     RPeliculas: TCheckBox;
     RAlquiladas: TCheckBox;
-    Label3: TStaticText;
+    Label3: TLabel;
     FechasLst: TListView;
     TblsList: TListBox;
-    Label4: TStaticText;
+    Label4: TLabel;
     Ayuda: TButton;
     Button1: TButton;
-    Label5: TStaticText;
+    Label5: TLabel;
     Bevel1: TBevel;
-    GroupBox3: TNewGroupBox;
+    GroupBox3: TGroupBox;
     DirDestino: TEdit;
     DirDestBtn: TButton;
-    GroupBox4: TNewGroupBox;
+    GroupBox4: TGroupBox;
     ComprimidosChk: TCheckBox;
-    GroupBox5: TNewGroupBox;
+    GroupBox5: TGroupBox;
     ResAutoCopy: TCheckBox;
-    GroupBox6: TNewGroupBox;
+    GroupBox6: TGroupBox;
     DirFont: TEdit;
     DirFontBtn: TButton;
     CIngresos: TCheckBox;
@@ -70,13 +70,13 @@ type
     CHistorial: TCheckBox;
     RHistorial: TCheckBox;
     RIngresos: TCheckBox;
-    NewGroupBox2: TNewGroupBox;
+    NewGroupBox2: TGroupBox;
     AgregarChk: TRadioButton;
     ReplaseChk: TRadioButton;
     CopiarStatusBar: TStatusBar;
     RestaurarStatusBar: TStatusBar;
     TblsRestList: TListBox;
-    StaticText1: TStaticText;
+    StaticText1: TLabel;
     Bevel2: TBevel;
     RDeudas: TCheckBox;
     CDeudas: TCheckBox;

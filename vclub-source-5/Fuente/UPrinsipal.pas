@@ -76,7 +76,7 @@ type
     ClientesDetallePanel: TPanel;
     PeliculasGrd: THMDBGrid;
     Panel4: TPanel;
-    Label8: TStaticText;
+    Label8: TLabel;
     MostrarVentanaBtn: TButton;
     QuitarPeliculaBtn: TButton;
     CobrarBtn: TButton;
@@ -99,7 +99,7 @@ type
     AlquiladasGrd: THMDBGrid;
     YaVistasBtn: TButton;
     Panel1: TPanel;
-    IngresosLbl: TStaticText;
+    IngresosLbl: TLabel;
     BuscarPeliculaEdt: TEdit;
     ToolButton20: TToolButton;
     ClientesCampos: TComboBox;
@@ -175,8 +175,8 @@ type
     AlquiladasFecha2: TDateTimePicker;
     ToolButton32: TToolButton;
     ToolButton33: TToolButton;
-    Label3: TStaticText;
-    Label4: TStaticText;
+    Label3: TLabel;
+    Label4: TLabel;
     ToolButton6: TToolButton;
     ToolButton34: TToolButton;
     ToolButton35: TToolButton;
@@ -205,7 +205,7 @@ type
     Cambiarfechadedevolucin1: TMenuItem;
     N18: TMenuItem;
     ToolButton39: TToolButton;
-    StaticText1: TStaticText;
+    StaticText1: TLabel;
     BuscarMorosoEdt: TEdit;
     MorososPopup: TPopupMenu;
     MorosoInfoItem: TMenuItem;
@@ -222,7 +222,7 @@ type
     Panel2: TPanel;
     Bevel3: TBevel;
     Button4: TButton;
-    Label13: TStaticText;
+    Label13: TLabel;
     ToolButton40: TToolButton;
     ToolButton41: TToolButton;
     ToolButton42: TToolButton;
@@ -234,7 +234,7 @@ type
     ToolButton45: TToolButton;
     ToolButton46: TToolButton;
     ToolButton47: TToolButton;
-    StaticText2: TStaticText;
+    StaticText2: TLabel;
     BuscarDeudososEdt: TEdit;
     DeudososGrd: THMDBGrid;
     DeudososPopup: TPopupMenu;
@@ -247,7 +247,7 @@ type
     N21: TMenuItem;
     ApoDonaciones1: TMenuItem;
     Panel3: TPanel;
-    DeudasLbl: TStaticText;
+    DeudasLbl: TLabel;
     N3: TMenuItem;
     Buscaractualizacin1: TMenuItem;
     CarnedClienteEdt: TEdit;
@@ -1359,14 +1359,14 @@ begin
     Begin
       if ClientesVistaForm <> nil then
         ClientesVistaForm.BlocCtrls;
-      tblClientes.Refresh;
+      RefreshDataSetIfNeeded(tblClientes);
       AgregarPeliculasFrm.Visible := AgregarPeliculasFrmVisible;
     end else
     if PagControl.ActivePage = PeliculasSec then
     Begin
       if PeliculasVistaForm <> nil then
         PeliculasVistaForm.BlocCrtls;
-      tblPeliculas.Refresh;
+      RefreshDataSetIfNeeded(tblPeliculas);
     end else
     if PagControl.ActivePage = InformacionSec then
     Begin
@@ -1663,12 +1663,10 @@ procedure TVC2MainForm.OpenQryIngresos(Sender: TObject);
   function TotalIngresos: Double;
   begin
     Screen.Cursor := crHourGlass;
-    with TZQuery.Create(Self) do
+    with TZReadOnlyQuery.Create(Self) do
     try
       BeforeOpen := Modulo.DataSetBeforeOpen;
 
-
-      SQL.Text := Format(SSQLTotalIngresosAll, [Modulo.tblContaIngreso.FieldName]);
       if ContaFiltByClientChk.Checked and ContaFiltByDateChk.Checked then
         SQL.Text := Format(sSQLTotalIngresByDateCliente, [Modulo.tblContaIngreso.FieldName,
           Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
@@ -1677,7 +1675,9 @@ procedure TVC2MainForm.OpenQryIngresos(Sender: TObject);
           Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date)])
       else if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
         SQL.Text := Format(sSQLTotalIngresByCliente, [Modulo.tblContaIngreso.FieldName,
-          CarnedClienteEdt.Text]);
+          CarnedClienteEdt.Text])
+      else
+        SQL.Text := Format(SSQLTotalIngresosAll, [Modulo.tblContaIngreso.FieldName]);
       Open;
 
       try
@@ -1701,7 +1701,6 @@ begin
   with Modulo do
   begin
     qryConta.Close;
-    qryConta.SQL.Text := SSQLIngresosAll;
     if (ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '')) and ContaFiltByDateChk.Checked then
       qryConta.SQL.Text := Format(sSQLIngresByDateCliente, [Date2SQLDate(ContaFecha1.Date),
         Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
@@ -1709,7 +1708,9 @@ begin
       qryConta.SQL.Text := Format(SSQLIngresosDate, [Date2SQLDate(ContaFecha1.Date),
         Date2SQLDate(ContaFecha2.Date)])
     else if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
-      qryConta.SQL.Text := Format(sSQLIngresByCliente, [CarnedClienteEdt.Text]);
+      qryConta.SQL.Text := Format(sSQLIngresByCliente, [CarnedClienteEdt.Text])
+    else
+      qryConta.SQL.Text := SSQLIngresosAll;
      qryConta.Open;
      T := TotalIngresos;
      if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
@@ -1732,23 +1733,33 @@ begin
   with Modulo do
   if InfoPagCtrl.ActivePage = MorososSec then
   begin
-    qryMorosos.Open;
+    if qryMorosos.Active then
+      RefreshDataSetIfNeeded(qryMorosos)
+    else
+      qryMorosos.Open;
   end else
   if InfoPagCtrl.ActivePage = DeudasSec then
   begin
-    qryDeudosos.Open;
+    if qryDeudosos.Active then
+      RefreshDataSetIfNeeded(qryDeudosos)
+    else
+      qryDeudosos.Open;
   end else
   if InfoPagCtrl.ActivePage = AlquiladasSec then
   begin
-    if not qryAlquiladas.Active then
+    if qryAlquiladas.Active then
+      RefreshDataSetIfNeeded(qryAlquiladas)
+    else
       OpenQryAlquiladas(nil);
     AlqFiltByCodChkClick(nil);
     FiltrarAlquiChkClick(nil);
   end else
   if InfoPagCtrl.ActivePage = IngresosSec then
   begin
-    if not qryConta.Active then
-       OpenQryIngresos(nil);
+    if qryConta.Active then
+      RefreshDataSetIfNeeded(qryConta)
+    else
+      OpenQryIngresos(nil);
     ContaFiltByClientChkClick(nil);
     ContaFiltByDateChkClick(nil);
   end else
@@ -2061,7 +2072,7 @@ begin
    CheckNoBasia(Modulo.tblClientes, SNoLista);
    if PagControl.ActivePage = ClientesSec then
      AgregarPeliculasFrm.Show;
-end;
+end;            
 
 procedure TVC2MainForm.QuitarPeliculaCommandExecute(Sender: TObject);
 
@@ -2670,20 +2681,17 @@ begin
 end;
 
 function TVC2MainForm.EsClienteActualMoroso: Boolean;
-var
-  Bookmark: TBookmark;
 begin
-  with Modulo do
-  begin
-    qryMorosos.Open;
-    Bookmark := qryMorosos.GetBookmark;
-    try
-      Result := qryMorosos.Locate(qryMorososClienteId.FieldName,
-        tblClientesCarned.Value, []);
-      qryMorosos.GotoBookmark(Bookmark);
-    finally
-      qryMorosos.FreeBookmark(Bookmark);
-    end;
+  with TZReadOnlyQuery.Create(nil) do
+  try
+    BeforeOpen := Modulo.DataSetBeforeOpen;
+    SQL.Text := Format(sSQLClienteMoroso, [Date2SQLDate(Date),
+      Modulo.tblClientesCarned.Value]);
+    Open;
+    Result := RecordCount > 0;
+    Close;
+  finally
+    Free;
   end;
 end;
 
@@ -2939,21 +2947,16 @@ begin
 end;
 
 function TVC2MainForm.EsClienteActualDeudoso: Boolean;
-var
-  Bookmark: TBookmark;
 begin
-  with Modulo do
-  begin
-    if not qryDeudosos.Active then
-      qryDeudosos.Open;
-    Bookmark := qryDeudosos.GetBookmark;
-    try
-      Result := (tblClientesCarned.Value <> '') and qryDeudosos.Locate(qryDeudososClienteId.FieldName,
-        tblClientesCarned.Value, []);
-      qryDeudosos.GotoBookmark(Bookmark);
-    finally
-      qryDeudosos.FreeBookmark(Bookmark);
-    end;
+  with TZReadOnlyQuery.Create(nil) do
+  try
+    BeforeOpen := Modulo.DataSetBeforeOpen;
+    SQL.Text := Format(sSQLClienteDeudoso, [Modulo.tblClientesCarned.Value]);
+    Open;
+    Result := RecordCount > 0;
+    Close;
+  finally
+    Free;
   end;
 end;
 

@@ -1,6 +1,6 @@
 object DuplicateEntryFrm: TDuplicateEntryFrm
-  Left = 223
-  Top = 110
+  Left = 232
+  Top = 122
   BorderStyle = bsDialog
   Caption = 'Nombre o c'#233'dula duplicado'
   ClientHeight = 244

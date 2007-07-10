@@ -18,7 +18,7 @@ unit UOnlineUpdate;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
                                 
-{ $Id: UOnlineUpdate.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: UOnlineUpdate.pas,v 1.1 2007/06/20 23:05:31 ranametal Exp $ }
 
 interface
 
@@ -30,12 +30,12 @@ uses
 
 type
   TOnlineUpdateFrm = class(TForm)
-    StaticText1: TStaticText;
-    StaticText2: TStaticText;
-    StaticText3: TStaticText;
+    StaticText1: TLabel;
+    StaticText2: TLabel;
+    StaticText3: TLabel;
     Edit1: TEdit;
     Edit2: TEdit;
-    StaticText4: TStaticText;
+    StaticText4: TLabel;
     DonloadBtn: TButton;
     ChangesBtn: TButton;
     Button3: TButton;

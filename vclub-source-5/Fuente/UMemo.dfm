@@ -1,6 +1,6 @@
 object MemoFrm: TMemoFrm
-  Left = 144
-  Top = 176
+  Left = 155
+  Top = 180
   Width = 407
   Height = 243
   BorderStyle = bsSizeToolWin
@@ -20,7 +20,7 @@ object MemoFrm: TMemoFrm
     Left = 0
     Top = 0
     Width = 395
-    Height = 212
+    Height = 205
     Align = alClient
     Lines.Strings = (
       'Memo1')

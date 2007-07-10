@@ -60,9 +60,9 @@ type
     ClienteAlqInfoItem: TMenuItem;
     ClienteAlqJumpItem: TMenuItem;
     ToolButton4: TToolButton;
-    StaticText: TStaticText;
+    StaticText: TLabel;
     ComboBox: TComboBox;
-    BuscarLbl: TStaticText;
+    BuscarLbl: TLabel;
     BuscarEdt: TEdit;
     ToolButton5: TToolButton;
     qryVistasLastReturn: TDateField;

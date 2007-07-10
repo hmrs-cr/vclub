@@ -28,7 +28,7 @@ unit USeguridad;
   y que investigue un poco el código le sera muy fácil romper la "seguridad"
 }
 
-{ $Id: USeguridad.pas,v 1.4 2006/07/17 22:04:54 ranametal Exp $ }
+{ $Id: USeguridad.pas,v 1.1 2007/06/20 23:05:33 ranametal Exp $ }
 
 interface
 
@@ -36,7 +36,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, NewGroupBox, ComCtrls;
+  StdCtrls, ComCtrls;
 
 type
   TSeguridadFrm = class(TForm)
@@ -45,37 +45,32 @@ type
     PageControl1: TPageControl;
     TabSheet1: TTabSheet;
     TabSheet2: TTabSheet;
-    NewGroupBox1: TNewGroupBox;
-    Label3: TStaticText;
-    Label2: TStaticText;
+    NewGroupBox1: TGroupBox;
+    Label3: TLabel;
+    Label2: TLabel;
     ConfirmarEdt: TEdit;
     NuevaEdt: TEdit;
-    NewGroupBox2: TNewGroupBox;
+    NewGroupBox2: TGroupBox;
     AdminChk: TRadioButton;
     OperadorChk: TRadioButton;
     SolicitarClaveChk: TCheckBox;
     PageControl2: TPageControl;
     TabSheet3: TTabSheet;
     TabSheet4: TTabSheet;
-    NewGroupBox3: TNewGroupBox;
+    NewGroupBox3: TGroupBox;
     OpAddClientesChk: TCheckBox;
     OpDelClientesChk: TCheckBox;
     OpAddPelisChk: TCheckBox;
     OpDelPelisChk: TCheckBox;
-    NewGroupBox4: TNewGroupBox;
+    NewGroupBox4: TGroupBox;
     TabSheet5: TTabSheet;
-    StaticText1: TStaticText;
-    NewGroupBox5: TNewGroupBox;
-    EncryptDBChk: TCheckBox;
-    StaticText2: TStaticText;
-    DBPdxPasswordEdt: TEdit;
+    StaticText1: TLabel;
     ClientesFieldList: TListView;
     PeliculasFieldList: TListView;
-    StaticText3: TStaticText;
-    StaticText4: TStaticText;
+    StaticText3: TLabel;
+    StaticText4: TLabel;
     SecOptinsList: TListView;
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
-    procedure EncryptDBChkClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
     { Private declarations }
@@ -279,14 +274,6 @@ begin
       end;
     end;
 
-    if EncryptDBChk.Checked and (DBPdxPasswordEdt.Text = '') then
-    begin
-      DBPdxPasswordEdt.Show;
-      DBPdxPasswordEdt.SetFocus;
-      ErrorDlg(SNoPassPhrase);
-      Exit;
-    end;
-
     SequirityOptions.ClientesModFields := [];
     SequirityOptions.PeliculasModFields := [];
     for C := 0 to ClientesFieldList.Items.Count - 1 do
@@ -322,11 +309,6 @@ begin
     SequirityOptions.OpApDesc := SecOptinsList.Items[8].Checked;
 
 
-    if EncryptDBChk.Checked then
-      SequirityOptions.DBPdxPassword := DBPdxPasswordEdt.Text
-    else
-      SequirityOptions.DBPdxPassword := '';
-
     if not SaveSequirityOptions then
     begin
       SequirityOptions := OriginalSequirityOptions;
@@ -347,19 +329,6 @@ begin
     
     CanClose := True;
   end;
-end;
-
-procedure TSeguridadFrm.EncryptDBChkClick(Sender: TObject);
-begin
-  StaticText2.Enabled := EncryptDBChk.Checked;
-  DBPdxPasswordEdt.Enabled := EncryptDBChk.Checked;
-  if DBPdxPasswordEdt.Enabled then
-  begin
-    DBPdxPasswordEdt.Color := clWindow;
-    if (PageControl1.ActivePageIndex = 1) and (PageControl2.ActivePageIndex = 0) then
-      DBPdxPasswordEdt.SetFocus;
-  end else
-    DBPdxPasswordEdt.ParentColor := True;
 end;
 
 procedure TSeguridadFrm.FormCreate(Sender: TObject);
@@ -417,10 +386,6 @@ begin
   SecOptinsList.Items[6].Checked := SequirityOptions.OpChanSubTotal;
   SecOptinsList.Items[7].Checked := SequirityOptions.OpChanMulta;
   SecOptinsList.Items[8].Checked := SequirityOptions.OpApDesc;
-
-  DBPdxPasswordEdt.Text := SequirityOptions.DBPdxPassword;
-  EncryptDBChk.Checked := SequirityOptions.DBPdxPassword <> '';
-  EncryptDBChkClick(EncryptDBChk);
 end;
 
 initialization

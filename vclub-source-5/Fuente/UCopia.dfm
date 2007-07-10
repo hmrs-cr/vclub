@@ -1,6 +1,6 @@
 object CopiaFrm: TCopiaFrm
-  Left = 308
-  Top = 86
+  Left = 314
+  Top = 90
   BorderStyle = bsDialog
   BorderWidth = 5
   Caption = 'Copia de seguridad'
@@ -33,7 +33,7 @@ object CopiaFrm: TCopiaFrm
     OnChange = PagCtrlChange
     object pagCopiar: TTabSheet
       Caption = '&Copiar'
-      object GroupBox1: TNewGroupBox
+      object GroupBox1: TGroupBox
         Tag = 27
         Left = 8
         Top = 67
@@ -150,7 +150,7 @@ object CopiaFrm: TCopiaFrm
         TabOrder = 1
         OnClick = acCopiarExecute
       end
-      object GroupBox3: TNewGroupBox
+      object GroupBox3: TGroupBox
         Left = 8
         Top = 10
         Width = 409
@@ -195,7 +195,7 @@ object CopiaFrm: TCopiaFrm
           OnClick = DirDestBtnClick
         end
       end
-      object GroupBox4: TNewGroupBox
+      object GroupBox4: TGroupBox
         Left = 8
         Top = 185
         Width = 409
@@ -244,7 +244,7 @@ object CopiaFrm: TCopiaFrm
         TabOrder = 0
         OnClick = acRestaurarExecute
       end
-      object GroupBox2: TNewGroupBox
+      object GroupBox2: TGroupBox
         Tag = 29
         Left = 8
         Top = 67
@@ -348,7 +348,7 @@ object CopiaFrm: TCopiaFrm
           OnClick = EnableRestaurarBtn
         end
       end
-      object GroupBox5: TNewGroupBox
+      object GroupBox5: TGroupBox
         Left = 8
         Top = 177
         Width = 409
@@ -375,7 +375,7 @@ object CopiaFrm: TCopiaFrm
           OnClick = EnableRestaurarBtn
         end
       end
-      object GroupBox6: TNewGroupBox
+      object GroupBox6: TGroupBox
         Left = 8
         Top = 10
         Width = 409
@@ -420,7 +420,7 @@ object CopiaFrm: TCopiaFrm
           OnClick = DirFontBtnClick
         end
       end
-      object NewGroupBox2: TNewGroupBox
+      object NewGroupBox2: TGroupBox
         Left = 8
         Top = 256
         Width = 409
@@ -460,23 +460,23 @@ object CopiaFrm: TCopiaFrm
       ImageIndex = 2
       object Bevel1: TBevel
         Left = 0
-        Top = 154
+        Top = 146
         Width = 425
         Height = 3
         Align = alTop
       end
       object Bevel2: TBevel
         Left = 0
-        Top = 273
+        Top = 261
         Width = 425
         Height = 3
         Align = alTop
       end
-      object Label3: TStaticText
+      object Label3: TLabel
         Left = 0
         Top = 0
         Width = 425
-        Height = 17
+        Height = 13
         Align = alTop
         Caption = 'Fechas de las '#250'ltimas copias:'
         Font.Charset = DEFAULT_CHARSET
@@ -485,13 +485,12 @@ object CopiaFrm: TCopiaFrm
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsBold]
         ParentFont = False
-        TabOrder = 2
       end
-      object Label4: TStaticText
+      object Label4: TLabel
         Left = 0
-        Top = 157
+        Top = 149
         Width = 425
-        Height = 17
+        Height = 13
         Align = alTop
         Caption = 'Tablas copiadas en la '#250'ltima copia manual:'
         Font.Charset = DEFAULT_CHARSET
@@ -500,13 +499,12 @@ object CopiaFrm: TCopiaFrm
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsBold]
         ParentFont = False
-        TabOrder = 3
       end
-      object Label5: TStaticText
+      object Label5: TLabel
         Left = 0
-        Top = 137
+        Top = 133
         Width = 425
-        Height = 17
+        Height = 13
         Align = alTop
         Alignment = taRightJustify
         Caption = '* Datos comprimidos'
@@ -516,11 +514,24 @@ object CopiaFrm: TCopiaFrm
         Font.Name = 'MS Sans Serif'
         Font.Style = []
         ParentFont = False
-        TabOrder = 4
+      end
+      object StaticText1: TLabel
+        Left = 0
+        Top = 264
+        Width = 425
+        Height = 13
+        Align = alTop
+        Caption = 'Tablas restauradas la '#250'ltima vez:'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -11
+        Font.Name = 'MS Sans Serif'
+        Font.Style = [fsBold]
+        ParentFont = False
       end
       object FechasLst: TListView
         Left = 0
-        Top = 17
+        Top = 13
         Width = 425
         Height = 120
         Align = alTop
@@ -555,7 +566,7 @@ object CopiaFrm: TCopiaFrm
       end
       object TblsList: TListBox
         Left = 0
-        Top = 174
+        Top = 162
         Width = 425
         Height = 99
         Align = alTop
@@ -564,27 +575,12 @@ object CopiaFrm: TCopiaFrm
       end
       object TblsRestList: TListBox
         Left = 0
-        Top = 293
+        Top = 277
         Width = 425
-        Height = 96
+        Height = 112
         Align = alClient
         ItemHeight = 13
-        TabOrder = 5
-      end
-      object StaticText1: TStaticText
-        Left = 0
-        Top = 276
-        Width = 425
-        Height = 17
-        Align = alTop
-        Caption = 'Tablas restauradas la '#250'ltima vez:'
-        Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
-        Font.Height = -11
-        Font.Name = 'MS Sans Serif'
-        Font.Style = [fsBold]
-        ParentFont = False
-        TabOrder = 6
+        TabOrder = 2
       end
     end
   end

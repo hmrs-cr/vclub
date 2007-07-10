@@ -1,6 +1,6 @@
 object BuscarPeliculaFrm: TBuscarPeliculaFrm
-  Left = 124
-  Top = 47
+  Left = 135
+  Top = 56
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Buscar pelicula'
@@ -17,6 +17,13 @@ object BuscarPeliculaFrm: TBuscarPeliculaFrm
   OnCreate = FormCreate
   PixelsPerInch = 96
   TextHeight = 13
+  object StaticText1: TLabel
+    Left = 0
+    Top = 440
+    Width = 279
+    Height = 13
+    Caption = '* Las peliculas marcadas con rojo se encuentran agotadas.'
+  end
   object Button1: TButton
     Left = 443
     Top = 5
@@ -37,29 +44,27 @@ object BuscarPeliculaFrm: TBuscarPeliculaFrm
     ModalResult = 2
     TabOrder = 2
   end
-  object NewGroupBox1: TNewGroupBox
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 0
     Width = 433
     Height = 433
     TabOrder = 0
-    object Label1: TStaticText
+    object Label1: TLabel
       Left = 8
       Top = 16
-      Width = 99
-      Height = 17
+      Width = 89
+      Height = 13
       Caption = '&Buscar por c'#243'digo:'
       FocusControl = CodigoEdt
-      TabOrder = 3
     end
-    object Label2: TStaticText
+    object Label2: TLabel
       Left = 128
       Top = 16
-      Width = 91
-      Height = 17
+      Width = 81
+      Height = 13
       Caption = 'B&uscar por t'#237'tulo:'
       FocusControl = TituloEdt
-      TabOrder = 4
     end
     object CodigoEdt: TEdit
       Left = 8
@@ -109,14 +114,6 @@ object BuscarPeliculaFrm: TBuscarPeliculaFrm
           Visible = True
         end>
     end
-  end
-  object StaticText1: TStaticText
-    Left = 0
-    Top = 440
-    Width = 283
-    Height = 17
-    Caption = '* Las peliculas marcadas con rojo se encuentran agotadas.'
-    TabOrder = 3
   end
   object qryPeliculas: TZQuery
     SQL.Strings = (

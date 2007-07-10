@@ -1,6 +1,6 @@
 object WaitFrm: TWaitFrm
-  Left = 189
-  Top = 181
+  Left = 216
+  Top = 184
   BorderIcons = []
   BorderStyle = bsDialog
   BorderWidth = 8
@@ -16,7 +16,7 @@ object WaitFrm: TWaitFrm
   Position = poMainFormCenter
   PixelsPerInch = 96
   TextHeight = 13
-  object NewGroupBox1: TNewGroupBox
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 0
     Width = 368
@@ -30,7 +30,7 @@ object WaitFrm: TWaitFrm
       Height = 32
       AutoSize = True
     end
-    object Label1: TStaticText
+    object Label1: TLabel
       Left = 48
       Top = 16
       Width = 313
@@ -43,15 +43,13 @@ object WaitFrm: TWaitFrm
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
-      TabOrder = 0
     end
-    object Label2: TStaticText
+    object Label2: TLabel
       Left = 56
       Top = 48
-      Width = 13
-      Height = 17
+      Width = 9
+      Height = 13
       Caption = '...'
-      TabOrder = 1
     end
   end
 end

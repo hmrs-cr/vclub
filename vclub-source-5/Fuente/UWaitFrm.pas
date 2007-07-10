@@ -26,13 +26,13 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, NewGroupBox, ExtCtrls, VClubConsts;
+  StdCtrls, ExtCtrls, VClubConsts;
 
 type
   TWaitFrm = class(TForm)
-    NewGroupBox1: TNewGroupBox;
-    Label1: TStaticText;
-    Label2: TStaticText;
+    NewGroupBox1: TGroupBox;
+    Label1: TLabel;
+    Label2: TLabel;
     Image1: TImage;
   protected
     procedure CreateParams(var Params: TCreateParams); override;

@@ -24,12 +24,12 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  ExtCtrls, StdCtrls, NewGroupBox, ComCtrls;
+  ExtCtrls, StdCtrls, ComCtrls;
 
 type
   TDebugFrm = class(TForm)
-    NewGroupBox1: TNewGroupBox;
-    NewGroupBox2: TNewGroupBox;
+    NewGroupBox1: TGroupBox;
+    NewGroupBox2: TGroupBox;
     Panel1: TPanel;
     SysInfoEdt: TMemo;
     ExceptLogEdt: TRichEdit;

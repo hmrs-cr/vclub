@@ -1,6 +1,6 @@
 object VC2MainForm: TVC2MainForm
-  Left = 113
-  Top = 52
+  Left = 131
+  Top = 53
   Width = 800
   Height = 572
   Color = clBtnFace
@@ -35,7 +35,7 @@ object VC2MainForm: TVC2MainForm
     Left = 0
     Top = 5
     Width = 792
-    Height = 502
+    Height = 494
     ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
@@ -55,7 +55,7 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 306
+        Top = 298
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -192,7 +192,7 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 310
+        Top = 302
         Width = 784
         Height = 160
         Align = alBottom
@@ -274,6 +274,22 @@ object VC2MainForm: TVC2MainForm
             Height = 15
             Shape = bsLeftLine
           end
+          object Label8: TLabel
+            Left = 1
+            Top = 1
+            Width = 144
+            Height = 17
+            Align = alLeft
+            AutoSize = False
+            Caption = '  &Pel'#237'culas Alquiladas:'
+            FocusControl = PeliculasGrd
+            Font.Charset = DEFAULT_CHARSET
+            Font.Color = clWindowText
+            Font.Height = -11
+            Font.Name = 'MS Sans Serif'
+            Font.Style = [fsBold]
+            ParentFont = False
+          end
           object MostrarVentanaBtn: TButton
             Left = 160
             Top = 1
@@ -287,7 +303,7 @@ object VC2MainForm: TVC2MainForm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 1
+            TabOrder = 0
           end
           object QuitarPeliculaBtn: TButton
             Left = 377
@@ -302,7 +318,7 @@ object VC2MainForm: TVC2MainForm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 2
+            TabOrder = 1
           end
           object CobrarBtn: TButton
             Left = 584
@@ -317,7 +333,7 @@ object VC2MainForm: TVC2MainForm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 3
+            TabOrder = 2
           end
           object YaVistasBtn: TButton
             Left = 645
@@ -332,7 +348,7 @@ object VC2MainForm: TVC2MainForm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 4
+            TabOrder = 3
           end
           object SpeedButton1: TButton
             Left = 273
@@ -349,23 +365,6 @@ object VC2MainForm: TVC2MainForm
             ParentFont = False
             TabOrder = 5
           end
-          object Label8: TStaticText
-            Left = 1
-            Top = 1
-            Width = 144
-            Height = 17
-            Align = alLeft
-            AutoSize = False
-            Caption = '  &Pel'#237'culas Alquiladas:'
-            FocusControl = PeliculasGrd
-            Font.Charset = DEFAULT_CHARSET
-            Font.Color = clWindowText
-            Font.Height = -11
-            Font.Name = 'MS Sans Serif'
-            Font.Style = [fsBold]
-            ParentFont = False
-            TabOrder = 0
-          end
           object Button1: TButton
             Left = 477
             Top = 1
@@ -380,7 +379,7 @@ object VC2MainForm: TVC2MainForm
             Font.Name = 'MS Sans Serif'
             Font.Style = []
             ParentFont = False
-            TabOrder = 6
+            TabOrder = 4
             OnClick = Button1Click
           end
         end
@@ -478,7 +477,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -505,10 +504,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -526,7 +525,7 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 310
+        Top = 302
         Width = 784
         Height = 160
         Align = alBottom
@@ -597,6 +596,20 @@ object VC2MainForm: TVC2MainForm
             Height = 15
             Shape = bsLeftLine
           end
+          object Label13: TLabel
+            Left = 1
+            Top = 1
+            Width = 220
+            Height = 13
+            Caption = '  C&lientes con copias de esta pel'#237'cula:'
+            FocusControl = ClientesGrd
+            Font.Charset = DEFAULT_CHARSET
+            Font.Color = clWindowText
+            Font.Height = -11
+            Font.Name = 'MS Sans Serif'
+            Font.Style = [fsBold]
+            ParentFont = False
+          end
           object Button4: TButton
             Left = 245
             Top = 1
@@ -613,21 +626,6 @@ object VC2MainForm: TVC2MainForm
             ParentFont = False
             TabOrder = 0
           end
-          object Label13: TStaticText
-            Left = 1
-            Top = 1
-            Width = 230
-            Height = 17
-            Caption = '  C&lientes con copias de esta pel'#237'cula:'
-            FocusControl = ClientesGrd
-            Font.Charset = DEFAULT_CHARSET
-            Font.Color = clWindowText
-            Font.Height = -11
-            Font.Name = 'MS Sans Serif'
-            Font.Style = [fsBold]
-            ParentFont = False
-            TabOrder = 1
-          end
         end
       end
     end
@@ -638,7 +636,7 @@ object VC2MainForm: TVC2MainForm
         Left = 0
         Top = 0
         Width = 784
-        Height = 470
+        Height = 462
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -741,20 +739,19 @@ object VC2MainForm: TVC2MainForm
               ImageIndex = 0
               Style = tbsSeparator
             end
-            object StaticText1: TStaticText
+            object StaticText1: TLabel
               Left = 85
               Top = 0
-              Width = 73
-              Height = 22
+              Width = 69
+              Height = 13
               Caption = 'Buscar carnet:'
-              TabOrder = 0
             end
             object BuscarMorosoEdt: TEdit
               Left = 158
               Top = 0
               Width = 157
               Height = 22
-              TabOrder = 1
+              TabOrder = 0
               OnChange = BuscarMorosoEdtChange
             end
           end
@@ -804,20 +801,19 @@ object VC2MainForm: TVC2MainForm
               ImageIndex = 0
               Style = tbsSeparator
             end
-            object StaticText2: TStaticText
+            object StaticText2: TLabel
               Left = 85
               Top = 0
-              Width = 73
-              Height = 17
+              Width = 69
+              Height = 13
               Caption = 'Buscar carnet:'
-              TabOrder = 0
             end
             object BuscarDeudososEdt: TEdit
               Left = 158
               Top = 0
               Width = 157
               Height = 22
-              TabOrder = 1
+              TabOrder = 0
               OnChange = BuscarDeudososEdtChange
             end
           end
@@ -878,11 +874,11 @@ object VC2MainForm: TVC2MainForm
             BevelOuter = bvNone
             BorderWidth = 3
             TabOrder = 2
-            object DeudasLbl: TStaticText
+            object DeudasLbl: TLabel
               Left = 3
               Top = 3
-              Width = 4
-              Height = 4
+              Width = 5
+              Height = 13
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -890,7 +886,6 @@ object VC2MainForm: TVC2MainForm
               Font.Name = 'MS Sans Serif'
               Font.Style = [fsBold]
               ParentFont = False
-              TabOrder = 0
             end
           end
         end
@@ -954,13 +949,12 @@ object VC2MainForm: TVC2MainForm
               TabOrder = 0
               OnChange = OpenQryAlquiladas
             end
-            object Label4: TStaticText
+            object Label4: TLabel
               Left = 253
               Top = 0
-              Width = 16
-              Height = 17
+              Width = 12
+              Height = 13
               Caption = ' a '
-              TabOrder = 3
             end
             object AlquiladasFecha2: TDateTimePicker
               Left = 269
@@ -1013,7 +1007,7 @@ object VC2MainForm: TVC2MainForm
               Top = 0
               Width = 124
               Height = 22
-              TabOrder = 5
+              TabOrder = 3
               OnKeyDown = AlqFiltByCodEdtKeyDown
             end
           end
@@ -1029,7 +1023,7 @@ object VC2MainForm: TVC2MainForm
             Font.Height = -11
             Font.Name = 'MS Sans Serif'
             Font.Style = []
-            Options = [dgTitles, dgColumnResize, dgColLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit]
+            Options = [dgTitles, dgColumnResize, dgColLines, dgTabs, dgRowSelect, dgAlwaysShowSelection, dgConfirmDelete, dgCancelOnExit]
             ParentFont = False
             PopupMenu = AlquiladasPopup
             ReadOnly = True
@@ -1120,7 +1114,7 @@ object VC2MainForm: TVC2MainForm
               Caption = 'Filtrar por fecha: '
               Checked = True
               State = cbChecked
-              TabOrder = 5
+              TabOrder = 2
               OnClick = ContaFiltByDateChkClick
             end
             object ContaFecha1: TDateTimePicker
@@ -1134,13 +1128,12 @@ object VC2MainForm: TVC2MainForm
               TabOrder = 0
               OnChange = OpenQryIngresos
             end
-            object Label3: TStaticText
+            object Label3: TLabel
               Left = 282
               Top = 0
-              Width = 16
-              Height = 17
+              Width = 12
+              Height = 13
               Caption = ' a '
-              TabOrder = 2
             end
             object ContaFecha2: TDateTimePicker
               Left = 298
@@ -1207,7 +1200,7 @@ object VC2MainForm: TVC2MainForm
             Font.Height = -11
             Font.Name = 'MS Sans Serif'
             Font.Style = []
-            Options = [dgTitles, dgColumnResize, dgColLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit]
+            Options = [dgTitles, dgColumnResize, dgColLines, dgTabs, dgRowSelect, dgAlwaysShowSelection, dgConfirmDelete, dgCancelOnExit]
             ParentFont = False
             PopupMenu = IngresosPopup
             ReadOnly = True
@@ -1266,11 +1259,11 @@ object VC2MainForm: TVC2MainForm
             BevelOuter = bvNone
             BorderWidth = 3
             TabOrder = 2
-            object IngresosLbl: TStaticText
+            object IngresosLbl: TLabel
               Left = 3
               Top = 3
-              Width = 4
-              Height = 4
+              Width = 5
+              Height = 13
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -1278,7 +1271,6 @@ object VC2MainForm: TVC2MainForm
               Font.Name = 'MS Sans Serif'
               Font.Style = [fsBold]
               ParentFont = False
-              TabOrder = 0
             end
           end
         end
@@ -1287,7 +1279,7 @@ object VC2MainForm: TVC2MainForm
   end
   object EstadoBar: TStatusBar
     Left = 0
-    Top = 507
+    Top = 499
     Width = 792
     Height = 19
     Hint = 

@@ -1,6 +1,6 @@
 object BorrarIngresosFrm: TBorrarIngresosFrm
-  Left = 198
-  Top = 137
+  Left = 205
+  Top = 140
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Borrar historial de ingresos'
@@ -17,13 +17,19 @@ object BorrarIngresosFrm: TBorrarIngresosFrm
   OnCreate = FormCreate
   PixelsPerInch = 96
   TextHeight = 13
-  object Label1: TStaticText
+  object Label1: TLabel
     Left = 0
     Top = 0
-    Width = 209
-    Height = 17
+    Width = 199
+    Height = 13
     Caption = '&Borrar historial de ingresos desde la fecha:'
-    TabOrder = 3
+  end
+  object StaticText1: TLabel
+    Left = -1
+    Top = 48
+    Width = 70
+    Height = 13
+    Caption = 'hasta la fecha:'
   end
   object Picker1: TDateTimePicker
     Left = 0
@@ -54,14 +60,6 @@ object BorrarIngresosFrm: TBorrarIngresosFrm
     TabOrder = 2
     OnClick = BorrarBtnClick
   end
-  object StaticText1: TStaticText
-    Left = -1
-    Top = 48
-    Width = 74
-    Height = 17
-    Caption = 'hasta la fecha:'
-    TabOrder = 4
-  end
   object Picker2: TDateTimePicker
     Left = 0
     Top = 66
@@ -69,6 +67,6 @@ object BorrarIngresosFrm: TBorrarIngresosFrm
     Height = 21
     Date = 37662.790318634300000000
     Time = 37662.790318634300000000
-    TabOrder = 5
+    TabOrder = 3
   end
 end

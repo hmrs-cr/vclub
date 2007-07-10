@@ -1,6 +1,6 @@
 object AboutBoxFrm: TAboutBoxFrm
-  Left = 263
-  Top = 53
+  Left = 268
+  Top = 56
   BorderStyle = bsDialog
   Caption = '*'
   ClientHeight = 380

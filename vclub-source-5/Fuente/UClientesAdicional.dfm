@@ -1,6 +1,6 @@
 object ClientesAdicionalFrm: TClientesAdicionalFrm
-  Left = 93
-  Top = 73
+  Left = 105
+  Top = 77
   BorderStyle = bsDialog
   BorderWidth = 8
   ClientHeight = 364
@@ -18,7 +18,7 @@ object ClientesAdicionalFrm: TClientesAdicionalFrm
   OnCreate = FormCreate
   PixelsPerInch = 96
   TextHeight = 13
-  object GroupBox1: TNewGroupBox
+  object GroupBox1: TGroupBox
     Left = 0
     Top = 0
     Width = 657
@@ -114,13 +114,13 @@ object ClientesAdicionalFrm: TClientesAdicionalFrm
     TabOrder = 1
     OnClick = Button2Click
   end
-  object NewGroupBox1: TNewGroupBox
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 232
     Width = 657
     Height = 89
     TabOrder = 3
-    object StaticText1: TStaticText
+    object StaticText1: TLabel
       Left = 16
       Top = 16
       Width = 633
@@ -131,7 +131,6 @@ object ClientesAdicionalFrm: TClientesAdicionalFrm
         'usted. Esto har'#225' que el nombre del cliente se despliegue en colo' +
         'r rojo. Use el campo de notas para especificar que es lo que el ' +
         'cliente debe o tiene pendiente.'
-      TabOrder = 0
     end
     object DBCheckBox1: TDBCheckBox
       Left = 16
@@ -141,7 +140,7 @@ object ClientesAdicionalFrm: TClientesAdicionalFrm
       Caption = 'Cliente altamente moroso'
       DataField = 'AltamenteMoroso'
       DataSource = Modulo.dsClientes
-      TabOrder = 1
+      TabOrder = 0
       ValueChecked = 'True'
       ValueUnchecked = 'False'
     end

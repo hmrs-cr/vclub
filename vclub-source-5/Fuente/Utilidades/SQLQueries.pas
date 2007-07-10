@@ -9,9 +9,12 @@ const
   sSQLDeleteFromContaById = 'DELETE FROM Conta WHERE Id = %s';
   
   sSQLIngresoFromConta = 'SELECT Ingreso FROM Conta WHERE Id = %d';
-  //
-  sSQLClienteMoroso = 'SELECT DISTINCT ClienteId  FROM Alquiladas WHERE ' +
-    'Devolucion < ''%s'' AND ClienteId = ''%s''';
+
+  sSQLClienteDeudoso = 'SELECT ClienteId FROM Deudas WHERE ClienteId = ''%s'' LIMIT 1';
+
+  sSQLClienteMoroso = 'SELECT ClienteId FROM Alquiladas WHERE ' +
+    'Devolucion < ''%s'' AND ClienteId = ''%s'' LIMIT 1';
+    
   // Obtiene la lista de clientes morosos
   SSQLMorosos = 'SELECT DISTINCT ClienteId, Nombre FROM Alquiladas, Clientes WHERE ' +
     'Devolucion < ''%s'' AND ClienteId = Carned ORDER BY ClienteId';

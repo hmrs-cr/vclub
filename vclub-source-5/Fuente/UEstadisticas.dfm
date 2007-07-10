@@ -1,16 +1,16 @@
 object EstadisticasFrm: TEstadisticasFrm
   Left = 0
   Top = 0
-  Width = 807
-  Height = 536
+  Width = 443
+  Height = 270
   Align = alClient
   AutoScroll = False
   TabOrder = 0
   object PageControl: TPageControl
     Left = 0
     Top = 0
-    Width = 807
-    Height = 536
+    Width = 443
+    Height = 270
     ActivePage = TabSheet1
     Align = alClient
     TabOrder = 0
@@ -20,7 +20,7 @@ object EstadisticasFrm: TEstadisticasFrm
       object ToolBar1: TToolBar
         Left = 0
         Top = 0
-        Width = 799
+        Width = 435
         Height = 28
         AutoSize = True
         BorderWidth = 1
@@ -44,25 +44,24 @@ object EstadisticasFrm: TEstadisticasFrm
           ImageIndex = 1
           Style = tbsSeparator
         end
-        object StaticText3: TStaticText
+        object StaticText3: TLabel
           Left = 31
           Top = 0
-          Width = 55
+          Width = 51
           Height = 22
           Caption = 'Mostrar los'
-          TabOrder = 0
         end
         object Edit3: TEdit
-          Left = 86
+          Left = 82
           Top = 0
           Width = 30
           Height = 22
-          TabOrder = 1
+          TabOrder = 0
           Text = '5'
           OnChange = ClientesUpdateBars
         end
         object ClientesCountEdt: TUpDown
-          Left = 116
+          Left = 112
           Top = 0
           Width = 15
           Height = 22
@@ -71,25 +70,24 @@ object EstadisticasFrm: TEstadisticasFrm
           Position = 5
           TabOrder = 2
         end
-        object StaticText4: TStaticText
-          Left = 131
+        object StaticText4: TLabel
+          Left = 127
           Top = 0
-          Width = 169
+          Width = 165
           Height = 22
           Caption = ' clientes m'#225's activos en los utimos '
-          TabOrder = 3
         end
         object Edit4: TEdit
-          Left = 300
+          Left = 292
           Top = 0
           Width = 30
           Height = 22
-          TabOrder = 5
+          TabOrder = 1
           Text = '7'
           OnChange = ClientesUpdateQuery
         end
         object ClientesDaysCountEdt: TUpDown
-          Left = 330
+          Left = 322
           Top = 0
           Width = 15
           Height = 22
@@ -99,13 +97,13 @@ object EstadisticasFrm: TEstadisticasFrm
           TabOrder = 4
         end
         object ClientesMetricLst: TComboBox
-          Left = 345
+          Left = 337
           Top = 0
           Width = 88
           Height = 21
           Style = csDropDownList
           ItemHeight = 13
-          TabOrder = 6
+          TabOrder = 3
           OnChange = ClientesUpdateQuery
           Items.Strings = (
             'd'#237'as'
@@ -117,8 +115,8 @@ object EstadisticasFrm: TEstadisticasFrm
       object ClientesChart: TChart
         Left = 0
         Top = 28
-        Width = 799
-        Height = 480
+        Width = 435
+        Height = 214
         BackWall.Brush.Color = clWhite
         Gradient.Direction = gdLeftRight
         Gradient.EndColor = clBlue
@@ -176,7 +174,7 @@ object EstadisticasFrm: TEstadisticasFrm
       object ToolBar2: TToolBar
         Left = 0
         Top = 0
-        Width = 799
+        Width = 435
         Height = 28
         AutoSize = True
         BorderWidth = 1
@@ -200,20 +198,19 @@ object EstadisticasFrm: TEstadisticasFrm
           ImageIndex = 1
           Style = tbsSeparator
         end
-        object StaticText1: TStaticText
+        object StaticText1: TLabel
           Left = 31
           Top = 0
-          Width = 55
-          Height = 22
+          Width = 51
+          Height = 13
           Caption = 'Mostrar las'
-          TabOrder = 0
         end
         object Edit1: TEdit
           Left = 86
           Top = 0
           Width = 30
           Height = 22
-          TabOrder = 1
+          TabOrder = 0
           Text = '5'
           OnChange = PeliculasUpdateBars
         end
@@ -227,20 +224,19 @@ object EstadisticasFrm: TEstadisticasFrm
           Position = 5
           TabOrder = 2
         end
-        object StaticText2: TStaticText
+        object StaticText2: TLabel
           Left = 131
           Top = 0
-          Width = 193
-          Height = 22
+          Width = 189
+          Height = 13
           Caption = ' pel'#237'culas m'#225's solicitadas en los '#250'ltimos '
-          TabOrder = 3
         end
         object Edit2: TEdit
           Left = 324
           Top = 0
           Width = 30
           Height = 22
-          TabOrder = 5
+          TabOrder = 1
           Text = '7'
           OnChange = PeliculasUpdateQuery
         end
@@ -260,8 +256,8 @@ object EstadisticasFrm: TEstadisticasFrm
           Width = 88
           Height = 21
           Style = csDropDownList
-          ItemHeight = 13
-          TabOrder = 6
+          ItemHeight = 0
+          TabOrder = 3
           OnChange = PeliculasUpdateQuery
           Items.Strings = (
             'd'#237'as'
@@ -272,9 +268,9 @@ object EstadisticasFrm: TEstadisticasFrm
       end
       object PeliculasChart: TChart
         Left = 0
-        Top = 28
-        Width = 799
-        Height = 480
+        Top = 58
+        Width = 435
+        Height = 184
         BackWall.Brush.Color = clWhite
         Gradient.Direction = gdLeftRight
         Gradient.EndColor = clBlue
@@ -331,8 +327,8 @@ object EstadisticasFrm: TEstadisticasFrm
       object ToolBar3: TToolBar
         Left = 0
         Top = 0
-        Width = 799
-        Height = 58
+        Width = 435
+        Height = 118
         AutoSize = True
         BorderWidth = 1
         Caption = 'ToolBar1'
@@ -348,30 +344,30 @@ object EstadisticasFrm: TEstadisticasFrm
           OnClick = ToolButton1Click
         end
         object ToolButton7: TToolButton
-          Left = 23
+          Left = 0
           Top = 0
           Width = 8
           Caption = 'ToolButton7'
           ImageIndex = 2
+          Wrap = True
           Style = tbsSeparator
         end
-        object StaticText5: TStaticText
-          Left = 31
-          Top = 0
-          Width = 102
+        object StaticText5: TLabel
+          Left = 0
+          Top = 30
+          Width = 98
           Height = 22
           Caption = 'Mostrar ingresos por '
-          TabOrder = 0
         end
         object ContaByComboBox: TComboBox
-          Left = 133
-          Top = 0
+          Left = 98
+          Top = 30
           Width = 88
           Height = 21
           Style = csDropDownList
           ItemHeight = 13
           ItemIndex = 0
-          TabOrder = 1
+          TabOrder = 0
           Text = 'd'#237'as'
           OnChange = ContaUpdateQuery
           Items.Strings = (
@@ -380,19 +376,25 @@ object EstadisticasFrm: TEstadisticasFrm
             'a'#241'os')
         end
         object ByDayPanel: TPanel
-          Left = 221
-          Top = 0
+          Left = 186
+          Top = 30
           Width = 328
           Height = 22
           BevelOuter = bvNone
           TabOrder = 3
-          object StaticText8: TStaticText
+          object StaticText8: TLabel
             Left = 5
             Top = 2
-            Width = 96
-            Height = 17
+            Width = 92
+            Height = 13
             Caption = ' para los dias entre '
-            TabOrder = 0
+          end
+          object StaticText9: TLabel
+            Left = 205
+            Top = 2
+            Width = 11
+            Height = 13
+            Caption = ' y '
           end
           object DatePicker2: TDateTimePicker
             Left = 221
@@ -411,21 +413,13 @@ object EstadisticasFrm: TEstadisticasFrm
             Height = 22
             Date = 39271.659216215280000000
             Time = 39271.659216215280000000
-            TabOrder = 2
+            TabOrder = 0
             OnChange = ContaUpdateQuery
-          end
-          object StaticText9: TStaticText
-            Left = 205
-            Top = 2
-            Width = 15
-            Height = 17
-            Caption = ' y '
-            TabOrder = 3
           end
         end
         object ToolButton6: TToolButton
           Left = 0
-          Top = 0
+          Top = 30
           Width = 8
           Caption = 'ToolButton6'
           ImageIndex = 3
@@ -434,20 +428,34 @@ object EstadisticasFrm: TEstadisticasFrm
         end
         object ByMesPanel: TPanel
           Left = 0
-          Top = 30
+          Top = 60
           Width = 436
           Height = 22
           BevelOuter = bvNone
           Caption = 'ByDayPanel'
-          TabOrder = 2
+          TabOrder = 1
           Visible = False
+          object StaticText6: TLabel
+            Left = 5
+            Top = 2
+            Width = 103
+            Height = 13
+            Caption = ' para los meses entre '
+          end
+          object StaticText7: TLabel
+            Left = 268
+            Top = 2
+            Width = 11
+            Height = 13
+            Caption = ' y '
+          end
           object MesComboBox1: TComboBox
             Left = 113
             Top = 1
             Width = 88
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
+            ItemHeight = 0
             TabOrder = 0
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -464,21 +472,13 @@ object EstadisticasFrm: TEstadisticasFrm
               'Noviembre'
               'Diciembre')
           end
-          object StaticText6: TStaticText
-            Left = 5
-            Top = 2
-            Width = 107
-            Height = 17
-            Caption = ' para los meses entre '
-            TabOrder = 1
-          end
           object AnoComboBox1: TComboBox
             Left = 202
             Top = 1
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
+            ItemHeight = 0
             TabOrder = 2
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -495,22 +495,14 @@ object EstadisticasFrm: TEstadisticasFrm
               'Noviembre'
               'Diciembre')
           end
-          object StaticText7: TStaticText
-            Left = 268
-            Top = 2
-            Width = 15
-            Height = 17
-            Caption = ' y '
-            TabOrder = 3
-          end
           object MesComboBox2: TComboBox
             Left = 281
             Top = 1
             Width = 88
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
-            TabOrder = 4
+            ItemHeight = 0
+            TabOrder = 1
             OnChange = ContaUpdateQuery
             Items.Strings = (
               'Enero'
@@ -532,8 +524,8 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
-            TabOrder = 5
+            ItemHeight = 0
+            TabOrder = 3
             OnChange = ContaUpdateQuery
             Items.Strings = (
               'Enero'
@@ -551,28 +543,35 @@ object EstadisticasFrm: TEstadisticasFrm
           end
         end
         object ToolButton8: TToolButton
-          Left = 436
-          Top = 30
+          Left = 0
+          Top = 60
           Width = 8
           Caption = 'ToolButton8'
           ImageIndex = 4
+          Wrap = True
           Style = tbsSeparator
         end
         object ByYearPanel: TPanel
-          Left = 444
-          Top = 30
+          Left = 0
+          Top = 90
           Width = 252
           Height = 22
           BevelOuter = bvNone
-          TabOrder = 4
+          TabOrder = 2
           Visible = False
-          object StaticText10: TStaticText
+          object StaticText10: TLabel
             Left = 5
             Top = 2
-            Width = 100
-            Height = 17
+            Width = 96
+            Height = 13
             Caption = ' para los a'#241'os entre '
-            TabOrder = 0
+          end
+          object StaticText11: TLabel
+            Left = 172
+            Top = 2
+            Width = 11
+            Height = 13
+            Caption = ' y '
           end
           object AnoComboBox21: TComboBox
             Left = 106
@@ -580,7 +579,7 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
+            ItemHeight = 0
             TabOrder = 1
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -597,22 +596,14 @@ object EstadisticasFrm: TEstadisticasFrm
               'Noviembre'
               'Diciembre')
           end
-          object StaticText11: TStaticText
-            Left = 172
-            Top = 2
-            Width = 15
-            Height = 17
-            Caption = ' y '
-            TabOrder = 2
-          end
           object AnoComboBox22: TComboBox
             Left = 186
             Top = 1
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 13
-            TabOrder = 3
+            ItemHeight = 0
+            TabOrder = 0
             OnChange = ContaUpdateQuery
             Items.Strings = (
               'Enero'
@@ -632,9 +623,9 @@ object EstadisticasFrm: TEstadisticasFrm
       end
       object ContaChart: TChart
         Left = 0
-        Top = 58
-        Width = 799
-        Height = 450
+        Top = 118
+        Width = 435
+        Height = 124
         BackWall.Brush.Color = clWhite
         BackWall.Brush.Style = bsClear
         BackWall.Color = clSilver

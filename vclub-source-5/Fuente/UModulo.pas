@@ -230,6 +230,7 @@ type
     {FlushCount,} FlushLimit: Integer;
     BackupDateTime: TDateTime;
     AutoBackupDir: string;
+    FAutoRefreshDataSet: Boolean;
   public
     DelOldAutobackups, Cerrando, PeliCodigoModified,
     CliCarnedModified, AutorizaRecordModified: Boolean;
@@ -291,6 +292,8 @@ type
     procedure CheckDefaultFormatoList;
 
     function ImagesPath: string;
+
+    procedure RefreshDataSetIfNeeded(DS: TDataSet);
   end;
 
 const
@@ -781,7 +784,10 @@ end;
 
 procedure TModulo.DataModuleCreate(Sender: TObject);
 begin
-  try FlushLimit := Reg.ReadInteger(SFlushLimit, 0) except end;
+  try
+    FlushLimit := Reg.ReadInteger(SFlushLimit, 0);
+    FAutoRefreshDataSet := Reg.ReadBool(srDBAutoRefreshDatasets, True);
+  except end;
   BackupDateTime := 0;
   NotUpdateRegistryBackupInfo := False;
   AutoBackupDir := '';
@@ -1616,6 +1622,7 @@ procedure TModulo.UpdatePeliculasDisponibleCount(
 var
   SaveDisponibleReadOnly: Boolean;
 begin
+  RefreshDataSetIfNeeded(tblPeliculas);
   EditRec(tblPeliculas);
   SaveDisponibleReadOnly := tblPeliculasDisponible.ReadOnly;
   tblPeliculasDisponible.ReadOnly := False;
@@ -1881,6 +1888,13 @@ begin
     qryAlquiladas.Refresh;
 end;
 
+
+procedure TModulo.RefreshDataSetIfNeeded(DS: TDataSet);
+begin
+  if FDBEngineEmbeded or (not FAutoRefreshDataSet) then
+    Exit;
+  DS.Refresh;
+end;
 
 initialization
   try

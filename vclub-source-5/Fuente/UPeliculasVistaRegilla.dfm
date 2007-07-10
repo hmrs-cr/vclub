@@ -2,7 +2,7 @@ object PeliculasVistaRegilla: TPeliculasVistaRegilla
   Left = 0
   Top = 0
   Width = 443
-  Height = 277
+  Height = 270
   Align = alClient
   TabOrder = 0
   object RegillaPeliculas: THMDBGrid
@@ -10,7 +10,7 @@ object PeliculasVistaRegilla: TPeliculasVistaRegilla
     Left = 0
     Top = 0
     Width = 443
-    Height = 277
+    Height = 270
     Align = alClient
     DataSource = Modulo.dsPeliculas
     Font.Charset = DEFAULT_CHARSET

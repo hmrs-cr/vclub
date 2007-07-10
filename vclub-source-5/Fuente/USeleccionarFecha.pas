@@ -20,17 +20,17 @@ unit USeleccionarFecha;
 
 { Dialogo para seleccionar fechas }
 
-{ $Id: USeleccionarFecha.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: USeleccionarFecha.pas,v 1.1 2007/06/20 23:05:34 ranametal Exp $ }
 
 interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComCtrls, NewGroupBox;
+  StdCtrls, ComCtrls;
 
 type
   TSeleccionarFechaFrm = class(TForm)
-    NewGroupBox1: TNewGroupBox;
+    NewGroupBox1: TGroupBox;
     MonthCalendar1: TMonthCalendar;
     Button1: TButton;
     Button2: TButton;

@@ -1,6 +1,6 @@
 object SeleccionarFechaFrm: TSeleccionarFechaFrm
-  Left = 192
-  Top = 136
+  Left = 202
+  Top = 140
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Seleccionar fecha'
@@ -16,7 +16,7 @@ object SeleccionarFechaFrm: TSeleccionarFechaFrm
   Position = poMainFormCenter
   PixelsPerInch = 96
   TextHeight = 13
-  object NewGroupBox1: TNewGroupBox
+  object NewGroupBox1: TGroupBox
     Left = 0
     Top = 0
     Width = 217
@@ -28,7 +28,7 @@ object SeleccionarFechaFrm: TSeleccionarFechaFrm
       Top = 16
       Width = 197
       Height = 154
-      Date = 38063.672548819440000000
+      Date = 38063.694270289350000000
       TabOrder = 0
     end
   end

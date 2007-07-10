@@ -20,7 +20,7 @@ unit UPeliculasVistaForm;
 
 { Vista de formulario para la lista de peliculas}
 
-{ $Id: UPeliculasVistaForm.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: UPeliculasVistaForm.pas,v 1.1 2007/06/20 23:05:32 ranametal Exp $ }
 
 interface
 
@@ -31,18 +31,18 @@ uses
 type
   TPeliculasVistaForm = class(TFrame)
     AbrirFotoDlg: TOpenPictureDialog;
-    Label1: TStaticText;
-    Label2: TStaticText;
-    Label3: TStaticText;
-    Label4: TStaticText;
-    Label5: TStaticText;
-    Label6: TStaticText;
-    Label7: TStaticText;
-    Label8: TStaticText;
-    Label9: TStaticText;
-    Label10: TStaticText;
-    Label11: TStaticText;
-    Label12: TStaticText;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    Label4: TLabel;
+    Label5: TLabel;
+    Label6: TLabel;
+    Label7: TLabel;
+    Label8: TLabel;
+    Label9: TLabel;
+    Label10: TLabel;
+    Label11: TLabel;
+    Label12: TLabel;
     PrecioEdt: TDBEdit;
     DuracionEdt: TDBEdit;
     CopiasEdt: TDBEdit;

@@ -18,10 +18,10 @@ type
     qryClientesClienteId: TStringField;
     qryClientesClienteNombre: TStringField;
     ToolBar1: TToolBar;
-    StaticText3: TStaticText;
+    StaticText3: TLabel;
     Edit3: TEdit;
     ClientesCountEdt: TUpDown;
-    StaticText4: TStaticText;
+    StaticText4: TLabel;
     ClientesDaysCountEdt: TUpDown;
     Edit4: TEdit;
     ClientesMetricLst: TComboBox;
@@ -33,10 +33,10 @@ type
     ToolBar2: TToolBar;
     ToolButton3: TToolButton;
     ToolButton4: TToolButton;
-    StaticText1: TStaticText;
+    StaticText1: TLabel;
     Edit1: TEdit;
     PeliculasCountEdt: TUpDown;
-    StaticText2: TStaticText;
+    StaticText2: TLabel;
     Edit2: TEdit;
     PeliculasDaysCountEdt: TUpDown;
     PeliculasMetricLst: TComboBox;
@@ -50,30 +50,30 @@ type
     ContaTabSheet: TTabSheet;
     ToolBar3: TToolBar;
     ToolButton5: TToolButton;
-    StaticText5: TStaticText;
+    StaticText5: TLabel;
     ContaByComboBox: TComboBox;
     qryConta: TZQuery;
     ContaChart: TChart;
     Series2: TBarSeries;
     ByMesPanel: TPanel;
     ByDayPanel: TPanel;
-    StaticText8: TStaticText;
+    StaticText8: TLabel;
     DatePicker2: TDateTimePicker;
     DatePicker1: TDateTimePicker;
-    StaticText9: TStaticText;
+    StaticText9: TLabel;
     MesComboBox1: TComboBox;
-    StaticText6: TStaticText;
+    StaticText6: TLabel;
     ToolButton7: TToolButton;
     AnoComboBox1: TComboBox;
-    StaticText7: TStaticText;
+    StaticText7: TLabel;
     MesComboBox2: TComboBox;
     AnoComboBox2: TComboBox;
     ToolButton6: TToolButton;
     ToolButton8: TToolButton;
     ByYearPanel: TPanel;
-    StaticText10: TStaticText;
+    StaticText10: TLabel;
     AnoComboBox21: TComboBox;
-    StaticText11: TStaticText;
+    StaticText11: TLabel;
     AnoComboBox22: TComboBox;
     procedure ClientesUpdateQuery(Sender: TObject);
     procedure ClientesUpdateBars(Sender: TObject);
@@ -332,10 +332,6 @@ begin
   if not qryPeliculas.Active then
     PeliculasUpdateQuery(nil);
 end;
-
-{const
-  Meses: array[1..12] of string = ('Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo',
-    'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre');}
 
 procedure TEstadisticasFrm.ContaUpdateQuery(Sender: TObject);
 

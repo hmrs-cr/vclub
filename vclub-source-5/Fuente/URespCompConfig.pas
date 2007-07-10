@@ -20,7 +20,7 @@ unit URespCompConfig;
 
 { GUI para configurar opciones avanzadas del compilador de respaldos }
 
-{ $Id: URespCompConfig.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: URespCompConfig.pas,v 1.1 2007/06/20 23:05:33 ranametal Exp $ }
 
 interface
 
@@ -31,10 +31,10 @@ uses
 type
   TRespCompConfigFrm = class(TForm)
     CompEdt: TEdit;
-    Label1: TStaticText;
+    Label1: TLabel;
     Button1: TButton;
     CmdLineEdt: TEdit;
-    Label2: TStaticText;
+    Label2: TLabel;
     Button2: TButton;
     Button3: TButton;
     OpenDlg: TOpenDialog;

@@ -1,7 +1,7 @@
 unit UBuscarPelicula;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2004  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -18,13 +18,13 @@ unit UBuscarPelicula;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UBuscarPelicula.pas,v 1.1 2005/08/11 19:47:49 ranametal Exp $ }
+{ $Id: UBuscarPelicula.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
 
 interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, Grids, DBGrids, Db, ZDataSet, UModulo, HMDBGrid, NewGroupBox, 
+  StdCtrls, Grids, DBGrids, Db, ZDataSet, UModulo, HMDBGrid,  
   ZAbstractRODataset, ZAbstractDataset;
 
 type
@@ -36,13 +36,13 @@ type
     qryPeliculasCodigo: TStringField;
     qryPeliculasTitulo: TStringField;
     qryPeliculasDisponible: TSmallintField;
-    NewGroupBox1: TNewGroupBox;
-    Label1: TStaticText;
-    Label2: TStaticText;
+    NewGroupBox1: TGroupBox;
+    Label1: TLabel;
+    Label2: TLabel;
     CodigoEdt: TEdit;
     TituloEdt: TEdit;
     PeliculasGrid: THMDBGrid;
-    StaticText1: TStaticText;
+    StaticText1: TLabel;
     procedure CodigoEdtChange(Sender: TObject);
     procedure TituloEdtChange(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -68,12 +68,12 @@ uses UEditPelicula;
 
 procedure TBuscarPeliculaFrm.CodigoEdtChange(Sender: TObject);
 begin
-  qryPeliculas.Locate('Codigo', CodigoEdt.Text, [loCaseInsensitive, loPartialKey]);
+  qryPeliculas.Locate(qryPeliculasCodigo.FieldName, CodigoEdt.Text, [loCaseInsensitive, loPartialKey]);
 end;
 
 procedure TBuscarPeliculaFrm.TituloEdtChange(Sender: TObject);
 begin
-  qryPeliculas.Locate('Titulo', TituloEdt.Text, [loCaseInsensitive, loPartialKey]);
+  qryPeliculas.Locate(qryPeliculasTitulo.FieldName, TituloEdt.Text, [loCaseInsensitive, loPartialKey]);
 end;
 
 procedure TBuscarPeliculaFrm.FormCreate(Sender: TObject);

@@ -1,6 +1,6 @@
 object InputQueryFrm: TInputQueryFrm
-  Left = 174
-  Top = 146
+  Left = 180
+  Top = 151
   BorderStyle = bsDialog
   Caption = '*'
   ClientHeight = 89
@@ -15,7 +15,7 @@ object InputQueryFrm: TInputQueryFrm
   Position = poMainFormCenter
   PixelsPerInch = 96
   TextHeight = 13
-  object Label1: TStaticText
+  object Label1: TLabel
     Left = 16
     Top = 8
     Width = 233
@@ -23,7 +23,6 @@ object InputQueryFrm: TInputQueryFrm
     AutoSize = False
     Caption = '*'
     FocusControl = Edit1
-    TabOrder = 3
   end
   object Edit1: TEdit
     Left = 16

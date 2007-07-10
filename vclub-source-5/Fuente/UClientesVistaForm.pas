@@ -30,15 +30,15 @@ uses
 type
   TClientesVistaForm = class(TFrame)
     AbrirFotoDlg: TOpenPictureDialog;
-    Label1: TStaticText;
-    Label2: TStaticText;
-    Label3: TStaticText;
-    Label4: TStaticText;
-    Label5: TStaticText;
-    Label6: TStaticText;
-    Label7: TStaticText;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    Label4: TLabel;
+    Label5: TLabel;
+    Label6: TLabel;
+    Label7: TLabel;
     LlamarBtn: TSpeedButton;
-    Label9: TStaticText;
+    Label9: TLabel;
     EmailBtn: TSpeedButton;
     DireccionEdt: TDBEdit;
     TelefenoEdt: TDBEdit;
@@ -55,7 +55,7 @@ type
     Eliminar1: TMenuItem;
     N1: TMenuItem;
     Button1: TButton;
-    MorosoLbl: TStaticText;
+    MorosoLbl: TLabel;
     Timer1: TTimer;
     procedure FotoDblClick(Sender: TObject);
     procedure LlamarBtnClick(Sender: TObject);

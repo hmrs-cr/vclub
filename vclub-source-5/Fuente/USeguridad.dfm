@@ -1,6 +1,6 @@
 object SeguridadFrm: TSeguridadFrm
-  Left = 401
-  Top = 186
+  Left = 415
+  Top = 185
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Opciones de seguridad'
@@ -47,30 +47,49 @@ object SeguridadFrm: TSeguridadFrm
     TabOrder = 0
     object TabSheet1: TTabSheet
       Caption = 'Opciones'
-      object NewGroupBox1: TNewGroupBox
+      object StaticText3: TLabel
+        Left = 8
+        Top = 88
+        Width = 289
+        Height = 41
+        AutoSize = False
+        Caption = 
+          'Si marca esta casilla la clave de administrador ser'#225' solicitada ' +
+          'al ingresar al programa. Si olvida o pierde la clave no podr'#225' us' +
+          'ar el programa.'
+      end
+      object NewGroupBox1: TGroupBox
         Left = 8
         Top = 175
         Width = 289
         Height = 170
         Caption = 'Cambiar clave'
         TabOrder = 2
-        object Label3: TStaticText
+        object Label3: TLabel
           Left = 16
           Top = 120
-          Width = 119
-          Height = 17
+          Width = 109
+          Height = 13
           Caption = 'Con&firmar nueva clave:'
           FocusControl = ConfirmarEdt
-          TabOrder = 2
         end
-        object Label2: TStaticText
+        object Label2: TLabel
           Left = 16
           Top = 72
-          Width = 74
-          Height = 17
+          Width = 64
+          Height = 13
           Caption = '&Nueva clave:'
           FocusControl = NuevaEdt
-          TabOrder = 3
+        end
+        object StaticText4: TLabel
+          Left = 16
+          Top = 24
+          Width = 257
+          Height = 41
+          AutoSize = False
+          Caption = 
+            'Si lo desea puede establecer una clave de administrador para evi' +
+            'tar alteraci'#243'n malintencionada o accidental en los datos.'
         end
         object ConfirmarEdt: TEdit
           Left = 16
@@ -88,19 +107,8 @@ object SeguridadFrm: TSeguridadFrm
           PasswordChar = '*'
           TabOrder = 0
         end
-        object StaticText4: TStaticText
-          Left = 16
-          Top = 24
-          Width = 257
-          Height = 41
-          AutoSize = False
-          Caption = 
-            'Si lo desea puede establecer una clave de administrador para evi' +
-            'tar alteraci'#243'n malintencionada o accidental en los datos.'
-          TabOrder = 4
-        end
       end
-      object NewGroupBox2: TNewGroupBox
+      object NewGroupBox2: TGroupBox
         Left = 8
         Top = 8
         Width = 289
@@ -132,18 +140,6 @@ object SeguridadFrm: TSeguridadFrm
         Caption = '&Solicitar clave al iniciar'
         TabOrder = 1
       end
-      object StaticText3: TStaticText
-        Left = 8
-        Top = 88
-        Width = 289
-        Height = 41
-        AutoSize = False
-        Caption = 
-          'Si marca esta casilla la clave de administrador ser'#225' solicitada ' +
-          'al ingresar al programa. Si olvida o pierde la clave no podr'#225' us' +
-          'ar el programa.'
-        TabOrder = 3
-      end
     end
     object TabSheet2: TTabSheet
       Caption = 'Politicas de seguridad'
@@ -159,57 +155,19 @@ object SeguridadFrm: TSeguridadFrm
         object TabSheet5: TTabSheet
           Caption = 'Varios'
           ImageIndex = 2
-          object StaticText1: TStaticText
+          object StaticText1: TLabel
             Left = 8
             Top = 8
             Width = 281
             Height = 41
             AutoSize = False
             Caption = 'Marque las opciones que pueden ser realizadas por el operador:'
-            TabOrder = 0
-          end
-          object NewGroupBox5: TNewGroupBox
-            Left = 8
-            Top = 216
-            Width = 281
-            Height = 105
-            TabOrder = 1
-            object EncryptDBChk: TCheckBox
-              Left = 8
-              Top = 0
-              Width = 137
-              Height = 17
-              Caption = 'Encriptar base de datos'
-              TabOrder = 0
-              OnClick = EncryptDBChkClick
-            end
-            object StaticText2: TStaticText
-              Left = 8
-              Top = 24
-              Width = 265
-              Height = 41
-              AutoSize = False
-              Caption = 
-                'Escriba la palabra clave para encriptar la base de datos. No es ' +
-                'necesario que la recuerde al menos que desee abrir la base de da' +
-                'tos con otros programas.'
-              TabOrder = 1
-            end
-            object DBPdxPasswordEdt: TEdit
-              Left = 8
-              Top = 72
-              Width = 265
-              Height = 21
-              MaxLength = 15
-              PasswordChar = '*'
-              TabOrder = 2
-            end
           end
           object SecOptinsList: TListView
             Left = 8
             Top = 40
             Width = 281
-            Height = 161
+            Height = 281
             Checkboxes = True
             Columns = <
               item
@@ -233,13 +191,13 @@ object SeguridadFrm: TSeguridadFrm
               636172206465736375656E746F732E}
             ReadOnly = True
             ShowColumnHeaders = False
-            TabOrder = 2
+            TabOrder = 0
             ViewStyle = vsReport
           end
         end
         object TabSheet3: TTabSheet
           Caption = 'Datos de clientes'
-          object NewGroupBox3: TNewGroupBox
+          object NewGroupBox3: TGroupBox
             Left = 8
             Top = 56
             Width = 282
@@ -298,7 +256,7 @@ object SeguridadFrm: TSeguridadFrm
             Caption = 'Permitir al operador eliminar pel'#237'culas'
             TabOrder = 1
           end
-          object NewGroupBox4: TNewGroupBox
+          object NewGroupBox4: TGroupBox
             Left = 8
             Top = 56
             Width = 282

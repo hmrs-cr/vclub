@@ -1,6 +1,6 @@
 object DeudasFrm: TDeudasFrm
-  Left = 175
-  Top = 123
+  Left = 183
+  Top = 131
   BorderStyle = bsDialog
   BorderWidth = 8
   ClientHeight = 322
@@ -211,13 +211,12 @@ object DeudasFrm: TDeudasFrm
           TabOrder = 0
           OnChange = PagosFecha1Change
         end
-        object Label4: TStaticText
+        object Label4: TLabel
           Left = 233
           Top = 0
-          Width = 16
-          Height = 22
+          Width = 12
+          Height = 13
           Caption = ' a '
-          TabOrder = 3
         end
         object PagosFecha2: TDateTimePicker
           Left = 249

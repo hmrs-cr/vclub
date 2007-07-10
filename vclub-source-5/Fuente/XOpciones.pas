@@ -26,26 +26,26 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  NewGroupBox, StdCtrls;
+  StdCtrls;
 
 type
   TXOpcionesFrm = class(TForm)
-    NewGroupBox1: TNewGroupBox;
-    StaticText1: TStaticText;
+    NewGroupBox1: TGroupBox;
+    StaticText1: TLabel;
     DataDirEdt: TEdit;
     Button2: TButton;
-    StaticText2: TStaticText;
+    StaticText2: TLabel;
     DemoDataDirEdt: TEdit;
     Button3: TButton;
-    StaticText4: TStaticText;
+    StaticText4: TLabel;
     NetDirEdt: TEdit;
     Button5: TButton;
     SaveBtn: TButton;
-    StaticText6: TStaticText;
+    StaticText6: TLabel;
     WorkDirEdt: TEdit;
     Button1: TButton;
     CancelarBtn: TButton;
-    StaticText5: TStaticText;
+    StaticText5: TLabel;
     BackupDirEdt: TEdit;
     Button4: TButton;
     SaveMoveBtn: TButton;

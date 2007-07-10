@@ -1,6 +1,6 @@
 object RespCompConfigFrm: TRespCompConfigFrm
-  Left = 214
-  Top = 154
+  Left = 219
+  Top = 159
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Configurar compresor de copias de respaldo'
@@ -18,23 +18,21 @@ object RespCompConfigFrm: TRespCompConfigFrm
   OnDestroy = FormDestroy
   PixelsPerInch = 96
   TextHeight = 13
-  object Label1: TStaticText
+  object Label1: TLabel
     Left = 0
     Top = 0
-    Width = 123
-    Height = 17
+    Width = 113
+    Height = 13
     Caption = '&Compresor (compilador):'
     FocusControl = CompEdt
-    TabOrder = 5
   end
-  object Label2: TStaticText
+  object Label2: TLabel
     Left = 0
     Top = 48
-    Width = 106
-    Height = 17
+    Width = 96
+    Height = 13
     Caption = '&Linea de comandos:'
     FocusControl = CmdLineEdt
-    TabOrder = 6
   end
   object CompEdt: TEdit
     Left = 0

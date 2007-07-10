@@ -18,24 +18,24 @@ unit UCancelDeudasFrm;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCancelDeudasFrm.pas,v 1.2 2006/07/10 22:51:40 ranametal Exp $ }
+{ $Id: UCancelDeudasFrm.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
 
 interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, NewGroupBox;
+  StdCtrls;
 
 type
   TCancelDeudadFrm = class(TForm)
-    NewGroupBox1: TNewGroupBox;
-    Label3: TStaticText;
+    NewGroupBox1: TGroupBox;
+    Label3: TLabel;
     ConseptoEdt: TEdit;
     TotalCompraEdt: TEdit;
-    Label1: TStaticText;
-    Label8: TStaticText;
-    CambioLbl: TStaticText;
-    Label2: TStaticText;
+    Label1: TLabel;
+    Label8: TLabel;
+    CambioLbl: TLabel;
+    Label2: TLabel;
     PagaConEdt: TEdit;
     Button1: TButton;
     Button2: TButton;
