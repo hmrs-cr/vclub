@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: Config.nsh,v 1.2 2007/06/28 17:34:13 ranametal Exp $
+; $Id: Config.nsh,v 1.3 2007/06/29 21:34:03 ranametal Exp $
 
 !macro VCLUB_DEFINE DEFINE_NAME DEFINE_VAL
   !ifndef "${DEFINE_NAME}"
@@ -84,6 +84,7 @@
 !insertmacro VCLUB_DEFINE VCLUB_SEL_COMPS "Componentes Seleccionados:"
 !insertmacro VCLUB_DEFINE VCLUB_START_MENU "Carpeta del menú de inicio:"
 !insertmacro VCLUB_DEFINE VCLUB_INSTDIR "Carpeta destino:"
+!insertmacro VCLUB_DEFINE VCLUB_DBCONFIG "Configuración de MySQL:"
 
 ; Nombres de secciones ----
 !insertmacro VCLUB_DEFINE VCLUB_PROGRAMS_SEC "Archivos de programa"

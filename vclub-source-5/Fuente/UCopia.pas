@@ -20,7 +20,7 @@ unit UCopia;
 
 { Manejo de copias de seguridad de la base de datos, así como también restauración de datos }
 
-{ $Id: UCopia.pas,v 1.2 2007/06/25 23:18:14 ranametal Exp $ }
+{ $Id: UCopia.pas,v 1.6 2007/07/04 20:52:31 ranametal Exp $ }
 
 
 interface
@@ -385,7 +385,10 @@ Var
 
 begin
   DateNow := Now;
-  TempDir := IncludeTrailingPathDelimiter(HMUtils.TempDir);
+  TempDir := TempFileName(HMUtils.VClubTempDir);
+  DeleteFile(TempDir);
+  TempDir := IncludeTrailingPathDelimiter(TempDir);
+  ForceDirectories(TempDir);
   ScriptFileName := TempFileName(TempDir);
   if not FileExists(CopilerFileName) then CopilerError;
   IconFileName := TempFileName(TempDir);
@@ -444,8 +447,8 @@ begin
         CopilerError;
       end;
     finally
-      BorrarArchivos(TempDir);
-      {$I-}RMDir(TempDir);{$I+}
+      FileOperation(ExcludeTrailingPathDelimiter(TempDir), '',
+        FO_DELETE, FOF_SILENT or FOF_NOCONFIRMATION);
     end;
 end;
 

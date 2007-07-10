@@ -17,38 +17,13 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.2 2007/06/28 17:34:13 ranametal Exp $
+; $Id: VCInst.nsi,v 1.3 2007/06/29 21:34:03 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
 !include "Sections.nsh"
 
-!ifndef TESTING
-
-/*
-!ifndef NO_SOURCE
-  !execute '"${NSISDIR}\makensis.exe" "..\Instalador\source.nsi"'
-  
-  ; Empaquetamos las fuentes en formato tar conprimido con bzip2
-  ; Esto requiere que www.7-zip.org esté en el PATH del sistema.
-  !system "echo rem Por favor NO editar. Este archivo es generado automaticamente. > zipsource.bat"
-  !system "echo cd ..\..\Instalador >> zipsource.bat"
-  !system "echo start /w ${SOURCE_EXE_NAME} /S >> zipsource.bat"
-  !system "echo 7z a -ttar ${SOURCE_INSTDIR}.tar -r ${SOURCE_INSTDIR}/* >> zipsource.bat"
-  !system "echo 7z a -tbzip2 ${SOURCE_INSTDIR}.tar.bz2 -r ${SOURCE_INSTDIR}.tar >> zipsource.bat"
-  !system "echo del ${SOURCE_INSTDIR}.tar >> zipsource.bat"
-  !system "echo deltree /y ${SOURCE_INSTDIR} >> zipsource.bat"
-  !system "echo rd /s /q ${SOURCE_INSTDIR} >> zipsource.bat"
-  !system "zipsource.bat"
-!endif
-*/
-
-!endif
-
-!ifndef NO_UPX
-  !system "..\Compress.bat /fi"
-  !packhdr tmpexe.tmp "UPX --best -q --compress-icons=0 tmpexe.tmp"
-!endif
+!system "StripReloc ..\..\hmvclub.exe"
 
 !define MUI_ABORTWARNING
 ;!define MUI_UI "..\Recursos\setup.ui"
@@ -74,6 +49,9 @@ var ICONS_GROUP
 !define MUI_STARTMENUPAGE_REGISTRY_VALUENAME "StartMenuDir"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE AbortIfUpdate
 !insertmacro MUI_PAGE_STARTMENU Application $ICONS_GROUP
+
+Page custom MySQLConfigPage MySQLConfigPageLeave
+
 Page custom ReadyPage
 !insertmacro MUI_PAGE_INSTFILES
 
@@ -122,7 +100,7 @@ FunctionEnd
 
 Name "${NOMBREPROD} ${VERSION}"
 OutFile "..\..\Instalador\${EXE_NAME}"
-InstallDir "$PROGRAMFILES\HMSoft\VC"
+InstallDir "$PROGRAMFILES\HMSoft\VC5"
 InstallDirRegKey  HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\hmvclub.exe" ""
 ShowInstDetails show
 ShowUnInstDetails show
@@ -180,6 +158,7 @@ find_uw:
 start:
  !insertmacro MUI_INSTALLOPTIONS_EXTRACT "rp.ini"
  !insertmacro MUI_INSTALLOPTIONS_EXTRACT "up.ini"
+ !insertmacro MUI_INSTALLOPTIONS_EXTRACT "dbconf.ini"
 FunctionEnd
 
 
@@ -201,7 +180,7 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
   SetOutPath "$INSTDIR"
   SetOverwrite ifnewer
   File "..\..\hmvclub.exe"
-  File "..\..\sqlite3.dll"
+  File "..\..\libmySQL50.dll"
   File /nonfatal "..\..\splash.jpg"
   File "..\..\VC2.hlp"
   File "..\..\VC2.cnt"
@@ -211,12 +190,11 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
 
   CreateDirectory "$INSTDIR\Respaldo"
 
-  CreateShortCut "$DESKTOP\HM VClub.lnk" "$INSTDIR\hmvclub.exe"
+  CreateShortCut "$DESKTOP\HM VClub 5.lnk" "$INSTDIR\hmvclub.exe"
   !insertmacro MUI_STARTMENU_WRITE_BEGIN "Application"
     CreateDirectory "$SMPROGRAMS\$ICONS_GROUP"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\HM VClub.lnk" "$INSTDIR\hmvclub.exe"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Ayuda.lnk" "$INSTDIR\VC2.hlp"
-    CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Reconstructor.lnk" "$INSTDIR\Reconstructor.exe"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Licencia.lnk" "$INSTDIR\Licencia.txt"
     CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\GPL.lnk" "$INSTDIR\gpl.txt"
   !insertmacro MUI_STARTMENU_WRITE_END
@@ -227,8 +205,7 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
   ; Se crea la base de datos
   DetailPrint "${VCLUB_CREANDO_DB}"
   SetDetailsPrint none
-  !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\Reconstructor.exe" /S'
-  SetDetailsPrint lastused
+  ExecWait '"$INSTDIR\hmvclub.exe" /CreateDB /RUD'
 SectionEnd
 
 !ifndef NO_DEMO_DATA
@@ -400,6 +377,7 @@ Function ReadyPage
   Push $R1
   Push $R2
   Push $R3
+  Push $R4
 
   !insertmacro NSIS2IO $INSTDIR $R0
   !insertmacro NSIS2IO $ICONS_GROUP $R1
@@ -413,11 +391,21 @@ Function ReadyPage
     !insertmacro ADD_SECTION_TEXT ${DemoData} $R3
   !endif
   !insertmacro ADD_SECTION_TEXT ${Instalador} $R3
+  
+  ReadRegStr $R9 HKCU "Software\HM Software\VClub\v5\DBOptions" "HostName"
+  StrCpy $R4 "Nombre de Host:\t$R9"
+  ReadRegStr $R9 HKCU "Software\HM Software\VClub\v5\DBOptions" "UserName"
+  StrCpy $R4 "$R4\r\n\tNombre de usuario:\t$R9"
+  ReadRegStr $R9 HKCU "Software\HM Software\VClub\v5\DBOptions" "Password"
+  StrCpy $R4 "$R4\r\n\tContraseña:\t$R9"
+  ReadRegStr $R9 HKCU "Software\HM Software\VClub\v5\DBOptions" "MySQLDatabaseName"
+  StrCpy $R4 "$R4\r\n\tBase de datos:\t$R9"
 
   !insertmacro MUI_HEADER_TEXT "${VCLUB_READY_TO_INSTALL}" "${VCLUB_READY_TO_INSTALL_SUBTITLE}"
-  !insertmacro MUI_INSTALLOPTIONS_WRITE "rp.ini" "Field 2" "State" "${VCLUB_INSTDIR}\r\n\t$R0\r\n\r\n${VCLUB_START_MENU}\r\n\t$R1\r\n\r\n${VCLUB_SEL_COMPS}\r\n\t$R3"
+  !insertmacro MUI_INSTALLOPTIONS_WRITE "rp.ini" "Field 2" "State" "${VCLUB_INSTDIR}\r\n\t$R0\r\n\r\n${VCLUB_START_MENU}\r\n\t$R1\r\n\r\n${VCLUB_SEL_COMPS}\r\n\t$R3\r\n${VCLUB_DBCONFIG}\r\n\t$R4"
   !insertmacro MUI_INSTALLOPTIONS_DISPLAY "rp.ini"
 
+  Pop $R4
   Pop $R3
   Pop $R2
   Pop $R1
@@ -428,6 +416,40 @@ FunctionEnd
 !define UPDATE_STATUS_VAR $6
 !define UPDATING_STR "UPDATING"
 !define CANCEL_STR "CANCEL"
+
+Function MySQLConfigPage
+  Call AbortIfUpdate
+  
+  !insertmacro MUI_HEADER_TEXT "Configuracón de MySQL" "Configuración del motor de base de datos MySQL"
+
+  ReadRegStr $R0 HKCU "Software\HM Software\VClub\v5\DBOptions" "HostName"
+  IfErrors 0 +2
+    StrCpy $R0 "localhost"
+  !insertmacro MUI_INSTALLOPTIONS_WRITE "dbconf.ini" "Field 2" "State" $R0
+
+  ReadRegStr $R0 HKCU "Software\HM Software\VClub\v5\DBOptions" "UserName"
+  IfErrors 0 +2
+    StrCpy $R0 "root"
+  !insertmacro MUI_INSTALLOPTIONS_WRITE "dbconf.ini" "Field 4" "State" $R0
+
+  ReadRegStr $R0 HKCU "Software\HM Software\VClub\v5\DBOptions" "Password"
+ !insertmacro MUI_INSTALLOPTIONS_WRITE "dbconf.ini" "Field 6" "State" $R0
+
+  
+  !insertmacro MUI_INSTALLOPTIONS_DISPLAY "dbconf.ini"
+  
+  /* TODO: Agregar soporte configuracion y testeo de MySQL */
+FunctionEnd
+
+Function MySQLConfigPageLeave
+  !insertmacro MUI_INSTALLOPTIONS_READ $R0 "dbconf.ini" "Field 2" "State"
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\DBOptions" "HostName" $R0
+  !insertmacro MUI_INSTALLOPTIONS_READ $R0 "dbconf.ini" "Field 4" "State"
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\DBOptions" "UserName" $R0
+  !insertmacro MUI_INSTALLOPTIONS_READ $R0 "dbconf.ini" "Field 6" "State"
+  WriteRegStr HKCU "Software\HM Software\VClub\v5\DBOptions" "Password" $R0
+FunctionEnd
+
 
 Function UpdatePage
    ReadRegDWORD $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "VersionMajor"

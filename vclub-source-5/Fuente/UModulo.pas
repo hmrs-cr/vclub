@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.16 2007/07/06 22:33:19 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.18 2007/07/09 19:54:26 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -525,7 +525,7 @@ begin
 
     if FNotConnectDataBase then
       Exit;
-      
+
     with CreateDBCreator do
     try
       if not DataBaseExists then
@@ -545,8 +545,10 @@ begin
   except
     on E: Exception do
     begin
+      //ShowMEssage(E.ClassName);
       if E is EZSQLException then
       begin
+        //ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
         case EZSQLException(E).ErrorCode of
          2003: begin
                   EditDBParams(Format(sNoSeConectoMySQL, [DBConnection.Database]));
@@ -556,6 +558,13 @@ begin
                   EditDBParams(Format(sNoSeConectoMySQLBadUser, [DBConnection.Database]));
                   Halt(1);
                 end;
+          1130: begin
+                  { TODO : Manejar el error cuando se intenta conectar a la base de datos
+                           desde otra maquina y sugerir ejecutar el siguiente
+                           comando para solucionar el problema:
+                           GRANT ALL PRIVILEGES ON [basedatos].* TO [usuario]@[maquina] identified by '[clave]';}
+                end;
+          1044: {???};
         end;
       end else
         if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or

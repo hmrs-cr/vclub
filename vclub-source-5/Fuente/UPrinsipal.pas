@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.12 2007/07/06 22:33:19 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.13 2007/07/09 19:54:26 ranametal Exp $ }
 
 interface
 
@@ -442,7 +442,8 @@ uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
   UEditPelicula, UEditCliente, XOpciones, PermUtils, URestore,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
   ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB,
-  Math, SQLQueries {$IFDEF VCLUB_USE_ADVANCED_SQL}, UConsultaSQL{$ENDIF};
+  Math, SQLQueries {$IFDEF VCLUB_USE_ADVANCED_SQL}, UConsultaSQL{$ENDIF},ZDbcIntfs,
+  UDBParamsFrm, ZPlainMySql5;
 
 {$R *.DFM}
 
@@ -643,17 +644,59 @@ function NoHayPaso: Boolean;
   end;
 
   function CheckRecreateDB: Boolean;
+  const
+    sRud = '/RUD';
+  var
+    HaltNow: Boolean;
+    DBName: string;
   begin
     Result := ParamStr(1) = '/CreateDB';
     if Result then
     begin
       try
-        Modulo := TModulo.CreateNotOpen;
-        try
-          Modulo.CreateDataBase(ParamStr(2));
-        finally
-          FreeAndNil(Modulo);
-        end;
+        HaltNow := False;
+        repeat
+          Modulo := TModulo.CreateNotOpen;
+          try
+            try
+              DBName := ParamStr(2);
+              if DBName = sRud then
+                DBName := ParamStr(3);
+              Modulo.CreateDataBase(DBName);
+              HaltNow := True;
+            except
+              on E: Exception do
+              begin
+                if E is EZSQLException then
+                begin
+                  case EZSQLException(E).ErrorCode of
+                   2003: begin
+                            if not EditDBParams(Format(sNoSeConectoMySQL, [Modulo.DBConnection.Database])) then
+                              Abort;
+                          end;
+                    1045: begin
+                            if not EditDBParams(Format(sNoSeConectoMySQLBadUser, [Modulo.DBConnection.Database])) then
+                              Abort;
+                          end;
+                  else
+                    raise;
+                  end;
+                end else
+                  if (Modulo.FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or
+                    not LibraryLoader.Loaded then
+                    begin
+                      ErrorDlg(sNolibMySQL);
+                      Abort;
+                    end else
+                      raise;
+              end;
+            end;
+            if not (ParamStr(2) = sRud) then
+              HaltNow := True;
+          finally
+            FreeAndNil(Modulo);
+          end;
+        until HaltNow;
       except
         Application.HandleException(Application);
         Halt(1);

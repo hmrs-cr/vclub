@@ -20,7 +20,7 @@ unit UAboutBox;
 
 { Dialogo de Acerca de..}
 
-{ $Id: UAboutBox.pas,v 1.3 2007/06/28 17:34:14 ranametal Exp $ }
+{ $Id: UAboutBox.pas,v 1.5 2007/07/09 19:54:26 ranametal Exp $ }
 
 interface
 
@@ -102,7 +102,7 @@ begin
         DataDirLbl.Hint := Modulo.DBConnection.Database
     else
         DataDirLbl.Hint := Format(SMySQLDataDir, [Modulo.DBConnection.HostName,
-          Modulo.DBConnection.User]);
+          Modulo.DBConnection.User, Modulo.DBConnection.Database]);
   DataDirLbl.Caption := SDataDir + DataDirLbl.Hint;
   WorkDirLbl.Hint := VClubWorkPath;
   WorkDirLbl.Caption := SWorkDir + WorkDirLbl.Hint;

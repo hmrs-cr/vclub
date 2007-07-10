@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.11 2007/07/05 20:45:46 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.13 2007/07/09 19:54:26 ranametal Exp $ }
 
 interface
 
@@ -167,7 +167,7 @@ resourcestring
   SActualizando = 'Actualizando datos...';
   SEnEjecucion = 'En ejecución desde: ';
   SDataDir = 'Base de datos: ';
-  SMySQLDataDir = 'MySQL en %s como %s';
+  SMySQLDataDir = 'MySQL en "%s" como "%s" con la BD "%s"';
   SWorkDir = 'Directorio de trabajo: ';
   SRegName = 'Registrado a nombre de ';
   SRestructurando = 'Reestructurando...';

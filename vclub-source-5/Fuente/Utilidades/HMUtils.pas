@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.4 2007/06/29 19:27:49 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.8 2007/07/09 19:54:26 ranametal Exp $ }
 
 interface
 
@@ -966,7 +966,8 @@ Begin
   Found := FindFirst(IncludeTrailingPathDelimiter(Dir) + '*.*', faAnyFile, F);
   while Found = 0 do
   begin
-    DeleteFile(IncludeTrailingPathDelimiter(Dir) + F.Name);
+    if (F.Name <> '.') and (F.Name <> '..') then
+      DeleteFile(IncludeTrailingPathDelimiter(Dir) + F.Name);
     Found := FindNext(F);
   end;
   FindClose(F);
@@ -1365,11 +1366,7 @@ finalization
 try
   if DirectoryExists(VClubTempDir) then
   begin
-    BorrarArchivos(VClubTempDir);
-    BorrarArchivos(VClubTempDir + '\images');
-    RMDir(VClubTempDir + '\images');
-    DeleteFile(VClubTempDir + '.tmp');
-    RMDir(VClubTempDir);
+    FileOperation(VClubTempDir, '', FO_DELETE, FOF_SILENT or FOF_NOCONFIRMATION);
   end;
 except end
 end.
