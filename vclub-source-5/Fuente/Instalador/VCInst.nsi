@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.3 2007/06/29 21:34:03 ranametal Exp $
+; $Id: VCInst.nsi,v 1.4 2007/07/10 02:57:15 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
@@ -203,9 +203,12 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
   WriteRegStr HKLM "Software\Microsoft\Windows\Help" "VC2.hlp" "$INSTDIR"
 
   ; Se crea la base de datos
+  ReadRegStr $R0 HKCU "Software\HM Software\VClub\v5\DBOptions" "HostName"
+  StrCmp $R0 'localhost' 0 sale_de_aqui
   DetailPrint "${VCLUB_CREANDO_DB}"
   SetDetailsPrint none
   ExecWait '"$INSTDIR\hmvclub.exe" /CreateDB /RUD'
+sale_de_aqui:
 SectionEnd
 
 !ifndef NO_DEMO_DATA

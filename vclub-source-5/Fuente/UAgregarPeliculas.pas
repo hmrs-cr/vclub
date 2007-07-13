@@ -18,7 +18,7 @@ unit UAgregarPeliculas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UAgregarPeliculas.pas,v 1.1 2007/06/20 23:05:27 ranametal Exp $ }
+{ $Id: UAgregarPeliculas.pas,v 1.2 2007/07/10 19:07:09 ranametal Exp $ }
 
 interface
 
@@ -65,7 +65,7 @@ procedure FreeAPF;
 implementation
 
 uses UModulo, UPrinsipal, HMConsts, UOpciones, UBuscarPelicula, HMRegistry,
-  VClubConsts;
+  VClubConsts, AlphaBlendForm;
 
 {$R *.DFM}
 
@@ -305,10 +305,14 @@ end;
 
 procedure TAgregarPeliculasFrm.FormCreate(Sender: TObject);
 begin
-  if IsWinNT and Reg.ReadBool(SPeliAlphaBlend, False) then
+  if IsWinNT and Reg.ReadBool(SPeliAlphaBlend, True) then
   begin
-    OnDeactivate := FormDeactivate;
-    AlphaBlendValue := Reg.ReadInteger(SPeliAlphaBlendValue, 237);
+    with TAlphaBlendForm.Create(Self) do
+    begin
+      Active := True;
+    end;
+    {OnDeactivate := FormDeactivate;
+    AlphaBlendValue := Reg.ReadInteger(SPeliAlphaBlendValue, 237);}
   end;
 end;
 

@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.14 2007/07/10 02:57:15 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.15 2007/07/13 20:34:06 ranametal Exp $ }
 
 interface
 
@@ -34,6 +34,11 @@ resourcestring
 
   sNolibMySQL = 'No se pudo cargar la biblioteca de MySQL. ' +
      'La reinstalación de HM VClub puede solucionar el problema';
+
+  sNoSeConectoMySQLnoHost = 'No se pudo conectar al servidor de Base de Datos "%s". ' +
+    'Al parecer ese servidor MySQL no existe. ' +
+    'Revise que la configuración sea la correcta he inténtelo de nuevo. ';
+
   sNoSeConectoMySQL = 'No se pudo conectar al servidor de Base de Datos "%s". ' +
     'Al parecer MySQL no está funcionando. ' +
     'Revise que la configuración sea la correcta he inténtelo de nuevo. ' + sLineBreak + sLineBreak +

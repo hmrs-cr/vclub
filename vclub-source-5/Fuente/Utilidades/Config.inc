@@ -19,24 +19,18 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config.inc,v 1.2 2007/07/05 00:36:58 ranametal Exp $ }
+{ $Id: Config.inc,v 1.3 2007/07/05 20:45:46 ranametal Exp $ }
 
 
 // Para compilar ELIMINAR LA SIGUIE LINEA:
 {.$I mincs.inc}
 
 
-{$DEFINE VCLUB_CUSTOM_BUILD_VIDEO_CENTRO}
+{.$DEFINE VCLUB_CUSTOM_BUILD_VIDEO_CENTRO}
 
 //  Habilita el uso de MS Word como motor de impresión, si no se define
 //   se usará solo el método HTML
 {$DEFINE VCLUB_USE_MSWORD}
-
-{$IFDEF LINUX}
-  { Con VCLUB_USE_INIFILES las opciones se guardan en un archivo de texto en lugar
-    del registro de windows }
-  {$DEFINE VCLUB_USE_INIFILES}
-{$ENDIF}
 
 // Para habilitar el uso de realce de sintaxis del SQL en la sección de consulta
 // avanzada debe instalar el conjunto de componentes SynEdit http://synedit.sourceforge.net/
@@ -52,23 +46,12 @@
   {x$DEFINE VCLUB_NEW_SYNEDIT}
 {$ENDIF}
 
-// Para usar TThemeManager se debe quitar la 'x' de la siguiente definicion.
-// Para descargar y obtener mas informacion sobre ThemeManager dirijase a
-// http://www.lischke-online.de/
-{x$DEFINE VCLUB_USE_THEME_MANAGER}
 
 // Soporte para herramients personalizadas
 {$DEFINE VCLUB_USE_TOOLS}
 
-{$IFDEF VCLUB_USE_THEME_MANAGER}
-  // Si VCLUB_VCL_GROUPBOX esta definido entonces el control TNewGroupBox es lo mismo que
-  // el TGroupBox de la VCL de lo contrario TNewGroupBox es un 'wraper' para el
-  // GroupBox nativo de Windows
-  {$DEFINE VCLUB_VCL_GROUPBOX}
-{$ENDIF}
-
-{$DEFINE VCLUB_USE_ESTADISTICAS}
-{$DEFINE VCLUB_USE_ADVANCED_SQL}
+{.$DEFINE VCLUB_USE_ESTADISTICAS}
+{.$DEFINE VCLUB_USE_ADVANCED_SQL}
 
 // Si VCLUB_USE_SUPERUSER está definido el usuario con carned ###SUPER*USER###
 // tendra todas las peliculas de cortesia

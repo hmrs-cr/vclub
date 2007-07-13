@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.20 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.21 2007/07/13 20:34:06 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -380,6 +380,8 @@ begin
   end
     else
       Result := AlternateDataDir;
+  if not DirectoryExists(Result) then
+    ForceDirectories(Result);
 end;
 
 Function GetBackUpDir: String;
@@ -392,6 +394,8 @@ Begin
   end
     else
       Result := AlternateBackupDir;
+  if not DirectoryExists(Result) then
+    ForceDirectories(Result);
 end;
 
 
@@ -552,8 +556,12 @@ begin
       //ShowMEssage(E.ClassName);
       if E is EZSQLException then
       begin
-        //ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
+        ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
         case EZSQLException(E).ErrorCode of
+         2005: begin
+                  EditDBParams(Format(sNoSeConectoMySQLnoHost, [DBConnection.Database]));
+                  Halt(1);
+                end;
          2003: begin
                   EditDBParams(Format(sNoSeConectoMySQL, [DBConnection.Database]));
                   Halt(1);
@@ -567,7 +575,11 @@ begin
                     DBConnection.Database, DBConnection.HostName]));
                   Halt(1);
                 end;
-          1044: Application.HandleException(E)  {???};
+                // Aparantemente aunque se de este error la applicacion sigue teniendo
+                // acceso a la base de datos y puede leer y modificar datos
+          1044: ErrorDlg(E.Message + sLineBreak + sLineBreak +
+                   Format(SNoRemoteHostAllwed, [DBConnection.User,
+                      DBConnection.Database, DBConnection.HostName]));
         end;
       end else
         if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or

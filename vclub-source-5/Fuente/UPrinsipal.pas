@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.15 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.16 2007/07/13 20:34:06 ranametal Exp $ }
 
 interface
 
@@ -604,6 +604,8 @@ function NoHayPaso: Boolean;
       begin
         SetFileACL(DataDir, SPermUserModify);
         SetFileACL(GetBackUpDir, SPermUserModify);
+        if not DirectoryExists(ExtractFilePath(ParamStr(0)) + 'Consultas') then
+          ForceDirectories(ExtractFilePath(ParamStr(0)) + 'Consultas'); 
         SetFileACL(ExtractFilePath(ParamStr(0)) + 'Consultas', SPermUserModify);
         if not FileExists(KeysFileName) then
           SaveSequirityOptions;
