@@ -20,7 +20,7 @@ unit UPeliculasVistaForm;
 
 { Vista de formulario para la lista de peliculas}
 
-{ $Id: UPeliculasVistaForm.pas,v 1.1 2007/06/20 23:05:32 ranametal Exp $ }
+{ $Id: UPeliculasVistaForm.pas,v 1.2 2007/07/10 19:07:10 ranametal Exp $ }
 
 interface
 
@@ -30,7 +30,7 @@ uses
 
 type
   TPeliculasVistaForm = class(TFrame)
-    AbrirFotoDlg: TOpenPictureDialog;
+    Panel1: TPanel;
     Label1: TLabel;
     Label2: TLabel;
     Label3: TLabel;
@@ -57,11 +57,12 @@ type
     ActorEdt: TDBEdit;
     NotasEdt: TDBMemo;
     DirectorEdt: TDBEdit;
+    EditFormatosBtn: TButton;
+    AbrirFotoDlg: TOpenPictureDialog;
     PopupMenu1: TPopupMenu;
     Cargar1: TMenuItem;
     N1: TMenuItem;
     Eliminar1: TMenuItem;
-    EditFormatosBtn: TButton;
     procedure FotoDblClick(Sender: TObject);
     procedure PasarSiguienteControl(Sender: TObject; var Key: Char);
     procedure Eliminar1Click(Sender: TObject);

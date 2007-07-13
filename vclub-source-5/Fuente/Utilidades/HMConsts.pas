@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.13 2007/07/09 19:54:26 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.14 2007/07/10 02:57:15 ranametal Exp $ }
 
 interface
 
@@ -44,6 +44,11 @@ resourcestring
     'Al parecer el nombre de usuario o contraseña no son válidos. '  + sLineBreak + sLineBreak +
     'Por favor escriba el nombre de usuario o contraseña correctos';
 
+  SNoRemoteHostAllwed = 'Parese que el usuario "%s" no tiene permiso para ' +
+    'conectarse al la Base de Datos "%s" en el servidor "%s".' + sLineBreak +
+    'Si este es un error de configuración por favor coloque los valores de ' +
+    'configuracón correctos de lo contrario configure el servidor MySQL ' +
+    'para que acepte conexiones de este usuario.';
 
   sImprimiendo = 'Imprimiendo ';
   

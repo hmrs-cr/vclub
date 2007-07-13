@@ -84,7 +84,7 @@ object OpcionesFrm: TOpcionesFrm
       Top = 1
       Width = 375
       Height = 376
-      ActivePage = UpdateTabSheet
+      ActivePage = PrintTabSheet
       Align = alClient
       MultiLine = True
       Style = tsButtons
@@ -329,7 +329,7 @@ object OpcionesFrm: TOpcionesFrm
             Width = 337
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 0
           end
         end
@@ -358,7 +358,7 @@ object OpcionesFrm: TOpcionesFrm
             Width = 337
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 0
           end
         end
@@ -635,7 +635,7 @@ object OpcionesFrm: TOpcionesFrm
           Font.Height = -11
           Font.Name = 'MS Sans Serif'
           Font.Style = []
-          ItemHeight = 0
+          ItemHeight = 13
           ParentFont = False
           TabOrder = 3
         end

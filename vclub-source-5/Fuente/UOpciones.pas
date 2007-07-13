@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.4 2007/07/06 22:33:19 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.6 2007/07/10 19:07:10 ranametal Exp $ }
 
 interface
 
@@ -154,7 +154,7 @@ const
   SDiasAlquiler = 'Opciones|DiasAlquiler';
   SSaltarDomingo = 'Opciones|SaltarDomingo';
   SSaltarSabado = 'Opciones|SaltarSabado';
-  SCopiaDes = 'Opciones|Desactivar copia';
+  SCopiaDes = 'Opciones|DesactivarAutoBaclup';
   SPrint1 = 'Opciones|Print1';
   SPrint2 = 'Opciones|Print2';
   SAutoCobrarAfiliacion = 'Opciones|AutoCobrarAfiliacion';
@@ -193,7 +193,7 @@ const
 
   DefCaption = 'VC2';
   DefSplash = '';
-  DefCopiaDes = False;
+  DefCopiaDes = True;
 
   ppSiempre = 0;
   ppNunca = 1;

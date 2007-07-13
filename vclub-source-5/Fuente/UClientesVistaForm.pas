@@ -18,7 +18,7 @@ unit UClientesVistaForm;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UClientesVistaForm.pas,v 1.1 2007/06/20 23:05:28 ranametal Exp $ }
+{ $Id: UClientesVistaForm.pas,v 1.4 2007/07/10 19:07:09 ranametal Exp $ }
 
 interface
 
@@ -29,17 +29,17 @@ uses
 
 type
   TClientesVistaForm = class(TFrame)
-    AbrirFotoDlg: TOpenPictureDialog;
+    Panel1: TPanel;
+    LlamarBtn: TSpeedButton;
+    EmailBtn: TSpeedButton;
     Label1: TLabel;
     Label2: TLabel;
     Label3: TLabel;
     Label4: TLabel;
     Label5: TLabel;
     Label6: TLabel;
-    Label7: TLabel;
-    LlamarBtn: TSpeedButton;
     Label9: TLabel;
-    EmailBtn: TSpeedButton;
+    MorosoLbl: TLabel;
     DireccionEdt: TDBEdit;
     TelefenoEdt: TDBEdit;
     NombreEdt: TDBEdit;
@@ -50,13 +50,14 @@ type
     ClientesFotoPanel: TPanel;
     Foto: TImage;
     NacimientoEdt: TDBDateTimePicker;
+    Button1: TButton;
+    AbrirFotoDlg: TOpenPictureDialog;
     PopupMenu1: TPopupMenu;
     Cargar1: TMenuItem;
-    Eliminar1: TMenuItem;
     N1: TMenuItem;
-    Button1: TButton;
-    MorosoLbl: TLabel;
+    Eliminar1: TMenuItem;
     Timer1: TTimer;
+    Label7: TLabel;
     procedure FotoDblClick(Sender: TObject);
     procedure LlamarBtnClick(Sender: TObject);
     procedure EmailBtnClick(Sender: TObject);

@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.13 2007/07/09 19:54:26 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.15 2007/07/10 19:07:10 ranametal Exp $ }
 
 interface
 
@@ -851,7 +851,7 @@ begin
 
   Cerrando := False;
   
-  Imagenes.GetResource(rtBitmap, 'TOOLIMAGES', 16, [], clFuchsia);
+//  Imagenes.GetResource(rtBitmap, 'TOOLIMAGES', 16, [], clFuchsia);
   Application.OnHint := ApplicationHint;
   Application.OnMessage := ApplicationMessage;
 
@@ -1009,6 +1009,8 @@ begin
 
   // Se cargan las configuraciones de las DBGrids
   LoadGridFromReg(AlquiladasGrd);
+  LoadGridFromReg(PeliculasGrd);
+  LoadGridFromReg(ClientesGrd);
 
   // Esta maniobra es para arreglar los errores de ortografia.
   SpellFixed := Reg.ReadBool(SGrids + '|' +' SpellFixed', False);
@@ -1100,6 +1102,8 @@ procedure TVC2MainForm.FormDestroy(Sender: TObject);
 
 begin
   SalvarOpciones;
+  SaveGridToReg(PeliculasGrd);
+  SaveGridToReg(ClientesGrd);
   SaveGridToReg(MorososGrd);
   SaveGridToReg(AlquiladasGrd);
   SaveGridToReg(IngresosGrd);
@@ -1546,7 +1550,7 @@ end;
 
 procedure TVC2MainForm.AlquiladasGrdDblClick(Sender: TObject);
 begin
-  Modulo.SaltarAPelicula(Modulo.tblAlquiladasPeliculaId.Value);
+  Modulo.SaltarAPelicula(Modulo.qryAlquiladasPeliculaId.Value);
 end;
 
 procedure TVC2MainForm.FormCloseQuery(Sender: TObject;

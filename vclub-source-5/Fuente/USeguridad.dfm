@@ -57,6 +57,7 @@ object SeguridadFrm: TSeguridadFrm
           'Si marca esta casilla la clave de administrador ser'#225' solicitada ' +
           'al ingresar al programa. Si olvida o pierde la clave no podr'#225' us' +
           'ar el programa.'
+        WordWrap = True
       end
       object NewGroupBox1: TGroupBox
         Left = 8
@@ -90,6 +91,7 @@ object SeguridadFrm: TSeguridadFrm
           Caption = 
             'Si lo desea puede establecer una clave de administrador para evi' +
             'tar alteraci'#243'n malintencionada o accidental en los datos.'
+          WordWrap = True
         end
         object ConfirmarEdt: TEdit
           Left = 16
@@ -162,6 +164,7 @@ object SeguridadFrm: TSeguridadFrm
             Height = 41
             AutoSize = False
             Caption = 'Marque las opciones que pueden ser realizadas por el operador:'
+            WordWrap = True
           end
           object SecOptinsList: TListView
             Left = 8

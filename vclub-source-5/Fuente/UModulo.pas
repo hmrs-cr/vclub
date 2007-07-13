@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.18 2007/07/09 19:54:26 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.20 2007/07/10 19:07:10 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -241,6 +241,7 @@ type
 
     function CreateDBCreator(aDataBaseName: string = ''): TDBCreator;
 
+    function MustDoAutoBackup: Boolean;
     procedure ExecuteSQL(const aSQL: string);
     procedure SaltarACliente(ClienteId: string);
     procedure SaltarAPelicula(PeliculaId: string);
@@ -562,12 +563,11 @@ begin
                   Halt(1);
                 end;
           1130: begin
-                  { TODO : Manejar el error cuando se intenta conectar a la base de datos
-                           desde otra maquina y sugerir ejecutar el siguiente
-                           comando para solucionar el problema:
-                           GRANT ALL PRIVILEGES ON [basedatos].* TO [usuario]@[maquina] identified by '[clave]';}
+                  EditDBParams(Format(SNoRemoteHostAllwed, [DBConnection.User,
+                    DBConnection.Database, DBConnection.HostName]));
+                  Halt(1);
                 end;
-          1044: {???};
+          1044: Application.HandleException(E)  {???};
         end;
       end else
         if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or
@@ -601,19 +601,25 @@ end;
 procedure TModulo.CloseSession;
 var
   C: Cardinal;
-  Tabla: TDataSet;
+  Tabla: TZTable;
 begin
   for C := 0 to ComponentCount - 1 do
-   if Components[C] is TDataSet then
+   if Components[C] is TZTable then
    begin
-     Tabla := TDataSet(Components[C]);
-     Tabla.Close;
-     {if Tabla.Active then
-       //Tabla.FlushBuffers
+     Tabla := TZTable(Components[C]);
+     if Tabla.Active then
+       Tabla.Close
      else
        // Para que se ejecute el evento BeforeClose
-       if Assigned(Tabla.BeforeClose) and not FNotOpenTables then
-         Tabla.Open;}
+       /// Solo si las copias de respaldo automaticas estas activadas
+       if MustDoAutoBackup then
+       begin
+         if Assigned(Tabla.BeforeClose) and not FNotOpenTables then
+         begin
+           Tabla.Open;
+           Tabla.Close;
+         end;
+       end;
    end;
    DBConnection.Disconnect;
 end;
@@ -957,34 +963,9 @@ Var
     VC2MainForm.UpdateStatusSimpleText(Format(S, [Tabla.TableName]));
   end;
 
-  function EsDiaPar: Boolean;
-  var
-    Dia, Mes, Ano: Word;
-  begin
-    DecodeDate(Date, Ano, Mes, Dia);
-    Result := Dia mod 2 = 0;
-  end;
-
-  function IsPackDay: Boolean;
-  var
-    Dia, Mes, Ano: Word;
-  begin
-    DecodeDate(Date, Ano, Mes, Dia);
-    Result := Dia = 28;
-  end;
-
-  procedure ComprimirTabla;
-  begin
-    UpdEstatus(Format(SCompactando, [Tabla.TableName]));
-    try
-      RestructTable(Tabla);
-    except;
-       { NADA }
-    end;
-  end;
 
 begin
-  if (not EsDiaPar) or (not OpenDone) or DemoData or (VC2MainForm = nil) or
+  if (not MustDoAutoBackup) or (not OpenDone) or DemoData or (VC2MainForm = nil) or
     (not VC2MainForm.Cerrando)  then Exit;
   Cerrando := True;
 
@@ -995,15 +976,6 @@ begin
     BeforeClose := nil;
     MasterSource := nil;
     Filtered := False;
-  end;
-
-  if Reg.ReadBool(SCopiaDes, False) then
-  // Si la copia de seguridad automatica está deshabilitada
-  // entonses compoctamos las tablas al menos una vez al mes.
-  begin
-    if IsPackDay then
-      ComprimirTabla;
-    Exit;
   end;
 
   DelOldAutobackups := True;
@@ -1019,12 +991,11 @@ begin
 
   with Tabla do
   begin
-    if not DirectoryExists(AutoBackUpDir) then ForceDirectories(AutoBackUpDir);
+    if not DirectoryExists(AutoBackUpDir) then
+      ForceDirectories(AutoBackUpDir);
+      
     UpdEstatus(Format(SRespaldando, [Tabla.TableName]));
     CopiarRegistros(Tabla, AutoBackUpDir);
-
-    if DayOfWeek(Date) = diaCompactacion then
-      ComprimirTabla;
 
     if not NotUpdateRegistryBackupInfo then
     begin
@@ -1302,6 +1273,7 @@ begin
       end;
     end;
   end;
+  FNewCliente := False;
 end;
 
 procedure TModulo.tblPeliculasAfterPost(DataSet: TDataSet);
@@ -1894,6 +1866,20 @@ begin
   if FDBEngineEmbeded or (not FAutoRefreshDataSet) then
     Exit;
   DS.Refresh;
+end;
+
+function TModulo.MustDoAutoBackup: Boolean;
+
+  function EsDiaPar: Boolean;
+  var
+    Dia, Mes, Ano: Word;
+  begin
+    DecodeDate(Date, Ano, Mes, Dia);
+    Result := Dia mod 2 = 0;
+  end;
+
+begin
+  Result := EsDiaPar and (not Reg.ReadBool(SCopiaDes, DefCopiaDes));
 end;
 
 initialization
