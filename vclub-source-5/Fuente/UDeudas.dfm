@@ -308,7 +308,8 @@ object DeudasFrm: TDeudasFrm
   object qryDeudas: TZQuery
     Connection = Modulo.DBConnection
     SQL.Strings = (
-      'SELECT * FROM Deudas WHERE ClienteId = :Carned ')
+      'SELECT * FROM Deudas WHERE ClienteId = :Carned  '
+      'ORDER BY Fecha DESC, Hora DESC')
     Params = <
       item
         DataType = ftString

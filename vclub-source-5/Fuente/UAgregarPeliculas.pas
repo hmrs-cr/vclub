@@ -33,13 +33,13 @@ type
     AgregarBtn: TButton;
     Button3: TButton;
     NewGroupBox1: TGroupBox;
-    Button1: TButton;
     BuscarPeliculaBtn: TButton;
     Label1: TLabel;
-    Label2: TLabel;
     CodigoPelicula: TEdit;
-    Devolucion: TDateTimePicker;
     Preguntar: TCheckBox;
+    GroupBox1: TGroupBox;
+    Button1: TButton;
+    Devolucion: TDateTimePicker;
     procedure Button3Click(Sender: TObject);
     procedure AgregarBtnClick(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -47,10 +47,13 @@ type
     procedure BuscarPeliculaBtnClick(Sender: TObject);
     procedure CodigoPeliculaKeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
-    procedure FormCreate(Sender: TObject);
     procedure FormActivate(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
   private
-    procedure FormDeactivate(Sender: TObject);
+    FInternalAlphaBlendVal: Byte;
+    procedure WMExitSizeMove(var Msg: TMessage); message WM_EXITSIZEMOVE;
+    procedure WMNCActivate(var Msg: TMessage); message WM_NCACTIVATE;
+    procedure WMEnterSizeMove(var Msg: TMessage); message WM_ENTERSIZEMOVE;  
   public
     Procedure Cargar;
     Procedure Guardar;
@@ -65,7 +68,7 @@ procedure FreeAPF;
 implementation
 
 uses UModulo, UPrinsipal, HMConsts, UOpciones, UBuscarPelicula, HMRegistry,
-  VClubConsts, AlphaBlendForm;
+  VClubConsts;
 
 {$R *.DFM}
 
@@ -288,14 +291,8 @@ begin
   end;
 end;
 
-procedure TAgregarPeliculasFrm.FormDeactivate(Sender: TObject);
-begin
-  AlphaBlend := True;
-end;
-
 procedure TAgregarPeliculasFrm.FormActivate(Sender: TObject);
 begin
-  AlphaBlend := False;
   if not Reg.ReadBool(soptNoSelectAllEdit, False) then
   begin
     CodigoPelicula.SetFocus;
@@ -303,18 +300,33 @@ begin
   end;
 end;
 
-procedure TAgregarPeliculasFrm.FormCreate(Sender: TObject);
+procedure TAgregarPeliculasFrm.WMEnterSizeMove(var Msg: TMessage);
 begin
-  if IsWinNT and Reg.ReadBool(SPeliAlphaBlend, True) then
-  begin
-    with TAlphaBlendForm.Create(Self) do
-    begin
-      Active := True;
-    end;
-    {OnDeactivate := FormDeactivate;
-    AlphaBlendValue := Reg.ReadInteger(SPeliAlphaBlendValue, 237);}
-  end;
+  AlphaBlendValue := FInternalAlphaBlendVal;
+  inherited;
 end;
 
+procedure TAgregarPeliculasFrm.WMExitSizeMove(var Msg: TMessage);
+begin
+  AlphaBlendValue := 255;
+  inherited;
+end;
+
+procedure TAgregarPeliculasFrm.WMNCActivate(var Msg: TMessage);
+begin
+  if Boolean(Msg.WParam) then
+    AlphaBlendValue := 255
+  else
+    AlphaBlendValue := FInternalAlphaBlendVal;
+  inherited;
+end;
+
+procedure TAgregarPeliculasFrm.FormCreate(Sender: TObject);
+begin
+  AlphaBlend := IsWinNT and Reg.ReadBool(SPeliAlphaBlend, True);
+  FInternalAlphaBlendVal := 255;
+  if AlphaBlend then
+    FInternalAlphaBlendVal := Reg.ReadInteger(SPeliAlphaBlendValue, 225);
+end;
 
 end.

@@ -2892,8 +2892,6 @@ begin
       Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
       Modulo.qryAlquiladasClientes.Post;
     end;
-    if Modulo.qryMorosos.Active then
-      Modulo.qryMorosos.Refresh;
     UpdateMorosoLabel;
   end;
 end;
