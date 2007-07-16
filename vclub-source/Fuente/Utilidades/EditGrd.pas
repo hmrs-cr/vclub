@@ -18,7 +18,7 @@ unit EditGrd;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: EditGrd.pas,v 1.4.2.2 2005/05/09 21:38:33 hm Exp $ }
+{ $Id: EditGrd.pas,v 1.2 2007/07/13 20:34:06 ranametal Exp $ }
 
 interface
 uses
@@ -28,7 +28,8 @@ uses
 const
     SGrids = 'Grids';
 
-function EditGrid(Const AGrid: TDBGrid): Boolean;
+function EditGrid(const AGrid: TDBGrid;
+  const ColumnIndex: Integer = -1): Boolean;
 procedure LoadGridFromReg(const Grid: TDBGrid);
 procedure SaveGridToReg(const Grid: TDBGrid);
 
@@ -55,10 +56,10 @@ Type
     TitAlign, ColAlign, Campos: TComboBox;
     TitColor, ColColor, GridColor: TPanel;
     SoloLectura, ColVisible, GridTitles,
-    Indicador, ColLines, RowLines: TCheckBox;
+    Indicador, ColLines, RowLines, MultySelect: TCheckBox;
     AplicarBtn: TButton;
     Agregar, Quitar: TMenuItem;
-    Procedure Inicializar;
+    Procedure Inicializar(SelectColumn: Integer = -1);
     Procedure Asignar;
     Procedure ListaClick(Sender: TObject = nil);
     Procedure ControlEvent(Sender: TObject);
@@ -329,6 +330,16 @@ Begin
     Caption := 'Líneas de filas';
   end;
 
+  MultySelect := TCheckBox.Create(Self);
+  With MultySelect do
+  Begin
+    Parent := GridGB;
+    Left := ColLines.Left;
+    Top := RowLines.Top + RowLines.Height+ 3;
+    Width := 120;
+    Caption := 'Selección multiple';
+  end;
+
   GridColor := TPanel.Create(Self);
   With GridColor do
   Begin
@@ -500,7 +511,7 @@ Begin
   inherited Destroy;
 end;
 
-Procedure THMEditGrid.Inicializar;
+Procedure THMEditGrid.Inicializar(SelectColumn: Integer = -1);
 Var
   C: Integer;
   Columna: TColumn;
@@ -529,7 +540,10 @@ Begin
 
   if Lista.Items.Count > 0 then
   Begin
-    Lista.ItemIndex := Grid.SelectedIndex;
+    if SelectColumn > -1 then
+      Lista.ItemIndex := SelectColumn
+    else
+      Lista.ItemIndex := Grid.SelectedIndex;
     ListaClick;
   end;
 
@@ -538,6 +552,7 @@ Begin
   Indicador.Checked := dgIndicator in Grid.Options;
   ColLines.Checked := dgColLines in Grid.Options;
   RowLines.Checked := dgRowLines in Grid.Options;
+  MultySelect.Checked := dgMultiSelect in Grid.Options;
 end;
 
 Procedure THMEditGrid.Asignar;
@@ -559,14 +574,16 @@ Begin
   AgregarQuitar(Indicador, dgIndicator);
   AgregarQuitar(ColLines, dgColLines);
   AgregarQuitar(RowLines, dgRowLines);
+  AgregarQuitar(MultySelect, dgMultiSelect);
   Grid.Options := GridOptions;
 end;
 
-Function EditGrid(Const AGrid: TDBGrid): Boolean;
+Function EditGrid(const AGrid: TDBGrid;
+  const ColumnIndex: Integer = -1): Boolean;
 Begin
   With THMEditGrid.Crear(AGrid) do
   Try
-    Inicializar;
+    Inicializar(ColumnIndex);
     Result := ShowModal = mrOK;
     if Result then Asignar;
   Finally

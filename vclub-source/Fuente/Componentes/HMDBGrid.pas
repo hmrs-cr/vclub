@@ -21,7 +21,7 @@ unit HMDBGrid;
 // Esta es una nueva DBGrid con un mejor soporte para la rueda del ratón
 // y otras pequeñas mejoras.
 
-{ $Id: HMDBGrid.pas,v 1.1.2.2 2005/05/09 21:38:31 hm Exp $ }
+{ $Id: HMDBGrid.pas,v 1.3 2007/07/13 20:34:06 ranametal Exp $ }
 
 interface
 
@@ -42,6 +42,7 @@ type
     function DoMouseWheelUp(Shift: TShiftState;
        MousePos: TPoint): Boolean; override;
     function SelectCell(ACol, ARow: Longint): Boolean;  override;
+    procedure DblClick; override;
   public
     constructor Create(AOwner: TComponent); override;
     procedure DoPageUp;
@@ -55,6 +56,8 @@ type
 
 Procedure Register;
 implementation
+uses
+  EditGrd;
 
 procedure Register;
 begin
@@ -69,18 +72,39 @@ Begin
 end;
 
 
+procedure THMDBGrid.DblClick;
+var
+  Cell: TGridCoord;
+begin
+  Cell := GetDataCellUnderMouse;
+  if (Cell.Y = -1) then
+    EditGrid(Self, Cell.X)
+  else
+    inherited DblClick;
+end;
+
 Function THMDBGrid.DoMouseWheelDown(Shift: TShiftState; MousePos: TPoint): Boolean;
+var
+  Key: Word;
 Begin
   Result := True;
   if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
-    DataLink.DataSet.Next;
+  begin
+    Key := VK_DOWN;
+    KeyDown(Key, []);
+  end;
 end;
 
 Function THMDBGrid.DoMouseWheelUp(Shift: TShiftState; MousePos: TPoint): Boolean;
+var
+  Key: Word;
 Begin
   Result := True;
   if Assigned(DataLink.DataSet) and (DataLink.DataSet.Active) then
-    DataLink.DataSet.Prior;
+  begin
+    Key := VK_UP;
+    KeyDown(Key, []);
+  end;
 end;
 
 

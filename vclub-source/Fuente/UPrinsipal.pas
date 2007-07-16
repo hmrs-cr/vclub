@@ -73,7 +73,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.4 2006/08/28 20:50:40 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.5 2007/06/05 20:08:23 ranametal Exp $ }
 
 interface
 
@@ -84,8 +84,9 @@ uses
   HMUtils, ComCtrls, ToolWin, ExtCtrls, DBCtrls, ImgList, StdCtrls,
   UClientesVistaRegilla, UClientesVistaForm, UPeliculasVistaRegilla,
   UPeliculasVistaForm, EditGrd, Menus, DBGrids, Grids, Db, DBTables,
-  JPEG, ActnList,{$IFDEF VCLUB_USE_SYNEDIT}SynEditHighlighter, SynEdit,{$ENDIF}
-  Buttons, HMDBGrid, UIStateForm, VClubConsts;
+  ActnList, HMDBGrid,
+  JPEG, {$IFDEF VCLUB_USE_SYNEDIT}SynEditHighlighter, SynEdit,{$ENDIF}
+  Buttons,  UIStateForm, VClubConsts;
 
 type
   TVista = (vNinguna, vForm, vGrid);
@@ -1064,6 +1065,9 @@ begin
 
   // Se cargan las configuraciones de las DBGrids
   LoadGridFromReg(AlquiladasGrd);
+  LoadGridFromReg(PeliculasGrd);
+  LoadGridFromReg(ClientesGrd);
+
 
   // Esta maniobra es para arreglar los errores de ortografia.
   SpellFixed := Reg.ReadBool(SGrids + '|' +' SpellFixed', False);
@@ -1157,6 +1161,8 @@ procedure TVC2MainForm.FormDestroy(Sender: TObject);
 
 begin
   SalvarOpciones;
+  SaveGridToReg(PeliculasGrd);
+  SaveGridToReg(ClientesGrd);
   SaveGridToReg(MorososGrd);
   SaveGridToReg(AlquiladasGrd);
   SaveGridToReg(IngresosGrd);
@@ -3041,6 +3047,7 @@ begin
       Modulo.qryAlquiladasClientes.DisableControls;
       try
         for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+        if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
         begin
           Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
           Modulo.qryAlquiladasClientes.Edit;
@@ -3048,7 +3055,8 @@ begin
           Modulo.qryAlquiladasClientes.Post;
         end;
       finally
-        Modulo.qryAlquiladasClientes.GotoBookmark(Current);
+        if Modulo.qryAlquiladasClientes.BookmarkValid(Current) then
+          Modulo.qryAlquiladasClientes.GotoBookmark(Current);
         Modulo.qryAlquiladasClientes.EnableControls;
       end;
     end else
