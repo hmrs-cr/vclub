@@ -67,12 +67,6 @@ object Modulo: TModulo
       DisplayLabel = 'Fecha de nacimiento'
       FieldName = 'Nacimiento'
     end
-    object tblClientesFoto: TStringField
-      FieldKind = fkCalculated
-      FieldName = 'Foto'
-      Size = 255
-      Calculated = True
-    end
     object tblClientesAltamenteMoroso: TBooleanField
       DisplayLabel = 'Altamente Moroso'
       FieldName = 'AltamenteMoroso'
@@ -88,6 +82,12 @@ object Modulo: TModulo
     object tblClientesNotas: TMemoField
       FieldName = 'Notas'
       BlobType = ftMemo
+    end
+    object tblClientesFoto: TStringField
+      FieldKind = fkCalculated
+      FieldName = 'Foto'
+      Size = 255
+      Calculated = True
     end
   end
   object dsClientes: TDataSource

@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.22 2007/07/13 21:50:31 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.24 2007/07/17 19:03:54 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -231,7 +231,7 @@ type
     procedure AbrirTabla(const Tabla: TZTable; AbortIfNoOpen: Boolean = True);
     function DSGuardarCambios(DS: TDataSet): Boolean;
     procedure CopiarRegistros(Const Tabla: TDataSet; Const Dir: String;
-      Log: Boolean = True; CallBackProc: TProcedure = nil);
+      CallBackProc: TProcedure = nil);
     procedure RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
       AMode: TRestoreMode = rmAppend);
     procedure AgregarALlaVistas;
@@ -987,7 +987,7 @@ begin
       ForceDirectories(AutoBackUpDir);
       
     UpdEstatus(Format(SRespaldando, [Tabla.TableName]));
-    CopiarRegistros(Tabla, AutoBackUpDir, True, UpdateAutoBackupProgress);
+    CopiarRegistros(Tabla, AutoBackUpDir, UpdateAutoBackupProgress);
 
     if not NotUpdateRegistryBackupInfo then
     begin
@@ -1099,7 +1099,7 @@ begin
 end;
 
 procedure TModulo.CopiarRegistros(Const Tabla: TDataSet; Const Dir: String;
-  Log: Boolean = True; CallBackProc: TProcedure = nil);
+  CallBackProc: TProcedure = nil);
 var
   Bookmark: TBookmark;
   FileStream: TFileStream;
@@ -1107,14 +1107,58 @@ var
   C: Integer;
   SQLStatament, ColumnNames,
   ColumnValues: string;
+  TableName: string;
+
+const
+  ColDelim = ', ';
 
   procedure WriteToFile(const S: string);
   begin
     FileStream.Write(PChar(S)^, Length(S));
   end;
 
-var
-  TableName: string;
+
+  procedure TrimLastColDelim(var S: string);
+
+    function HaveLastColDelim: Boolean;
+    var
+      Last: PChar;
+    begin
+      Result := False;
+      if Length(S) >= Length(ColDelim) then
+      begin
+        Last := AnsiLastChar(S) - Length(ColDelim) + 1;
+        Result := Last = ColDelim;
+      end;
+    end;
+
+  begin
+    if HaveLastColDelim then
+      SetLength(S, Length(S) - Length(ColDelim)); 
+  end;
+
+  function GetHeader: string;
+  var
+    Serv, DBase, User, Table: string;
+    ZTable: TZTable;
+  begin
+    Serv := '';
+    DBase := '';
+    User := '';
+    Table := Tabla.Name;
+    if Tabla is TZTable then
+    begin
+      ZTable := TZTable(Tabla);
+      Serv := ZTable.Connection.HostName;
+      DBase := ZTable.Connection.Database;
+      User := ZTable.Connection.User;
+      Table := ZTable.TableName; 
+    end;
+    Result := Format(sBackupHeader, [NombreProd, Version,
+      Serv, DBase, Table, User, Tabla.RecordCount,
+      Date2SQLDate(Now), Time2SQLTime(Now)]);
+  end;
+
 begin
   if MismoDir(DatabaseDirectory, Dir) then
     DataBaseError(SMismoDir);
@@ -1134,15 +1178,16 @@ begin
       FileStream := TFileStream.Create(IncludeTrailingPathDelimiter(Dir) +
         ChangeFileExt(TableName, sVClubSQLExt), fmCreate);
       try
-        //WriteToFile('');
+        WriteToFile(GetHeader);
         ColumnNames := '';
         for C := 0 to Tabla.FieldCount - 1 do
         if Tabla.Fields[C].FieldKind = fkData then
         begin
           ColumnNames := ColumnNames + Tabla.Fields[C].FieldName;
           if C < Tabla.FieldCount - 1 then
-            ColumnNames := ColumnNames + ', ';
+            ColumnNames := ColumnNames + ColDelim;
         end;
+        TrimLastColDelim(ColumnNames);
 
         WriteToFile(sSQLBeginTransaction + sLineBreak);
         Tabla.First;
@@ -1175,9 +1220,10 @@ begin
                   [StringReplace(Field.AsString, '''', '''''', [rfReplaceAll])]);
               end;
               if C <> Tabla.FieldCount - 1 then
-                ColumnValues := ColumnValues + ', ';
+                ColumnValues := ColumnValues + ColDelim;
             end;
           end;
+          TrimLastColDelim(ColumnValues);
           SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
             [TableName, ColumnNames, ColumnValues]) + sLineBreak;
           if Assigned(CallBackProc) then
@@ -1194,20 +1240,6 @@ begin
     finally
       Tabla.FreeBookmark(Bookmark);
     end;
-
-    if Log then
-      with TStringList.Create do
-      try
-        with Tabla do
-        Begin
-          Text := Format(STablaCopiada, [TableName, DatabaseDirectory,
-            FormatDateTime(LongDateFormat, Date), TimeToStr(SysUtils.Time), RecordCount]);
-        end;
-        SaveToFile(IncludeTrailingPathDelimiter(Dir) +
-          ChangeFileExt(TableName, '.txt'));
-      finally
-        Free;
-      end;
   end;
 end;
 

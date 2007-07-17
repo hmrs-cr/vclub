@@ -20,13 +20,23 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.15 2007/07/13 20:34:06 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.17 2007/07/17 19:03:56 ranametal Exp $ }
 
 interface
 
 {$I Config.inc}
 
 resourcestring
+
+   sBackupHeader =
+    '-- %s %s Copia de respaldo' + sLineBreak +
+    '-- Servidor: %s' + sLineBreak +
+    '-- Base de datos: %s' + sLineBreak +
+    '-- Tabla: %s' + sLineBreak +
+    '-- Usuario: %s' + sLineBreak +
+    '-- Registros: %d' + sLineBreak +
+    '-- Fecha: %s' + sLineBreak +
+    '-- Hora: %s' + sLineBreak;
 
   sMySQLGoneAway = 'La conexión con es servidor de Base se Datos MySQL se a ' +
     'perdido. Por favor revise que el servidor MySQL se encuentre ejecutándose ' +
@@ -197,9 +207,9 @@ resourcestring
   SBorrarImagen = '¿Está seguro que desea borrar la imágen?';
   SCargandoSQL = 'Cargando consulta...';
 
-  STablaCopiada = 'Se realizó una copia de seguridad de la tabla "%s" ubicada ' +
+  {STablaCopiada = 'Se realizó una copia de seguridad de la tabla "%s" ubicada ' +
                   'en el directorio "%s", el día %s a las %s.'+ sLineBreak +
-                  'Como resultado se copiaron %d registros desde la tabla original.';
+                  'Como resultado se copiaron %d registros desde la tabla original.';}
 
 
   SExecSQL = 'Está apunto de ejecutar un script de SQL que alterará los datos ' +

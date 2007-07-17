@@ -20,7 +20,7 @@ unit UCopia;
 
 { Manejo de copias de seguridad de la base de datos, así como también restauración de datos }
 
-{ $Id: UCopia.pas,v 1.6 2007/07/04 20:52:31 ranametal Exp $ }
+{ $Id: UCopia.pas,v 1.8 2007/07/10 19:07:10 ranametal Exp $ }
 
 
 interface
@@ -261,7 +261,7 @@ Function TCopiaFrm.Copiar(const Dir: String; Log, CopiarConta: Boolean): Boolean
       Tabla.MasterSource := nil;
       if not Tabla.Active then
         Tabla.Open;
-      Modulo.CopiarRegistros(Tabla, Dir, Log, UpdateProgress);
+      Modulo.CopiarRegistros(Tabla, Dir, UpdateProgress);
     finally
       Tabla.Filtered := SaveFiltered;
       Tabla.MasterSource := SaveMasterSource;

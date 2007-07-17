@@ -131,6 +131,7 @@ object ClientesAdicionalFrm: TClientesAdicionalFrm
         'usted. Esto har'#225' que el nombre del cliente se despliegue en colo' +
         'r rojo. Use el campo de notas para especificar que es lo que el ' +
         'cliente debe o tiene pendiente.'
+      WordWrap = True
     end
     object DBCheckBox1: TDBCheckBox
       Left = 16

@@ -2,7 +2,7 @@ object ConsultaSQLFrm: TConsultaSQLFrm
   Left = 0
   Top = 0
   Width = 443
-  Height = 270
+  Height = 277
   Align = alClient
   TabOrder = 0
   object Splitter3: TSplitter
@@ -19,7 +19,7 @@ object ConsultaSQLFrm: TConsultaSQLFrm
     Left = 0
     Top = 31
     Width = 443
-    Height = 239
+    Height = 246
     Align = alClient
     Alignment = taCenter
     Font.Charset = DEFAULT_CHARSET
@@ -28,6 +28,7 @@ object ConsultaSQLFrm: TConsultaSQLFrm
     Font.Name = 'MS Sans Serif'
     Font.Style = [fsBold]
     ParentFont = False
+    WordWrap = True
   end
   object ConsultaHerBar: TToolBar
     Left = 0
@@ -101,7 +102,7 @@ object ConsultaSQLFrm: TConsultaSQLFrm
     Left = 0
     Top = 31
     Width = 443
-    Height = 239
+    Height = 246
     Hint = 'Resultado de la consulta|'
     Align = alClient
     DataSource = dsConsulta
