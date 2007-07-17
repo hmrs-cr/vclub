@@ -35,8 +35,8 @@ object VC2MainForm: TVC2MainForm
     Left = 0
     Top = 2
     Width = 792
-    Height = 497
-    ActivePage = ClientesSec
+    Height = 489
+    ActivePage = InformacionSec
     Align = alClient
     HotTrack = True
     Images = Imagenes
@@ -55,7 +55,7 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 301
+        Top = 293
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -144,7 +144,6 @@ object VC2MainForm: TVC2MainForm
           Hint = 'Orden|Escoja como quiere ordenar la lista para la b'#250'squeda'
           Style = csDropDownList
           ItemHeight = 13
-          Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -192,7 +191,7 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 305
+        Top = 297
         Width = 784
         Height = 160
         Align = alBottom
@@ -389,7 +388,7 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Pel'#237'c&ulas'
       object Splitter2: TSplitter
         Left = 0
-        Top = 301
+        Top = 293
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -477,8 +476,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
-          Sorted = True
+          ItemHeight = 13
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -504,10 +502,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -525,7 +523,7 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 305
+        Top = 297
         Width = 784
         Height = 160
         Align = alBottom
@@ -636,7 +634,7 @@ object VC2MainForm: TVC2MainForm
         Left = 0
         Top = 0
         Width = 784
-        Height = 465
+        Height = 457
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -656,7 +654,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 409
+            Height = 401
             Hint = 
               'Morosos|Los clientes en esta lista no han devuelto una o varias ' +
               'pel'#237'culas a tiempo'
@@ -743,7 +741,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 69
-              Height = 13
+              Height = 22
               Caption = 'Buscar carnet:'
             end
             object BuscarMorosoEdt: TEdit
@@ -953,7 +951,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 12
-              Height = 13
+              Height = 22
               Caption = ' a '
             end
             object AlquiladasFecha2: TDateTimePicker
@@ -1015,7 +1013,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 409
+            Height = 401
             Align = alClient
             DataSource = Modulo.dsAlquiladas
             Font.Charset = DEFAULT_CHARSET
@@ -1132,7 +1130,7 @@ object VC2MainForm: TVC2MainForm
               Left = 282
               Top = 0
               Width = 12
-              Height = 13
+              Height = 22
               Caption = ' a '
             end
             object ContaFecha2: TDateTimePicker
@@ -1192,7 +1190,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 378
+            Height = 373
             Align = alClient
             DataSource = Modulo.dsConta
             Font.Charset = DEFAULT_CHARSET
@@ -1252,7 +1250,7 @@ object VC2MainForm: TVC2MainForm
           end
           object Panel1: TPanel
             Left = 0
-            Top = 406
+            Top = 401
             Width = 776
             Height = 28
             Align = alBottom
@@ -1262,8 +1260,8 @@ object VC2MainForm: TVC2MainForm
             object IngresosLbl: TLabel
               Left = 3
               Top = 3
-              Width = 5
-              Height = 13
+              Width = 770
+              Height = 22
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -1279,7 +1277,7 @@ object VC2MainForm: TVC2MainForm
   end
   object EstadoBar: TStatusBar
     Left = 0
-    Top = 499
+    Top = 491
     Width = 792
     Height = 19
     Hint = 

@@ -1,10 +1,10 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 278
-  Top = 141
-  Height = 544
-  Width = 711
+  Left = 87
+  Top = 31
+  Height = 680
+  Width = 904
   object tblClientes: TZTable
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
@@ -24,39 +24,46 @@ object Modulo: TModulo
     TableName = 'Clientes'
     Properties.Strings = (
       'KeyFields=Carned')
-    Left = 28
-    Top = 72
+    Left = 132
+    Top = 80
     object tblClientesCarned: TStringField
+      Tag = 1
       DisplayLabel = 'Carnet'
       FieldName = 'Carned'
       OnChange = tblClientesCarnedChange
       Size = 16
     end
     object tblClientesNombre: TStringField
+      Tag = 1
       FieldName = 'Nombre'
       Size = 64
     end
     object tblClientesDireccion: TStringField
+      Tag = 1
       DisplayLabel = 'Direcci'#243'n'
       FieldName = 'Direccion'
       Size = 128
     end
     object tblClientesTelefono: TStringField
+      Tag = 1
       DisplayLabel = 'Tel'#233'fono'
       FieldName = 'Telefono'
       Size = 64
     end
     object tblClientesCedula: TStringField
+      Tag = 1
       DisplayLabel = 'N'#250'mero de identificaci'#243'n'
       FieldName = 'Cedula'
       Size = 32
     end
     object tblClientesEMail: TStringField
+      Tag = 1
       DisplayLabel = 'E-Mail'
       FieldName = 'EMail'
       Size = 64
     end
     object tblClientesNacimiento: TDateField
+      Tag = 1
       DisplayLabel = 'Fecha de nacimiento'
       FieldName = 'Nacimiento'
     end
@@ -65,10 +72,6 @@ object Modulo: TModulo
       FieldName = 'Foto'
       Size = 255
       Calculated = True
-    end
-    object tblClientesNotas: TMemoField
-      FieldName = 'Notas'
-      BlobType = ftMemo
     end
     object tblClientesAltamenteMoroso: TBooleanField
       DisplayLabel = 'Altamente Moroso'
@@ -82,11 +85,15 @@ object Modulo: TModulo
       DisplayLabel = '-'
       FieldName = 'AnuladasCount'
     end
+    object tblClientesNotas: TMemoField
+      FieldName = 'Notas'
+      BlobType = ftMemo
+    end
   end
   object dsClientes: TDataSource
     DataSet = tblClientes
-    Left = 84
-    Top = 72
+    Left = 188
+    Top = 80
   end
   object tblPeliculas: TZTable
     Connection = DBConnection
@@ -106,49 +113,40 @@ object Modulo: TModulo
     TableName = 'Peliculas'
     Properties.Strings = (
       'KeyFields=Codigo')
-    Left = 312
+    Left = 592
     Top = 72
     object tblPeliculasCodigo: TStringField
+      Tag = 1
       DisplayLabel = 'C'#243'digo'
       FieldName = 'Codigo'
       OnChange = tblPeliculasCodigoChange
       Size = 16
     end
     object tblPeliculasTitulo: TStringField
+      Tag = 1
       DisplayLabel = 'T'#237'tulo'
       FieldName = 'Titulo'
       Size = 64
     end
     object tblPeliculasGenero: TStringField
+      Tag = 1
       FieldName = 'Genero'
       Size = 16
     end
     object tblPeliculasFormato: TStringField
+      Tag = 1
       FieldName = 'Formato'
       Size = 8
-    end
-    object tblPeliculasPrecio: TFloatField
-      FieldName = 'Precio'
-      currency = True
     end
     object tblPeliculasDuracion: TStringField
       DisplayLabel = 'Duraci'#243'n'
       FieldName = 'Duracion'
       Size = 8
     end
-    object tblPeliculasAno: TStringField
-      DisplayLabel = 'A'#241'o'
-      FieldName = 'Ano'
-      Size = 8
-    end
-    object tblPeliculasActorPrincipal: TStringField
-      DisplayLabel = 'Actor principal'
-      FieldName = 'Actor'
-      Size = 32
-    end
-    object tblPeliculasDirector: TStringField
-      FieldName = 'Director'
-      Size = 32
+    object tblPeliculasPrecio: TFloatField
+      Tag = 1
+      FieldName = 'Precio'
+      currency = True
     end
     object tblPeliculasCopias: TSmallintField
       FieldName = 'Copias'
@@ -157,21 +155,38 @@ object Modulo: TModulo
     object tblPeliculasDisponible: TSmallintField
       FieldName = 'Disponible'
     end
-    object tblPeliculasFoto: TStringField
-      FieldKind = fkCalculated
-      FieldName = 'Foto'
-      Size = 255
-      Calculated = True
+    object tblPeliculasAno: TStringField
+      Tag = 1
+      DisplayLabel = 'A'#241'o'
+      FieldName = 'Ano'
+      Size = 8
+    end
+    object tblPeliculasActorPrincipal: TStringField
+      Tag = 1
+      DisplayLabel = 'Actor principal'
+      FieldName = 'Actor'
+      Size = 32
+    end
+    object tblPeliculasDirector: TStringField
+      Tag = 1
+      FieldName = 'Director'
+      Size = 32
     end
     object tblPeliculasNotas: TMemoField
       FieldName = 'Notas'
       BlobType = ftMemo
       Size = 1
     end
+    object tblPeliculasFoto: TStringField
+      FieldKind = fkCalculated
+      FieldName = 'Foto'
+      Size = 255
+      Calculated = True
+    end
   end
   object dsPeliculas: TDataSource
     DataSet = tblPeliculas
-    Left = 368
+    Left = 656
     Top = 72
   end
   object tblAlquiladas: TZTable
@@ -180,81 +195,13 @@ object Modulo: TModulo
     BeforeOpen = DataSetBeforeOpen
     BeforeClose = MantenerTabla
     TableName = 'Alquiladas'
-    Left = 176
-    Top = 160
-    object tblAlquiladasId: TStringField
-      FieldName = 'Id'
-      Size = 32
-    end
-    object tblAlquiladasClienteId: TStringField
-      DisplayLabel = 'Carnet'
-      FieldName = 'ClienteId'
-      Size = 16
-    end
-    object tblAlquiladasPeliculaId: TStringField
-      FieldName = 'PeliculaId'
-      Size = 16
-    end
-    object tblAlquiladasDevolucion: TDateField
-      FieldName = 'Devolucion'
-    end
-    object tblAlquiladasPagada: TBooleanField
-      FieldName = 'Pagada'
-    end
-    object tblAlquiladasPrecio: TFloatField
-      FieldName = 'Precio'
-      currency = True
-    end
-    object tblAlquiladasCliente: TStringField
-      FieldKind = fkLookup
-      FieldName = 'Cliente'
-      LookupDataSet = tblClientes
-      LookupKeyFields = 'Carned'
-      LookupResultField = 'Nombre'
-      KeyFields = 'ClienteId'
-      Size = 64
-      Lookup = True
-    end
-    object tblAlquiladasPelicula: TStringField
-      FieldKind = fkLookup
-      FieldName = 'Pelicula'
-      LookupDataSet = tblPeliculas
-      LookupKeyFields = 'Codigo'
-      LookupResultField = 'Titulo'
-      KeyFields = 'PeliculaId'
-      Size = 64
-      Lookup = True
-    end
-    object tblAlquiladasMultaCancelada: TBooleanField
-      FieldName = 'MultaCancelada'
-    end
-    object tblAlquiladasDeudaId: TIntegerField
-      FieldName = 'DeudaId'
-    end
-    object tblAlquiladasContaId: TIntegerField
-      FieldName = 'ContaId'
-    end
-    object tblAlquiladasCortesia: TBooleanField
-      FieldName = 'Cortesia'
-    end
-    object tblAlquiladasFecha: TDateTimeField
-      FieldName = 'Fecha'
-    end
-    object tblAlquiladasSelected: TBooleanField
-      FieldName = 'Selected'
-    end
-    object tblAlquiladasMultaSelected: TBooleanField
-      FieldName = 'MultaSelected'
-    end
-    object tblAlquiladasContaIds: TMemoField
-      FieldName = 'ContaIds'
-      BlobType = ftMemo
-    end
+    Left = 368
+    Top = 272
   end
   object dsAlquiladas: TDataSource
     DataSet = qryAlquiladas
-    Left = 240
-    Top = 160
+    Left = 400
+    Top = 328
   end
   object tblConta: TZTable
     Connection = DBConnection
@@ -262,46 +209,13 @@ object Modulo: TModulo
     BeforeClose = MantenerTabla
     Filtered = True
     TableName = 'Conta'
-    Left = 176
-    Top = 264
-    object tblContaHora: TTimeField
-      FieldName = 'Hora'
-    end
-    object tblContaFecha: TDateField
-      FieldName = 'Fecha'
-    end
-    object tblContaCarnedCliente: TStringField
-      DisplayLabel = 'Carnet'
-      FieldName = 'CarnedCliente'
-      Size = 16
-    end
-    object tblContaCliente: TStringField
-      FieldKind = fkLookup
-      FieldName = 'Cliente'
-      LookupDataSet = tblClientes
-      LookupKeyFields = 'Carned'
-      LookupResultField = 'Nombre'
-      KeyFields = 'CarnedCliente'
-      Size = 64
-      Lookup = True
-    end
-    object tblContaIngreso: TFloatField
-      FieldName = 'Ingreso'
-      currency = True
-    end
-    object tblContaConsepto: TStringField
-      DisplayLabel = 'Concepto'
-      FieldName = 'Consepto'
-      Size = 48
-    end
-    object tblContaId: TIntegerField
-      FieldName = 'Id'
-    end
+    Left = 368
+    Top = 160
   end
   object dsMorosos: TDataSource
     DataSet = qryMorosos
-    Left = 240
-    Top = 208
+    Left = 184
+    Top = 399
   end
   object qryMorosos: TZQuery
     Connection = DBConnection
@@ -317,8 +231,8 @@ object Modulo: TModulo
     Params = <>
     Properties.Strings = (
       'KeyFields=ClienteId')
-    Left = 176
-    Top = 208
+    Left = 120
+    Top = 400
     object qryMorososClienteId: TStringField
       FieldName = 'ClienteId'
       Size = 16
@@ -330,8 +244,8 @@ object Modulo: TModulo
   end
   object dsConta: TDataSource
     DataSet = qryConta
-    Left = 240
-    Top = 264
+    Left = 392
+    Top = 208
   end
   object tblAutoriza: TZTable
     Connection = DBConnection
@@ -342,13 +256,13 @@ object Modulo: TModulo
     TableName = 'Autoriza'
     MasterFields = 'Carned'
     MasterSource = dsClientes
-    Left = 17
-    Top = 147
+    Left = 161
+    Top = 163
   end
   object dsAutoriza: TDataSource
     DataSet = qryAutoriza
-    Left = 106
-    Top = 147
+    Left = 185
+    Top = 216
   end
   object tblVistas: TZTable
     Connection = DBConnection
@@ -357,8 +271,8 @@ object Modulo: TModulo
     AfterPost = GuardarCambios
     AfterDelete = GuardarCambios
     TableName = 'Vistas'
-    Left = 208
-    Top = 392
+    Left = 104
+    Top = 592
   end
   object qryAlquiladasClientes: TZQuery
     Connection = DBConnection
@@ -380,8 +294,8 @@ object Modulo: TModulo
       end>
     DataSource = dsClientes
     IndexFieldNames = 'Fecha Asc'
-    Left = 56
-    Top = 208
+    Left = 96
+    Top = 304
     ParamData = <
       item
         DataType = ftUnknown
@@ -470,8 +384,8 @@ object Modulo: TModulo
       end>
     DataSource = dsPeliculas
     IndexFieldNames = 'Fecha Asc'
-    Left = 344
-    Top = 208
+    Left = 571
+    Top = 145
     ParamData = <
       item
         DataType = ftUnknown
@@ -522,46 +436,21 @@ object Modulo: TModulo
   end
   object dsAlquiladasPeliculas: TDataSource
     DataSet = qryAlquiladasPeliculas
-    Left = 344
-    Top = 264
+    Left = 681
+    Top = 144
   end
   object dsAlquiladasClientes: TDataSource
     DataSet = qryAlquiladasClientes
-    Left = 56
-    Top = 264
+    Left = 207
+    Top = 304
   end
   object tblDeudas: TZTable
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
     BeforeClose = MantenerTabla
     TableName = 'Deudas'
-    Left = 56
-    Top = 328
-    object tblDeudasFecha: TDateField
-      FieldName = 'Fecha'
-    end
-    object tblDeudasHora: TTimeField
-      FieldName = 'Hora'
-    end
-    object tblDeudasClienteId: TStringField
-      DisplayLabel = 'Carnet'
-      FieldName = 'ClienteId'
-      Size = 16
-    end
-    object tblDeudasMonto: TFloatField
-      FieldName = 'Monto'
-    end
-    object tblDeudasConsepto: TStringField
-      DisplayLabel = 'Concepto'
-      FieldName = 'Consepto'
-      Size = 48
-    end
-    object tblDeudasSelected: TBooleanField
-      FieldName = 'Selected'
-    end
-    object tblDeudasId: TIntegerField
-      FieldName = 'Id'
-    end
+    Left = 144
+    Top = 480
   end
   object qryDeudosos: TZQuery
     Connection = DBConnection
@@ -573,8 +462,8 @@ object Modulo: TModulo
     Params = <>
     Properties.Strings = (
       'KeyFields=ClienteId')
-    Left = 24
-    Top = 384
+    Left = 104
+    Top = 536
     object qryDeudososClienteId: TStringField
       FieldName = 'ClienteId'
       Origin = '"Deudas".ClienteId'
@@ -597,8 +486,8 @@ object Modulo: TModulo
   end
   object dsDeudosos: TDataSource
     DataSet = qryDeudosos
-    Left = 88
-    Top = 384
+    Left = 176
+    Top = 536
   end
   object qryAutoriza: TZQuery
     Connection = DBConnection
@@ -621,8 +510,8 @@ object Modulo: TModulo
         Size = 17
       end>
     DataSource = dsClientes
-    Left = 64
-    Top = 128
+    Left = 128
+    Top = 216
     ParamData = <
       item
         DataType = ftString
@@ -671,8 +560,8 @@ object Modulo: TModulo
     AfterDelete = GuardarCambios
     OnPostError = tblFormatosPostError
     TableName = 'Formatos'
-    Left = 344
-    Top = 336
+    Left = 592
+    Top = 224
     object tblFormatosFormato: TStringField
       FieldName = 'Formato'
       Size = 16
@@ -684,8 +573,8 @@ object Modulo: TModulo
   end
   object dsFormatos: TDataSource
     DataSet = tblFormatos
-    Left = 400
-    Top = 336
+    Left = 648
+    Top = 224
   end
   object DBConnection: TZConnection
     Protocol = 'mysql-5'
@@ -697,16 +586,8 @@ object Modulo: TModulo
       'timeout=-1')
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
-    Left = 200
-    Top = 32
-  end
-  object SQLProcessor: TZSQLProcessor
-    Params = <>
-    Connection = DBConnection
-    Delimiter = ';'
-    OnError = SQLProcessorError
-    Left = 544
-    Top = 48
+    Left = 368
+    Top = 8
   end
   object qryConta: TZReadOnlyQuery
     Connection = DBConnection
@@ -716,8 +597,8 @@ object Modulo: TModulo
     Params = <>
     Properties.Strings = (
       'KeyFields=Id')
-    Left = 176
-    Top = 320
+    Left = 344
+    Top = 208
     object qryContaId: TIntegerField
       FieldName = 'Id'
     end
@@ -759,8 +640,8 @@ object Modulo: TModulo
     Params = <>
     Properties.Strings = (
       'KeyFields=PeliculaId,ClienteId')
-    Left = 200
-    Top = 120
+    Left = 336
+    Top = 328
     object qryAlquiladasPeliculaId: TStringField
       FieldName = 'PeliculaId'
       Size = 16
@@ -792,5 +673,13 @@ object Modulo: TModulo
       Size = 64
       Lookup = True
     end
+  end
+  object SQLProcessor: TZSQLProcessor
+    Params = <>
+    Connection = DBConnection
+    Delimiter = ';'
+    OnError = SQLProcessorError
+    Left = 368
+    Top = 88
   end
 end

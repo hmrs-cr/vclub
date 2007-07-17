@@ -99,6 +99,7 @@ resourcestring
   STotalIngresos = 'Total de ingresos para el día %s:  %s';
   STotalDeudas = 'Total de deudas pendientes por cobrar: %s';
   STotalIngresosRango = 'Total de ingresos para los dias del %s a %s:  %s';
+  sTotalIngresosAll = 'Total de ingresos: %s';
   SNoCliente = 'Ningún cliente con %s "%s"';
   SNoPelicula = 'Ninguna película con %s "%s"';
   SGuardarQry = '¿Desea guardar los cambios de la consulta actual?';

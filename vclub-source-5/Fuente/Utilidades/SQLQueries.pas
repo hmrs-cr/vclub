@@ -52,9 +52,9 @@ const
   sSQLInsertDeudas = 'INSERT INTO Deudas VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'', ''Y'')';
 
 
-  SSQLTotalIngresosDate = 'SELECT SUM(%s) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
-  sSQLTotalIngresosAll = 'SELECT SUM(%s) as Total FROM Conta';
-  sSQLTotalIngresByCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE (CarnedCliente = "%s")';
+  SSQLTotalIngresosDate = 'SELECT SUM(Ingreso) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
+  sSQLTotalIngresosAll = 'SELECT SUM(Ingreso) as Total FROM Conta';
+  sSQLTotalIngresByCliente = 'SELECT SUM(Ingreso) as Total FROM Conta WHERE (CarnedCliente = "%s")';
   
   sSQLTotalIngresByDateCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE ' +
     '(Fecha BETWEEN "%s" AND "%s") AND (CarnedCliente = "%s")';

@@ -836,16 +836,22 @@ var
 {$ENDIF}
 
  procedure AddFieldListToStringList(DataSet: TDataSet; StringList: TStrings;
-   Limit: Integer = 0);
+   Limit: Integer = 0; OnlyTagged: Boolean = False);
  var
    I: Integer;
   begin
     if (Limit = 0) or (Limit >= DataSet.FieldCount) then
       Limit := DataSet.FieldCount - 1;
     for I := 0 to Limit do
-      if (DataSet.Fields[I].FieldKind = fkData) and
-       (DataSet.Fields[I].DisplayName <> '-') then
-          StringList.AddObject(DataSet.Fields[I].DisplayName, DataSet.Fields[I]);
+      if (DataSet.Fields[I].FieldKind = fkData) and (DataSet.Fields[I].DisplayName <> '-')  then
+      begin
+        if OnlyTagged then
+        begin
+          if (DataSet.Fields[I].Tag = 1) then
+            StringList.AddObject(DataSet.Fields[I].DisplayName, DataSet.Fields[I])
+         end else
+           StringList.AddObject(DataSet.Fields[I].DisplayName, DataSet.Fields[I]);
+      end;
   end;
 
 begin
@@ -864,7 +870,7 @@ begin
   ContaFecha2.Date := ContaFecha1.Date;
 
   PeliculasIndex.Clear;
-  AddFieldListToStringList(Modulo.tblPeliculas, PeliculasIndex.Items, 10);
+  AddFieldListToStringList(Modulo.tblPeliculas, PeliculasIndex.Items, 0, True);
 
   PeliculasCampos.Items.CLear;
   AddFieldListToStringList(Modulo.tblPeliculas, PeliculasCampos.Items);
@@ -873,7 +879,7 @@ begin
   PeliculasCampos.ItemIndex := 0;
 
   ClientesIndex.Clear;
-  AddFieldListToStringList(Modulo.tblClientes, ClientesIndex.Items);
+  AddFieldListToStringList(Modulo.tblClientes, ClientesIndex.Items, 0, True);
 
   ClientesCampos.Clear;
   AddFieldListToStringList(Modulo.tblClientes, ClientesCampos.Items);
@@ -1271,11 +1277,16 @@ begin
       EstadoBar.SimplePanel := True;
       if Modulo.qryConta.Active then
       begin
-        if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
-          EstadoBar.SimpleText := Format(SIngresos,  [FormatDateTime(LongDateFormat, ContaFecha1.Date)])
-        else
-          EstadoBar.SimpleText := Format(SIngresosRango,  [FormatDateTime(LongDateFormat, ContaFecha1.Date),
-            FormatDateTime(LongDateFormat, ContaFecha2.Date)]);
+        if ContaFiltByDateChk.Checked then
+        begin
+          if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
+            EstadoBar.SimpleText := Format(SIngresos,  [FormatDateTime(LongDateFormat, ContaFecha1.Date)])
+          else
+            EstadoBar.SimpleText := Format(SIngresosRango,  [FormatDateTime(LongDateFormat, ContaFecha1.Date),
+              FormatDateTime(LongDateFormat, ContaFecha2.Date)]);
+        end else
+            { TODO: Arreglar aqui: }
+            EstadoBar.SimpleText := STotalIngresosAll;
         EstadoBar.SimpleText := EstadoBar.SimpleText + '.  ' + Format(STotal,
           [Modulo.qryConta.RecordCount]);
       end else
@@ -1709,16 +1720,13 @@ procedure TVC2MainForm.OpenQryIngresos(Sender: TObject);
       BeforeOpen := Modulo.DataSetBeforeOpen;
 
       if ContaFiltByClientChk.Checked and ContaFiltByDateChk.Checked then
-        SQL.Text := Format(sSQLTotalIngresByDateCliente, [Modulo.tblContaIngreso.FieldName,
-          Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
+        SQL.Text := Format(sSQLTotalIngresByDateCliente, [Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
       else if ContaFiltByDateChk.Checked then
-        SQL.Text := Format(SSQLTotalIngresosDate, [Modulo.tblContaIngreso.FieldName,
-          Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date)])
+        SQL.Text := Format(SSQLTotalIngresosDate, [Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date)])
       else if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
-        SQL.Text := Format(sSQLTotalIngresByCliente, [Modulo.tblContaIngreso.FieldName,
-          CarnedClienteEdt.Text])
+        SQL.Text := Format(sSQLTotalIngresByCliente, [CarnedClienteEdt.Text])
       else
-        SQL.Text := Format(SSQLTotalIngresosAll, [Modulo.tblContaIngreso.FieldName]);
+        SQL.Text := SSQLTotalIngresosAll;
       Open;
 
       try
@@ -1754,14 +1762,18 @@ begin
       qryConta.SQL.Text := SSQLIngresosAll;
      qryConta.Open;
      T := TotalIngresos;
-     if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
-      IngresosLbl.Caption := Format(STotalIngresos,
-           [FormatDateTime(LongDateFormat, ContaFecha1.Date),
-                FormatNum(T)])
-    else
-       IngresosLbl.Caption := Format(STotalIngresosRango,
-           [FormatDateTime(LongDateFormat, ContaFecha1.Date),
-              FormatDateTime(LongDateFormat, ContaFecha2.Date), FormatNum(T)]);
+     if ContaFiltByDateChk.Checked then
+     begin
+       if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
+        IngresosLbl.Caption := Format(STotalIngresos,
+             [FormatDateTime(LongDateFormat, ContaFecha1.Date),
+                  FormatNum(T)])
+      else
+         IngresosLbl.Caption := Format(STotalIngresosRango,
+             [FormatDateTime(LongDateFormat, ContaFecha1.Date),
+                FormatDateTime(LongDateFormat, ContaFecha2.Date), FormatNum(T)]);
+     end else
+         IngresosLbl.Caption := Format(sTotalIngresosAll, [FormatNum(T)]);
     ApplicationHint;
   end;
 end;
@@ -2466,7 +2478,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           ContaQuery.Open;
           if ContaQuery.RecordCount > 0 then
           begin
-            Field := ContaQuery.FieldByName(tblContaIngreso.FieldName);
+            Field := ContaQuery.FieldByName('Ingreso');
             NewValue := Field.AsFloat - qryAlquiladasClientesPrecio.Value;
             if NewValue > 0.0 then
             begin
@@ -2511,7 +2523,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           DeudaQuery.Open;
           if DeudaQuery.RecordCount > 0 then
           begin
-            Field := DeudaQuery.FieldByName(tblDeudasMonto.FieldName);
+            Field := DeudaQuery.FieldByName('Monto');
             NewValue := Field.AsFloat - qryAlquiladasClientesPrecio.Value;
             if NewValue > 0.0 then
             begin

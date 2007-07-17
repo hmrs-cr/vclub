@@ -68,23 +68,11 @@ type
     tblPeliculasDirector: TStringField;
     tblPeliculasFoto: TStringField;
     tblPeliculasNotas: TMemoField;
-    tblContaFecha: TDateField;
-    tblContaHora: TTimeField;
-    tblContaCarnedCliente: TStringField;
     qryMorososClienteId: TStringField;
-    tblContaCliente: TStringField;
     tblPeliculasPrecio: TFloatField;
-    tblContaIngreso: TFloatField;
     tblAlquiladas: TZTable;
-    tblAlquiladasId: TStringField;
-    tblAlquiladasClienteId: TStringField;
-    tblAlquiladasPeliculaId: TStringField;
-    tblAlquiladasDevolucion: TDateField;
-    tblAlquiladasPagada: TBooleanField;
-    tblAlquiladasPrecio: TFloatField;
     tblAutoriza: TZTable;
     dsAutoriza: TDataSource;
-    tblContaConsepto: TStringField;
     tblVistas: TZTable;
     qryAlquiladasClientes: TZQuery;
     qryAlquiladasPeliculas: TZQuery;
@@ -104,32 +92,19 @@ type
     qryAlquiladasClientesRetraso: TIntegerField;
     qryAlquiladasPeliculasCliente: TStringField;
     qryAlquiladasClientesPelicula: TStringField;
-    tblAlquiladasCliente: TStringField;
-    tblAlquiladasPelicula: TStringField;
     qryAlquiladasClientesPagada: TBooleanField;
     tblClientesAltamenteMoroso: TBooleanField;
     tblDeudas: TZTable;
-    tblDeudasFecha: TDateField;
-    tblDeudasHora: TTimeField;
-    tblDeudasClienteId: TStringField;
-    tblDeudasMonto: TFloatField;
-    tblDeudasConsepto: TStringField;
-    tblAlquiladasMultaCancelada: TBooleanField;
     qryAlquiladasClientesMultaCancelada: TBooleanField;
-    tblDeudasSelected: TBooleanField;
     qryDeudosos: TZQuery;
     qryDeudososClienteId: TStringField;
     qryDeudososClienteNombre: TStringField;
     dsDeudosos: TDataSource;
-    tblAlquiladasDeudaId: TIntegerField;
-    tblAlquiladasContaId: TIntegerField;
     qryAlquiladasClientesDeudaId: TIntegerField;
     qryAlquiladasClientesContaId: TIntegerField;
-    tblAlquiladasCortesia: TBooleanField;
     tblClientesCortesiaCount: TSmallintField;
     qryAlquiladasClientesCortesia: TBooleanField;
     tblClientesAnuladasCount: TSmallintField;
-    tblAlquiladasFecha: TDateTimeField;
     qryAlquiladasClientesFecha: TDateTimeField;
     qryAlquiladasPeliculasFecha: TDateTimeField;
     qryAutoriza: TZQuery;
@@ -137,8 +112,6 @@ type
     qryAutorizaNombre: TStringField;
     qryAutorizaCedula: TStringField;
     qryAutorizaRelacion: TStringField;
-    tblDeudasId: TIntegerField;
-    tblContaId: TIntegerField;
     tblFormatos: TZTable;
     dsFormatos: TDataSource;
     tblFormatosMulta: TFloatField;
@@ -146,10 +119,6 @@ type
     qryAutorizaFoto: TStringField;
     qryAlquiladasClientesContaIds: TMemoField;
     DBConnection: TZConnection;
-    SQLProcessor: TZSQLProcessor;
-    tblAlquiladasSelected: TBooleanField;
-    tblAlquiladasMultaSelected: TBooleanField;
-    tblAlquiladasContaIds: TMemoField;
     qryConta: TZReadOnlyQuery;
     qryContaId: TIntegerField;
     qryContaFecha: TDateField;
@@ -166,6 +135,7 @@ type
     qryAlquiladasCliente: TStringField;
     qryMorososNombre: TStringField;
     qryDeudososTotal: TFloatField;
+    SQLProcessor: TZSQLProcessor;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -260,7 +230,7 @@ type
     procedure CambiarNacimientoDeCliente(Const Fecha: TDate);
     procedure AbrirTabla(const Tabla: TZTable; AbortIfNoOpen: Boolean = True);
     function DSGuardarCambios(DS: TDataSet): Boolean;
-    procedure CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
+    procedure CopiarRegistros(Const Tabla: TDataSet; Const Dir: String;
       Log: Boolean = True; CallBackProc: TProcedure = nil);
     procedure RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
       AMode: TRestoreMode = rmAppend);
@@ -1128,7 +1098,7 @@ begin
   SQLProcessor.Script.Clear;
 end;
 
-procedure TModulo.CopiarRegistros(Const Tabla: TZTable; Const Dir: String;
+procedure TModulo.CopiarRegistros(Const Tabla: TDataSet; Const Dir: String;
   Log: Boolean = True; CallBackProc: TProcedure = nil);
 var
   Bookmark: TBookmark;
@@ -1143,6 +1113,8 @@ var
     FileStream.Write(PChar(S)^, Length(S));
   end;
 
+var
+  TableName: string;
 begin
   if MismoDir(DatabaseDirectory, Dir) then
     DataBaseError(SMismoDir);
@@ -1154,8 +1126,13 @@ begin
   begin
     Bookmark := Tabla.GetBookmark;
     try
+      if Tabla is TZTable then
+        TableName := TZTable(Tabla).TableName
+      else
+        TableName := Tabla.Name;
+
       FileStream := TFileStream.Create(IncludeTrailingPathDelimiter(Dir) +
-        ChangeFileExt(Tabla.TableName, sVClubSQLExt), fmCreate);
+        ChangeFileExt(TableName, sVClubSQLExt), fmCreate);
       try
         //WriteToFile('');
         ColumnNames := '';
@@ -1202,7 +1179,7 @@ begin
             end;
           end;
           SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
-            [Tabla.TableName, ColumnNames, ColumnValues]) + sLineBreak;
+            [TableName, ColumnNames, ColumnValues]) + sLineBreak;
           if Assigned(CallBackProc) then
             CallBackProc;
           WriteToFile(SQLStatament);
@@ -1227,7 +1204,7 @@ begin
             FormatDateTime(LongDateFormat, Date), TimeToStr(SysUtils.Time), RecordCount]);
         end;
         SaveToFile(IncludeTrailingPathDelimiter(Dir) +
-          ChangeFileExt(Tabla.TableName, '.txt'));
+          ChangeFileExt(TableName, '.txt'));
       finally
         Free;
       end;
