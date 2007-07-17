@@ -24,7 +24,7 @@ unit HMRegistry;
   VClub a Linux :)
 }
 
-{ $Id: HMRegistry.pas,v 1.2 2007/06/21 00:28:56 ranametal Exp $ }
+{ $Id: HMRegistry.pas,v 1.3 2007/07/05 20:45:46 ranametal Exp $ }
 
 interface
 
@@ -89,7 +89,7 @@ var
 
 function GetIniFileName: string;
 begin
-  {TODO: El archivo ini debe estar en el home del usuario, Esto será solo en Linux ya
+  { El archivo ini debe estar en el home del usuario, Esto será solo en Linux ya
    que en Güindos siempre pero siempre se  debe compilar sin VCLUB_USE_INIFILES}
   Result := ChangeFileExt(ParamStr(0), '.ini');
 end;

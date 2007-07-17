@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.16 2007/07/13 20:34:06 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.18 2007/07/16 19:10:06 ranametal Exp $ }
 
 interface
 
@@ -32,7 +32,7 @@ uses
   UClientesVistaRegilla, UClientesVistaForm, UPeliculasVistaRegilla,
   UPeliculasVistaForm, EditGrd, Menus, DBGrids, Grids, Db, ZDataSet,
   JPEG, ActnList, Buttons, HMDBGrid, VClubConsts, ZAbstractRODataset,
-  ZAbstractDataset;
+  ZAbstractDataset, HMSplashScreen;
 
 type
   TVista = (vNinguna, vForm, vGrid);
@@ -392,6 +392,7 @@ type
     Procedure WMWinIniChange(var Msg: TMessage); message WM_WININICHANGE;
     procedure WMCheckForUpdate(var Msg: TMessage); message HM_CHECK_FOR_UPDATE;
     procedure HMCreateAPF(var Msg: TMessage); message HM_CREATE_APF;
+    procedure HMQuitarSplah(var Msg: TMessage); message HM_QUITARSPLASH;
     Procedure SetTabVisible(Valor: Boolean);
     procedure Bloquear(Contenedor: TWinControl; Bloqueado: Boolean);
     procedure ApplicationException(Sender: TObject; E: Exception);
@@ -1306,6 +1307,12 @@ begin
     Modulo.LockAllFields(False);
   end  else
     Modooperador1.Click;
+  if SplashFrm <> nil then
+  begin
+    SplashFrm.Show;
+    SplashFrm.BringToFront;
+  end;
+  QuitarSplash(Handle);
 end;
 
 function DataSetLocateComboBox(DataSet: TDataSet; ComboBox: TComboBox;
@@ -1592,6 +1599,21 @@ Var
     end;
   end;
 
+  function GetAllTablesRecordCount: Integer;
+  var
+    C: Integer;
+    Table: TZTable;
+  begin
+    Result := 0;
+    for C := 0 to Modulo.ComponentCount - 1 do
+      if Modulo.Components[C] is TZTable then
+      begin
+        Table := TZTable(Modulo.Components[C]);
+        if Assigned(Table.BeforeClose) then
+          Inc(Result, Modulo.GetRecordCount(Table.TableName));
+      end;
+  end;
+
 begin
   DS := nil;
   if PagControl.ActivePage = PeliculasSec then
@@ -1610,7 +1632,20 @@ begin
     Screen.Cursor := crHourGlass;
     Enabled := False;
     Cerrando := True;
-    Modulo.CloseSession;
+    if Modulo.MustDoAutoBackup then
+      Modulo.StartAutoBackupProgressForm(GetAllTablesRecordCount);
+    try
+      try
+        Modulo.CloseSession;
+      except
+        on EAbort do
+          { NADA }
+        else
+          raise;
+      end;
+    finally
+      Modulo.EndAutoBackupProgressForm;
+    end;
     if Modulo.DelOldAutobackups then
     begin
       UpdateStatusSimpleText(SDeletingOldBackups);
@@ -2119,6 +2154,7 @@ begin
       try
         PeliTitles := sLineBreak + sLineBreak;
         for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+         if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
         begin
           Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
           PeliTitles := PeliTitles + '    ' + Modulo.qryAlquiladasClientesPelicula.Value + sLineBreak;
@@ -2535,6 +2571,7 @@ begin
     try
       PeliTitles := sLineBreak + sLineBreak;
       for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+      if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
       begin
         Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
         PeliTitles := PeliTitles + '    ' + Modulo.qryAlquiladasClientesPelicula.Value + sLineBreak;
@@ -2876,6 +2913,7 @@ begin
       Modulo.qryAlquiladasClientes.DisableControls;
       try
         for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
+        if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
         begin
           Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
           Modulo.qryAlquiladasClientes.Edit;
@@ -2883,7 +2921,8 @@ begin
           Modulo.qryAlquiladasClientes.Post;
         end;
       finally
-        Modulo.qryAlquiladasClientes.GotoBookmark(Current);
+        if Modulo.qryAlquiladasClientes.BookmarkValid(Current) then
+          Modulo.qryAlquiladasClientes.GotoBookmark(Current);
         Modulo.qryAlquiladasClientes.EnableControls;
       end;
     end else
@@ -3238,6 +3277,11 @@ procedure TVC2MainForm.Archivo1Click(Sender: TObject);
 begin
   Copiarpida1.Enabled := Modulo.FDBEngineEmbeded;
   Mantenimiento1.Enabled := Modulo.FDBEngineEmbeded;
+end;
+
+procedure TVC2MainForm.HMQuitarSplah(var Msg: TMessage);
+begin
+  QuitarSplash;
 end;
 
 initialization

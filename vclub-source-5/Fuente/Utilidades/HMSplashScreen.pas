@@ -20,16 +20,22 @@ unit HMSplashScreen;
 
 { Splash Screen!!! }
 
-{ $Id: HMSplashScreen.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
+{ $Id: HMSplashScreen.pas,v 1.1 2007/06/20 23:05:38 ranametal Exp $ }
 
 interface
 
 {$I Config.inc}
 
 uses
-  Windows, SysUtils, Classes, Controls, StdCtrls, Graphics, Forms, ExtCtrls;
+  Windows, Messages, SysUtils, Classes, Controls, StdCtrls, Graphics, Forms, ExtCtrls;
 
-procedure QuitarSplash;
+const
+  HM_QUITARSPLASH = WM_USER + 66;
+
+Var
+  SplashFrm: TForm = nil;
+  
+procedure QuitarSplash(const WinHandle: HWND = 0);
 procedure VerSplash(const Imagen: string = '');
 implementation
 uses
@@ -116,10 +122,7 @@ begin
 end;
 
 
-Var
-  SplashFrm: TSplashFrm = nil;
-
-Procedure VerSplash(Const Imagen: String = '');
+procedure VerSplash(Const Imagen: String = '');
 Begin
   if SplashFrm = nil then
     SplashFrm := TSplashFrm.Crear(Imagen);
@@ -128,10 +131,14 @@ Begin
 end;
 
 
-procedure QuitarSplash;
+procedure QuitarSplash(const WinHandle: HWND = 0);
 begin
   if SplashFrm = nil then Exit;
-  FreeAndNil(SplashFrm);
+  if (WinHandle > 0) and IsWindow(WinHandle) then
+  begin
+    PostMessage(WinHandle, HM_QUITARSPLASH, 0, 0)
+  end else
+    FreeAndNil(SplashFrm);
 end;
 
 end.

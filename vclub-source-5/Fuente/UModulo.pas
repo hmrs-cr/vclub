@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.21 2007/07/13 20:34:06 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.22 2007/07/13 21:50:31 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -32,7 +32,7 @@ uses
   Windows, Messages, SysUtils, Classes, Variants,Graphics,
   Controls, Forms, Dialogs, Db, ZDataSet, DBCtrls, DBGrids, HMUtils, ShellAPI,
   ZAbstractRODataset, ZAbstractDataset, ZAbstractTable, ZConnection, ZSQLProcessor,
-  ZDbcIntfs, CreateDB;
+  ZDbcIntfs, CreateDB, UProgressGUI;
 
 type
   TRestoreMode = (rmAppend, rmReplase);
@@ -236,6 +236,7 @@ type
     CliCarnedModified, AutorizaRecordModified: Boolean;
     PeliCodigoOldValue, CliCarnedOldValue, AutorizaOldFotoValue: String;
     FDBEngineEmbeded: Boolean;
+    FAutoBackupProgressForm: TProgresFrm;
 
     constructor CreateNotOpen;
 
@@ -295,6 +296,10 @@ type
     function ImagesPath: string;
 
     procedure RefreshDataSetIfNeeded(DS: TDataSet);
+
+    procedure StartAutoBackupProgressForm(const TotalReg: Integer);
+    procedure UpdateAutoBackupProgressForm;
+    procedure EndAutoBackupProgressForm;
   end;
 
 const
@@ -965,6 +970,11 @@ begin
     tblClientes.Cancel;
 end;
 
+procedure UpdateAutoBackupProgress;
+begin
+  Modulo.UpdateAutoBackupProgressForm;
+end;
+
 procedure TModulo.MantenerTabla(DataSet: TDataSet);
 Var
   Tabla: TZTable;
@@ -1007,7 +1017,7 @@ begin
       ForceDirectories(AutoBackUpDir);
       
     UpdEstatus(Format(SRespaldando, [Tabla.TableName]));
-    CopiarRegistros(Tabla, AutoBackUpDir);
+    CopiarRegistros(Tabla, AutoBackUpDir, True, UpdateAutoBackupProgress);
 
     if not NotUpdateRegistryBackupInfo then
     begin
@@ -1892,6 +1902,27 @@ function TModulo.MustDoAutoBackup: Boolean;
 
 begin
   Result := EsDiaPar and (not Reg.ReadBool(SCopiaDes, DefCopiaDes));
+end;
+
+procedure TModulo.EndAutoBackupProgressForm;
+begin
+    FreeAndNil(FAutoBackupProgressForm);
+end;
+
+procedure TModulo.StartAutoBackupProgressForm(const TotalReg: Integer);
+begin
+  FAutoBackupProgressForm := TProgresFrm.Create(nil);
+  FAutoBackupProgressForm.InitProgress(TotalReg);
+  FAutoBackupProgressForm.Caption := SCopiandoDatos;
+end;
+
+procedure TModulo.UpdateAutoBackupProgressForm;
+begin
+  if FAutoBackupProgressForm = nil then
+    Exit;
+  if FAutoBackupProgressForm.Canceled then
+    ABort;
+  FAutoBackupProgressForm.UpdateProgress;
 end;
 
 initialization

@@ -36,7 +36,7 @@ object VC2MainForm: TVC2MainForm
     Top = 2
     Width = 792
     Height = 497
-    ActivePage = InformacionSec
+    ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
     Images = Imagenes
@@ -477,7 +477,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 1
           OnChange = SetTblsIndex
@@ -504,10 +504,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -743,7 +743,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 69
-              Height = 22
+              Height = 13
               Caption = 'Buscar carnet:'
             end
             object BuscarMorosoEdt: TEdit
@@ -953,7 +953,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 12
-              Height = 22
+              Height = 13
               Caption = ' a '
             end
             object AlquiladasFecha2: TDateTimePicker

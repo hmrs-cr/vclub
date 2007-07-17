@@ -20,7 +20,7 @@ program hmvclub;
 
 { Programa principal }
 
-{ $Id: hmvclub.dpr,v 1.6 2007/07/05 20:45:45 ranametal Exp $ }
+{ $Id: hmvclub.dpr,v 1.8 2007/07/09 19:54:26 ranametal Exp $ }
 
 {%File 'Utilidades\Config.inc'}
 {$R 'Recursos\HMRes.res' 'Recursos\HMRes.rc'}
@@ -82,6 +82,5 @@ begin
   VerSplash(Reg.ReadString(SSplash, ''));
   Application.CreateForm(TModulo, Modulo);
   Application.CreateForm(TVC2MainForm, VC2MainForm);
-  QuitarSplash;
   Application.Run;
 end.

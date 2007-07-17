@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.8 2007/07/09 19:54:26 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.10 2007/07/10 19:07:12 ranametal Exp $ }
 
 interface
 
@@ -487,7 +487,7 @@ const
    SEnviroment = 'Enviroment';
    SDataInfo = 'DataInfo';
    SVClubInfoSec = 'ProgramInfo';
-   SBDEInfoSec = 'BDEInfo';
+   sMySQLInfoSec = 'MySQLInfo';
    SMemInfoSec = 'MemInfo';
 begin
   with TIniFile.Create(FileName) do
@@ -581,9 +581,9 @@ begin
 
     WriteString(SVClubInfoSec, 'ConditionalSymbols', GetConditionalSymbols);
 
-    { TODO: Colocar informacion de la base de datos }
-    //WriteString(SBDEInfoSec, 'IDAPIFileName', GetIDAPIFileName);
-    //WriteString(SBDEInfoSec, 'IDAPIFileVersion', GetIDAPIFileVersion);
+    WriteString(sMySQLInfoSec, 'HostName', Modulo.DBConnection.HostName);
+    WriteString(sMySQLInfoSec, 'UserName', Modulo.DBConnection.User);
+    WriteString(sMySQLInfoSec, 'DataBaseName', Modulo.DBConnection.Database);
     UpdateFile;
   finally
     Free;
@@ -733,7 +733,9 @@ begin
     vctVistas: Result := SResVistas;
     vctDeudas: Result := SResDeudas;
     vctFormatos: Result := SResFormatos;
-    TVCTables(FotosTID): Result := sResFotos;
+  else
+    if Ord(TableId) = FotosTID then
+       Result := sResFotos
   end;
 end;
 
