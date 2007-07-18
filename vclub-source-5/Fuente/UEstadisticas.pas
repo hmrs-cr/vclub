@@ -1,6 +1,24 @@
 unit UEstadisticas;
+{
+    HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
-{ $Id: UEstadisticas.pas,v 1.4 2007/06/29 19:27:49 ranametal Exp $ }
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
+}
+
+{ $Id: UEstadisticas.pas,v 1.10 2007/07/10 19:07:10 ranametal Exp $ }
 
 interface
 
@@ -84,6 +102,7 @@ type
     procedure PeliculasUpdateBars(Sender: TObject);
     procedure ContaUpdateQuery(Sender: TObject);
     procedure PageControlChange(Sender: TObject);
+    procedure ClientesChartDblClick(Sender: TObject);
   private
     function GetStartDate: TDate;
     procedure UpdateHint(Sender: TObject);
@@ -94,13 +113,15 @@ type
 
 var
   EstadisticasSec: TTabSheet = nil;
+  EstadisticasFrm: TEstadisticasFrm = nil;
 
 procedure AddEstadisticasInfoTabSheet;
+procedure RemoveEstadisticasInfoTabSheet;
 implementation
 
 uses
   UModulo, HMConsts, HMUtils, UPrinsipal, JPEG, SQLQueries, HMRegistry,
-  DateUtils;
+  DateUtils, USeguridad, UEditChartFrm;
 
 {$R *.DFM}
 
@@ -112,18 +133,32 @@ const
 
 procedure AddEstadisticasInfoTabSheet;
 begin
+  if (not EsAdministrador) and (not SequirityOptions.OpStatics) then
+  begin
+    RemoveEstadisticasInfoTabSheet;
+    Exit;
+  end;
+
   if EstadisticasSec <> nil then
     Exit;
+    
   if Reg.ReadBool(SStatics, True) then
   begin
     EstadisticasSec := VC2MainForm.AddInfoTab(SEstadisticas);
-    with TEstadisticasFrm.Create(VC2MainForm) do
+    EstadisticasFrm := TEstadisticasFrm.Create(VC2MainForm);
+    with EstadisticasFrm do
     begin
       Parent := EstadisticasSec;
       TVCInfoTabSheet(EstadisticasSec).OnTabActivated := TabSheetActivated;
       TVCInfoTabSheet(EstadisticasSec).OnUpdateHint := UpdateHint;
     end;
   end;
+end;
+
+procedure RemoveEstadisticasInfoTabSheet;
+begin
+  FreeAndNil(EstadisticasFrm);
+  FreeAndNil(EstadisticasSec);
 end;
 
 constructor TEstadisticasFrm.Create(AComponent: TComponent);
@@ -414,6 +449,11 @@ end;
 procedure TEstadisticasFrm.UpdateHint(Sender: TObject);
 begin
   Application.Hint := '';
+end;
+
+procedure TEstadisticasFrm.ClientesChartDblClick(Sender: TObject);
+begin
+  EditChart(ClientesChart);
 end;
 
 end.

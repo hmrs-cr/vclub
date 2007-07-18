@@ -1,7 +1,7 @@
 unit USeguridad;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2004  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -28,7 +28,7 @@ unit USeguridad;
   y que investigue un poco el código le sera muy fácil romper la "seguridad"
 }
 
-{ $Id: USeguridad.pas,v 1.1 2007/06/20 23:05:33 ranametal Exp $ }
+{ $Id: USeguridad.pas,v 1.2 2007/07/10 19:07:10 ranametal Exp $ }
 
 interface
 
@@ -108,7 +108,9 @@ type
     OpChanSubTotal: Boolean;
     OpChanMulta: Boolean;
     OpApDesc: Boolean;
-    Dummy: String[61];
+    OpStatics: Boolean;
+    OpSQLQuery: Boolean;
+    Dummy: String[59];
   end;
 
 var
@@ -135,6 +137,8 @@ var
       OpChanSubTotal: False;
       OpChanMulta: False;
       OpApDesc: False;
+      OpStatics: True;
+      OpSQLQuery: False;
       Dummy: '');
 
 function SaveSequirityOptions: Boolean;
@@ -307,6 +311,8 @@ begin
     SequirityOptions.OpChanSubTotal := SecOptinsList.Items[6].Checked;
     SequirityOptions.OpChanMulta := SecOptinsList.Items[7].Checked;
     SequirityOptions.OpApDesc := SecOptinsList.Items[8].Checked;
+    SequirityOptions.OpStatics := SecOptinsList.Items[9].Checked;
+    SequirityOptions.OpSQLQuery := SecOptinsList.Items[10].Checked;
 
 
     if not SaveSequirityOptions then
@@ -386,6 +392,8 @@ begin
   SecOptinsList.Items[6].Checked := SequirityOptions.OpChanSubTotal;
   SecOptinsList.Items[7].Checked := SequirityOptions.OpChanMulta;
   SecOptinsList.Items[8].Checked := SequirityOptions.OpApDesc;
+  SecOptinsList.Items[9].Checked := SequirityOptions.OpStatics;
+  SecOptinsList.Items[10].Checked := SequirityOptions.OpSQLQuery;
 end;
 
 initialization

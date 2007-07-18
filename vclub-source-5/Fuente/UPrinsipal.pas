@@ -2698,8 +2698,17 @@ begin
   if GetVClubAdminKey then
     with TSeguridadFrm.Create(Self) do
     try
-      if (ShowModal = mrOK) and (not EsAdministrador) then
-        Modulo.LockAllFields(True);
+      if (ShowModal = mrOK) then
+      begin
+{$IFDEF VCLUB_USE_ESTADISTICAS}
+        AddEstadisticasInfoTabSheet;
+{$ENDIF}
+{$IFDEF VCLUB_USE_ADVANCED_SQL}
+         AddConsultaSQLInfoTabSheet;
+{$ENDIF}
+         if (not EsAdministrador) then
+          Modulo.LockAllFields(True);
+      end;
     finally
       Free;
     end;
@@ -2716,6 +2725,14 @@ begin
   begin
     EsAdministrador := True;
     Modulo.LockAllFields(False);
+{$IFDEF VCLUB_USE_ESTADISTICAS}
+    if PagControl.ActivePage = IngresosSec then
+      AddEstadisticasInfoTabSheet;
+{$ENDIF}
+{$IFDEF VCLUB_USE_ADVANCED_SQL}
+    if PagControl.ActivePage = IngresosSec then
+      AddConsultaSQLInfoTabSheet;
+{$ENDIF}
   end;
 end;
 
@@ -2726,6 +2743,14 @@ begin
 
    EsAdministrador := False;
    Modulo.LockAllFields(True);
+{$IFDEF VCLUB_USE_ESTADISTICAS}
+    if PagControl.ActivePage = IngresosSec then
+      AddEstadisticasInfoTabSheet;
+{$ENDIF}
+{$IFDEF VCLUB_USE_ADVANCED_SQL}
+    if PagControl.ActivePage = IngresosSec then
+      AddConsultaSQLInfoTabSheet;
+{$ENDIF}   
 end;
 
 procedure TVC2MainForm.Bloquear(Contenedor: TWinControl; Bloqueado: Boolean);
@@ -3299,4 +3324,3 @@ end;
 initialization
    Application.HelpFile := VClubExePath + 'VC2.hlp';
 end.
-
