@@ -137,24 +137,23 @@ LastReturn DATE  NULL,
 PRIMARY KEY (ClienteId,PeliculaId));
 -- TABLE END
 
-
-/*
- *  Triggers no son compatibles con MySQL
-
-CREATE TRIGGER IF NOT EXISTS OnUpdateClienteId AFTER UPDATE OF Carned ON Clientes
+-- TRIGGER 1 BEGIN
+CREATE TRIGGER OnUpdateClienteId AFTER UPDATE ON Clientes
 FOR EACH ROW BEGIN
   UPDATE Alquiladas SET ClienteId = NEW.Carned WHERE ClienteId = OLD.Carned;
   UPDATE Autoriza SET ClienteId = NEW.Carned WHERE ClienteId = OLD.Carned;
   UPDATE Conta SET CarnedCliente = NEW.Carned WHERE CarnedCliente = OLD.Carned;
   UPDATE Deudas SET ClienteId = NEW.Carned WHERE ClienteId = OLD.Carned;
   UPDATE Vistas SET ClienteId = NEW.Carned WHERE ClienteId = OLD.Carned;
-END;
+END
+-- TRIGGER END
 
-CREATE TRIGGER IF NOT EXISTS  OnUpdatePeliculaId AFTER UPDATE OF Codigo ON Peliculas
+-- TRIGGER 2 BEGIN
+CREATE TRIGGER OnUpdatePeliculaId AFTER UPDATE ON Peliculas
 FOR EACH ROW BEGIN
-  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId = OLD.Codigo;
-  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = OLD.Codigo;
-END;
-*/
+  UPDATE Alquiladas SET PeliculaId = NEW.Codigo WHERE PeliculaId = OLD.Codigo ;
+  UPDATE Vistas SET PeliculaId = NEW.Codigo WHERE PeliculaId = OLD.Codigo ;
+END
+-- TRIGGER END
 
 COMMIT;

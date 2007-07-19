@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.7 2007/07/06 22:33:19 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.9 2007/07/09 19:54:26 ranametal Exp $ }
 
 
 interface
@@ -55,12 +55,13 @@ type
     procedure CreateDatabase;
     procedure DeleteDatabase;
     procedure CreateTable(const VCTable: TVCTables);
-    procedure CreateTrigger(const VCTrigger: TVCTriggers);
     procedure CreateTables;
     procedure CreateTriggers;
 
-    procedure ExecuteQueryResult(const aSQL: string);
-    procedure ExecuteQueryNoResult(const aSQL: string);
+    { Ejecuta una solo sentencia SQL }
+    procedure ExecuteSQLQuery(const aSQL: string);
+    { Ejecuta un conjunto de sentencias SQL }
+    procedure ExecuteSQLScript(const aSQL: string);
 
     constructor Create(DBEngineEmbeded: Boolean; Properties: TStrings;
       const aDatabaseName: string = '';  const aHostName: string = '';
@@ -76,6 +77,9 @@ const
   sCreateDBEnd = '-- CREATEDB END';
   sCreateTableBegin = '-- TABLE %s BEGIN';
   sCreateTableEnd = '-- TABLE END';
+
+  sCreateTriggerBegin = '-- TRIGGER %d BEGIN';
+  sCreateTriggerEnd = '-- TRIGGER END';
 
 const
   sSQLCreateDataBase = 'CREATE DATABASE IF NOT EXISTS %s;';
@@ -127,7 +131,7 @@ begin
     FSQLConnection.Disconnect;
   FSQLConnection.Database := 'mysql';
   try
-    ExecuteQueryNoResult(Format(sSQLCreateDataBase, [FDatabaseName]));
+    ExecuteSQLScript(Format(sSQLCreateDataBase, [FDatabaseName]));
   finally
     FSQLConnection.Database := FSaveDataBaseName;
     if FSQLConnection.Connected then
@@ -137,7 +141,7 @@ end;
 
 procedure TDBCreator.CreateTable(const VCTable: TVCTables);
 begin
-  ExecuteQueryNoResult(GetCreateTableScript(VCTable));
+  ExecuteSQLScript(GetCreateTableScript(VCTable));
 end;
 
 procedure TDBCreator.CreateTables;
@@ -145,24 +149,47 @@ var
   S: string;
   Table: TVCTables;
 begin
+  S := '';
   for Table := Low(TVCTables) to High(TVCTables) do
     S := S + GetCreateTableScript(Table) + sLineBreak;
-  ExecuteQueryNoResult(S);
-end;
-
-procedure TDBCreator.CreateTrigger(const VCTrigger: TVCTriggers);
-begin
-  { Por implementar }
+  ExecuteSQLScript(S);
 end;
 
 procedure TDBCreator.CreateTriggers;
+
+  function GetCreateTriggerScript(const Trigger: TVCTriggers): string;
+  var
+    C, I: Integer;
+  begin
+    Result := '';
+    I := FSQLScript.IndexOf(Format(sCreateTriggerBegin, [Ord(Trigger) + 1]));
+    if I < 0 then
+      Exit;
+
+    with TStringList.Create do
+    try
+      for C := I + 1 to FSQLScript.Count - 1 do
+      begin
+        if AnsiSameText(sCreateTriggerEnd, FSQLScript[C]) then
+          Break;
+        Add(FSQLScript[C]);
+      end;
+      Result := Text;
+    finally
+      Free;
+    end;
+  end;
+
+var
+  Trigger: TVCTriggers;
 begin
-  { Por implementar }
+  for Trigger := Low(TVCTriggers) to High(TVCTriggers) do
+    ExecuteSQLQuery(GetCreateTriggerScript(Trigger));
 end;
 
 procedure TDBCreator.DeleteDatabase;
 begin
-   ExecuteQueryNoResult(Format('DROP DATABASE %s;', [FDatabaseName]));
+   ExecuteSQLScript(Format('DROP DATABASE %s;', [FDatabaseName]));
 end;
 
 destructor TDBCreator.Destroy;
@@ -174,7 +201,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TDBCreator.ExecuteQueryNoResult(const aSQL: string);
+procedure TDBCreator.ExecuteSQLScript(const aSQL: string);
 begin
   if not FSQLConnection.Connected then
     FSQLConnection.Connect;
@@ -188,7 +215,7 @@ begin
   end;
 end;
 
-procedure TDBCreator.ExecuteQueryResult(const aSQL: string);
+procedure TDBCreator.ExecuteSQLQuery(const aSQL: string);
 begin
   if not FSQLConnection.Connected then
     FSQLConnection.Connect;
@@ -196,7 +223,7 @@ begin
   try
     Connection := FSQLConnection;
     SQL.Text := aSQL;
-    Open;
+    ExecSQL;
   finally
     Free;
   end;

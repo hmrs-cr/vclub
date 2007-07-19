@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.18 2007/07/16 19:10:06 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.21 2007/07/18 19:09:51 ranametal Exp $ }
 
 interface
 
@@ -2726,11 +2726,11 @@ begin
     EsAdministrador := True;
     Modulo.LockAllFields(False);
 {$IFDEF VCLUB_USE_ESTADISTICAS}
-    if PagControl.ActivePage = IngresosSec then
+    if PagControl.ActivePage = InformacionSec then
       AddEstadisticasInfoTabSheet;
 {$ENDIF}
 {$IFDEF VCLUB_USE_ADVANCED_SQL}
-    if PagControl.ActivePage = IngresosSec then
+    if PagControl.ActivePage = InformacionSec then
       AddConsultaSQLInfoTabSheet;
 {$ENDIF}
   end;
@@ -2744,11 +2744,11 @@ begin
    EsAdministrador := False;
    Modulo.LockAllFields(True);
 {$IFDEF VCLUB_USE_ESTADISTICAS}
-    if PagControl.ActivePage = IngresosSec then
+    if PagControl.ActivePage = InformacionSec then
       AddEstadisticasInfoTabSheet;
 {$ENDIF}
 {$IFDEF VCLUB_USE_ADVANCED_SQL}
-    if PagControl.ActivePage = IngresosSec then
+    if PagControl.ActivePage = InformacionSec then
       AddConsultaSQLInfoTabSheet;
 {$ENDIF}   
 end;
