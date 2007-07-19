@@ -47,12 +47,18 @@ object EditChartFrm: TEditChartFrm
       object GroupBox1: TGroupBox
         Left = 8
         Top = 216
-        Width = 233
+        Width = 465
         Height = 97
         Caption = 'Color de fondo'
         TabOrder = 0
         object BackColorShape: TShape
           Left = 24
+          Top = 56
+          Width = 25
+          Height = 25
+        end
+        object ColorPanelShape: TShape
+          Left = 184
           Top = 56
           Width = 25
           Height = 25
@@ -73,6 +79,15 @@ object EditChartFrm: TEditChartFrm
           Height = 17
           Caption = 'Transparente'
           TabOrder = 1
+        end
+        object ColorPanelBtn: TButton
+          Left = 216
+          Top = 56
+          Width = 89
+          Height = 25
+          Caption = 'Seleccionar'
+          TabOrder = 2
+          OnClick = ColorPanelBtnClick
         end
       end
       object Gradiente: TGroupBox
@@ -202,9 +217,123 @@ object EditChartFrm: TEditChartFrm
           ItemHeight = 13
           TabOrder = 3
           Items.Strings = (
-            'Centrada'
-            'Estrecha'
-            'Cascada')
+            'Estirado'
+            'Cascada'
+            'Centrada')
+        end
+      end
+    end
+    object TabSheet2: TTabSheet
+      Caption = 'T'#237'tulos'
+      ImageIndex = 1
+      object GroupBox3: TGroupBox
+        Left = 288
+        Top = 16
+        Width = 193
+        Height = 105
+        Caption = 'T'#237'tulo prinsipal'
+        TabOrder = 0
+        object MainTitLbl: TLabel
+          Left = 8
+          Top = 32
+          Width = 33
+          Height = 13
+          Caption = 'Fuente'
+        end
+        object Label3: TLabel
+          Left = 8
+          Top = 72
+          Width = 52
+          Height = 13
+          Caption = 'Alineaci'#243'n:'
+        end
+        object Button5: TButton
+          Left = 72
+          Top = 32
+          Width = 75
+          Height = 25
+          Caption = 'Selecionar'
+          TabOrder = 0
+          OnClick = Button5Click
+        end
+        object MainTitleAlignCombo: TComboBox
+          Left = 72
+          Top = 72
+          Width = 113
+          Height = 21
+          Style = csDropDownList
+          ItemHeight = 13
+          TabOrder = 1
+          Items.Strings = (
+            'Izquierda'
+            'Derecha'
+            'Centro')
+        end
+      end
+      object GroupBox4: TGroupBox
+        Left = 8
+        Top = 16
+        Width = 265
+        Height = 137
+        Caption = 'T'#237'tulo inferior (nota al pie)'
+        TabOrder = 1
+        object FooterFontLbl: TLabel
+          Left = 16
+          Top = 96
+          Width = 33
+          Height = 13
+          Caption = 'Fuente'
+        end
+        object Button6: TButton
+          Left = 80
+          Top = 96
+          Width = 75
+          Height = 25
+          Caption = 'Selecionar'
+          TabOrder = 0
+          OnClick = Button6Click
+        end
+        object FooterEdt: TMemo
+          Left = 16
+          Top = 24
+          Width = 233
+          Height = 65
+          Lines.Strings = (
+            'FooterEdt')
+          TabOrder = 1
+        end
+      end
+      object GroupBox5: TGroupBox
+        Left = 8
+        Top = 168
+        Width = 265
+        Height = 137
+        Caption = 'T'#237'tulo eje iquierdo'
+        TabOrder = 2
+        object LeftAxisFontLbl: TLabel
+          Left = 16
+          Top = 104
+          Width = 33
+          Height = 13
+          Caption = 'Fuente'
+        end
+        object Button7: TButton
+          Left = 80
+          Top = 96
+          Width = 75
+          Height = 25
+          Caption = 'Selecionar'
+          TabOrder = 0
+          OnClick = Button7Click
+        end
+        object LeftAxisEdt: TMemo
+          Left = 16
+          Top = 24
+          Width = 233
+          Height = 65
+          Lines.Strings = (
+            'FooterEdt')
+          TabOrder = 1
         end
       end
     end
@@ -217,6 +346,14 @@ object EditChartFrm: TEditChartFrm
     Caption = 'Applicar'
     TabOrder = 3
     OnClick = Button3Click
+  end
+  object Button4: TButton
+    Left = 8
+    Top = 360
+    Width = 89
+    Height = 25
+    Caption = 'Predeterminado'
+    TabOrder = 4
   end
   object OpenPictureDialog: TOpenPictureDialog
     Left = 404

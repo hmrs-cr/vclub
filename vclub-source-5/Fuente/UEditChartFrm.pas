@@ -51,12 +51,33 @@ type
     BackImageInsidaChk: TCheckBox;
     BackImageModeCombo: TComboBox;
     BackColorTransChk: TCheckBox;
+    ColorPanelShape: TShape;
+    ColorPanelBtn: TButton;
+    Button4: TButton;
+    TabSheet2: TTabSheet;
+    GroupBox3: TGroupBox;
+    MainTitLbl: TLabel;
+    Button5: TButton;
+    GroupBox4: TGroupBox;
+    FooterFontLbl: TLabel;
+    Button6: TButton;
+    GroupBox5: TGroupBox;
+    LeftAxisFontLbl: TLabel;
+    Button7: TButton;
+    FooterEdt: TMemo;
+    LeftAxisEdt: TMemo;
+    Label3: TLabel;
+    MainTitleAlignCombo: TComboBox;
     procedure StartColorBtnClick(Sender: TObject);
     procedure EndColorBtnClick(Sender: TObject);
     procedure LoadImgBtnClick(Sender: TObject);
     procedure Button3Click(Sender: TObject);
     procedure BackColorBtnClick(Sender: TObject);
     procedure BckImageDblClick(Sender: TObject);
+    procedure ColorPanelBtnClick(Sender: TObject);
+    procedure Button6Click(Sender: TObject);
+    procedure Button5Click(Sender: TObject);
+    procedure Button7Click(Sender: TObject);
   private
     FChart: TChart;
     procedure InitVals;
@@ -69,11 +90,93 @@ var
   EditChartFrm: TEditChartFrm;
 
 function EditChart(const aChart: TChart): Boolean;
+procedure SaveChartOptions(const aChart: TChart);
+procedure ReadChartOptions(const aChart: TChart);
 implementation
 
-uses HMUtils;
+uses
+  HMUtils, HMRegistry, Jpeg;
 
 {$R *.dfm}
+
+const
+  sBackChartsImgPath = 'BackChartsImg' + PathDelim;
+  sChartBase = 'Charts|%s|';
+  sBackColor = sChartBase + 'BackColor';
+  sGradStartColor = sChartBase + 'GradStartColor';
+  sGradEndColor = sChartBase + 'GradEndColor';
+  sGradDirection = sChartBase + 'GradDirection';
+  sGradVisible = sChartBase + 'GradVisible';
+  sBackImageMode = sChartBase + 'BackImageMode';
+  sBackImageInside = sChartBase + 'BackImageInside';
+  sPanelColor = sChartBase + 'PanelColor';
+
+
+procedure SaveChartOptions(const aChart: TChart);
+
+  function VN(const S: string): string;
+  begin
+    Result := Format(S, [aChart.Name]);
+  end;
+
+var
+  Jpg: TJPEGImage;
+begin
+  with Reg do
+  begin
+    WriteInteger(VN(sBackColor), aChart.BackColor);
+    WriteInteger(VN(sGradStartColor), aChart.Gradient.StartColor);
+    WriteInteger(VN(sGradEndColor), aChart.Gradient.EndColor);
+    WriteInteger(VN(sGradDirection), Ord(aChart.Gradient.Direction));
+    WriteBool(VN(sGradVisible), AChart.Gradient.Visible);
+
+    ForceDirectories(VClubWorkPath + sBackChartsImgPath);
+
+    WriteInteger(VN(sBackImageMode), Ord(aChart.BackImageMode));
+    WriteBool(VN(sBackImageInside), aChart.BackImageInside);
+    WriteInteger(VN(sPanelColor), aChart.Color);
+
+    if aChart.BackImage.Graphic = nil then
+      DeleteFile(VClubWorkPath + sBackChartsImgPath + aChart.Name + '.jpg')
+    else begin
+      Jpg := TJpegImage.Create;
+      try
+         Jpg.Assign(aChart.BackImage.Graphic);
+         Jpg.SaveToFile(VClubWorkPath + sBackChartsImgPath + aChart.Name + '.jpg');
+      finally
+        Jpg.Free;
+      end;
+    end;
+  end;
+end;
+
+procedure ReadChartOptions(const aChart: TChart);
+
+  function VN(const S: string): string;
+  begin
+    Result := Format(S, [aChart.Name]);
+  end;
+
+begin
+  with Reg do
+  begin
+    aChart.BackColor := ReadInteger(VN(sBackColor), aChart.BackColor);
+    aChart.Gradient.StartColor := ReadInteger(VN(sGradStartColor), aChart.Gradient.StartColor);
+    aChart.Gradient.EndColor := ReadInteger(VN(sGradEndColor), aChart.Gradient.EndColor);
+    aChart.Gradient.Direction := TGradientDirection(ReadInteger(VN(sGradDirection), Ord(aChart.Gradient.Direction)));
+    AChart.Gradient.Visible := ReadBool(VN(sGradVisible), AChart.Gradient.Visible);
+
+    aChart.BackImageMode := TTeeBackImageMode(ReadInteger(VN(sBackImageMode), Ord(aChart.BackImageMode)));
+    aChart.BackImageInside := ReadBool(VN(sBackImageInside), aChart.BackImageInside);
+    aChart.Color := ReadInteger(VN(sPanelColor), aChart.Color);
+
+    try
+       aChart.BackImage.LoadFromFile(VClubWorkPath + sBackChartsImgPath + aChart.Name + '.jpg');
+    except
+      aChart.BackImage.Graphic := nil;
+    end;
+  end;
+end;
 
 function EditChart(const aChart: TChart): Boolean;
 begin
@@ -105,13 +208,24 @@ begin
     FChart.BackColor := clTeeColor
   else
     FChart.BackColor := BackColorShape.Brush.Color;
+  FChart.Color := ColorPanelShape.Brush.Color;
+
+  FChart.Foot.Text.Assign(FooterEdt.Lines);
+  FChart.Foot.Font.Assign(FooterFontLbl.Font);
+
+  FChart.LeftAxis.Title.Caption := LeftAxisEdt.Text;
+  FChart.LeftAxis.Title.Font.Assign(LeftAxisFontLbl.Font);
+
+  FChart.Title.Font.Assign(MainTitLbl.Font);
+  FChart.Title.Alignment := TAlignment(MainTitleAlignCombo.ItemIndex);
 end;
 
 procedure TEditChartFrm.InitVals;
 begin
   BackColorTransChk.Checked := FChart.BackColor = clTeeColor;
   BackColorShape.Brush.Color := FChart.BackColor;
-  
+
+  GradVisibleChk.Checked := FChart.Gradient.Visible;
   StartColorShape.Brush.Color := FChart.Gradient.StartColor;
   EndColorShape.Brush.Color := FChart.Gradient.EndColor;
   GradDirCombo.ItemIndex := Ord(FChart.Gradient.Direction);
@@ -119,6 +233,16 @@ begin
   BckImage.Picture.Graphic := FChart.BackImage.Graphic;
   BackImageModeCombo.ItemIndex := Ord(FChart.BackImageMode);
   BackImageInsidaChk.Checked := FChart.BackImageInside;
+  ColorPanelShape.Brush.Color := FChart.Color;
+
+  FooterEdt.Lines.Assign(FChart.Foot.Text);
+  FooterFontLbl.Font.Assign(FChart.Foot.Font);
+
+  LeftAxisEdt.Text := FChart.LeftAxis.Title.Caption;
+  LeftAxisFontLbl.Font.Assign(FChart.LeftAxis.Title.Font);
+
+  MainTitLbl.Font.Assign(FChart.Title.Font);
+  MainTitleAlignCombo.ItemIndex := Ord(FChart.Title.Alignment);
 end;
 
 
@@ -164,6 +288,30 @@ end;
 procedure TEditChartFrm.BckImageDblClick(Sender: TObject);
 begin
   BckImage.Picture.Graphic := nil;
+end;
+
+procedure TEditChartFrm.ColorPanelBtnClick(Sender: TObject);
+var
+  Color: TColor;
+begin
+  Color := ColorPanelShape.Brush.Color;
+  if SeleccionarColor(Color) then
+    ColorPanelShape.Brush.Color := Color;
+end;
+
+procedure TEditChartFrm.Button6Click(Sender: TObject);
+begin
+  SeleccionarFuente(FooterFontLbl.Font);
+end;
+
+procedure TEditChartFrm.Button5Click(Sender: TObject);
+begin
+  SeleccionarFuente(MainTitLbl.Font);
+end;
+
+procedure TEditChartFrm.Button7Click(Sender: TObject);
+begin
+  SeleccionarFuente(LeftAxisFontLbl.Font);
 end;
 
 end.

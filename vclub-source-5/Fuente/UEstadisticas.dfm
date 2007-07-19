@@ -2,7 +2,7 @@ object EstadisticasFrm: TEstadisticasFrm
   Left = 0
   Top = 0
   Width = 443
-  Height = 270
+  Height = 277
   Align = alClient
   AutoScroll = False
   TabOrder = 0
@@ -10,7 +10,7 @@ object EstadisticasFrm: TEstadisticasFrm
     Left = 0
     Top = 0
     Width = 443
-    Height = 270
+    Height = 277
     ActivePage = TabSheet1
     Align = alClient
     TabOrder = 0
@@ -21,15 +21,22 @@ object EstadisticasFrm: TEstadisticasFrm
         Left = 0
         Top = 0
         Width = 435
-        Height = 28
+        Height = 58
         AutoSize = True
         BorderWidth = 1
         Caption = 'ToolBar1'
         Flat = True
         Images = VC2MainForm.Imagenes
         TabOrder = 0
-        object ToolButton1: TToolButton
+        object ToolButton9: TToolButton
           Left = 0
+          Top = 0
+          Caption = 'ToolButton9'
+          ImageIndex = 5
+          OnClick = ToolButton9Click
+        end
+        object ToolButton1: TToolButton
+          Left = 23
           Top = 0
           Hint = 'Guardar grafica'
           Caption = 'ToolButton1'
@@ -37,23 +44,24 @@ object EstadisticasFrm: TEstadisticasFrm
           OnClick = ToolButton1Click
         end
         object ToolButton2: TToolButton
-          Left = 23
+          Left = 0
           Top = 0
           Width = 8
           Caption = 'ToolButton2'
           ImageIndex = 1
+          Wrap = True
           Style = tbsSeparator
         end
         object StaticText3: TLabel
-          Left = 31
-          Top = 0
+          Left = 0
+          Top = 30
           Width = 51
           Height = 22
           Caption = 'Mostrar los'
         end
         object Edit3: TEdit
-          Left = 82
-          Top = 0
+          Left = 51
+          Top = 30
           Width = 30
           Height = 22
           TabOrder = 0
@@ -61,8 +69,8 @@ object EstadisticasFrm: TEstadisticasFrm
           OnChange = ClientesUpdateBars
         end
         object ClientesCountEdt: TUpDown
-          Left = 112
-          Top = 0
+          Left = 81
+          Top = 30
           Width = 15
           Height = 22
           Associate = Edit3
@@ -71,15 +79,15 @@ object EstadisticasFrm: TEstadisticasFrm
           TabOrder = 2
         end
         object StaticText4: TLabel
-          Left = 127
-          Top = 0
+          Left = 96
+          Top = 30
           Width = 165
           Height = 22
           Caption = ' clientes m'#225's activos en los utimos '
         end
         object Edit4: TEdit
-          Left = 292
-          Top = 0
+          Left = 261
+          Top = 30
           Width = 30
           Height = 22
           TabOrder = 1
@@ -87,8 +95,8 @@ object EstadisticasFrm: TEstadisticasFrm
           OnChange = ClientesUpdateQuery
         end
         object ClientesDaysCountEdt: TUpDown
-          Left = 322
-          Top = 0
+          Left = 291
+          Top = 30
           Width = 15
           Height = 22
           Associate = Edit4
@@ -97,8 +105,8 @@ object EstadisticasFrm: TEstadisticasFrm
           TabOrder = 4
         end
         object ClientesMetricLst: TComboBox
-          Left = 337
-          Top = 0
+          Left = 306
+          Top = 30
           Width = 88
           Height = 21
           Style = csDropDownList
@@ -114,13 +122,17 @@ object EstadisticasFrm: TEstadisticasFrm
       end
       object ClientesChart: TChart
         Left = 0
-        Top = 28
+        Top = 58
         Width = 435
-        Height = 214
+        Height = 191
         BackWall.Brush.Color = clWhite
+        BackWall.Brush.Style = bsClear
+        BackWall.Color = clSilver
+        BottomWall.Brush.Color = clWhite
         Gradient.Direction = gdLeftRight
         Gradient.EndColor = clBlue
         Gradient.StartColor = clBlack
+        LeftWall.Brush.Color = clWhite
         Title.Font.Charset = ANSI_CHARSET
         Title.Font.Color = clBlue
         Title.Font.Height = -16
@@ -128,7 +140,7 @@ object EstadisticasFrm: TEstadisticasFrm
         Title.Font.Style = [fsBold]
         Title.Text.Strings = (
           '')
-        LeftAxis.AxisValuesFormat = '#,##0,###'
+        BackColor = clSilver
         LeftAxis.LabelsMultiLine = True
         LeftAxis.Title.Caption = 'Cantidad de pel'#237'culas alquiladas'
         LeftAxis.Title.Font.Charset = ANSI_CHARSET
@@ -145,7 +157,7 @@ object EstadisticasFrm: TEstadisticasFrm
         Legend.TextStyle = ltsRightValue
         View3DOptions.Elevation = 360
         View3DOptions.Perspective = 0
-        View3DOptions.Rotation = 360
+        View3DOptions.Rotation = 328
         OnGetAxisLabel = ClientesChartGetAxisLabel
         Align = alClient
         BevelOuter = bvLowered
@@ -175,15 +187,22 @@ object EstadisticasFrm: TEstadisticasFrm
         Left = 0
         Top = 0
         Width = 435
-        Height = 28
+        Height = 58
         AutoSize = True
         BorderWidth = 1
         Caption = 'ToolBar1'
         Flat = True
         Images = VC2MainForm.Imagenes
         TabOrder = 0
-        object ToolButton3: TToolButton
+        object ToolButton10: TToolButton
           Left = 0
+          Top = 0
+          Caption = 'ToolButton10'
+          ImageIndex = 5
+          OnClick = ToolButton10Click
+        end
+        object ToolButton3: TToolButton
+          Left = 23
           Top = 0
           Hint = 'Guardar grafica'
           Caption = 'ToolButton1'
@@ -191,23 +210,24 @@ object EstadisticasFrm: TEstadisticasFrm
           OnClick = ToolButton1Click
         end
         object ToolButton4: TToolButton
-          Left = 23
+          Left = 0
           Top = 0
           Width = 8
           Caption = 'ToolButton2'
           ImageIndex = 1
+          Wrap = True
           Style = tbsSeparator
         end
         object StaticText1: TLabel
-          Left = 31
-          Top = 0
+          Left = 0
+          Top = 30
           Width = 51
-          Height = 13
+          Height = 22
           Caption = 'Mostrar las'
         end
         object Edit1: TEdit
-          Left = 86
-          Top = 0
+          Left = 51
+          Top = 30
           Width = 30
           Height = 22
           TabOrder = 0
@@ -215,8 +235,8 @@ object EstadisticasFrm: TEstadisticasFrm
           OnChange = PeliculasUpdateBars
         end
         object PeliculasCountEdt: TUpDown
-          Left = 116
-          Top = 0
+          Left = 81
+          Top = 30
           Width = 15
           Height = 22
           Associate = Edit1
@@ -225,15 +245,15 @@ object EstadisticasFrm: TEstadisticasFrm
           TabOrder = 2
         end
         object StaticText2: TLabel
-          Left = 131
-          Top = 0
+          Left = 96
+          Top = 30
           Width = 189
-          Height = 13
+          Height = 22
           Caption = ' pel'#237'culas m'#225's solicitadas en los '#250'ltimos '
         end
         object Edit2: TEdit
-          Left = 324
-          Top = 0
+          Left = 285
+          Top = 30
           Width = 30
           Height = 22
           TabOrder = 1
@@ -241,8 +261,8 @@ object EstadisticasFrm: TEstadisticasFrm
           OnChange = PeliculasUpdateQuery
         end
         object PeliculasDaysCountEdt: TUpDown
-          Left = 354
-          Top = 0
+          Left = 315
+          Top = 30
           Width = 15
           Height = 22
           Associate = Edit2
@@ -251,12 +271,12 @@ object EstadisticasFrm: TEstadisticasFrm
           TabOrder = 4
         end
         object PeliculasMetricLst: TComboBox
-          Left = 369
-          Top = 0
+          Left = 330
+          Top = 30
           Width = 88
           Height = 21
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           TabOrder = 3
           OnChange = PeliculasUpdateQuery
           Items.Strings = (
@@ -270,11 +290,12 @@ object EstadisticasFrm: TEstadisticasFrm
         Left = 0
         Top = 58
         Width = 435
-        Height = 184
+        Height = 191
         BackWall.Brush.Color = clWhite
         Gradient.Direction = gdLeftRight
         Gradient.EndColor = clBlue
         Gradient.StartColor = clBlack
+        Title.AdjustFrame = False
         Title.Font.Charset = ANSI_CHARSET
         Title.Font.Color = clBlue
         Title.Font.Height = -16
@@ -335,8 +356,15 @@ object EstadisticasFrm: TEstadisticasFrm
         Flat = True
         Images = VC2MainForm.Imagenes
         TabOrder = 0
-        object ToolButton5: TToolButton
+        object ToolButton11: TToolButton
           Left = 0
+          Top = 0
+          Caption = 'ToolButton11'
+          ImageIndex = 5
+          OnClick = ToolButton11Click
+        end
+        object ToolButton5: TToolButton
+          Left = 23
           Top = 0
           Hint = 'Guardar grafica'
           Caption = 'ToolButton1'
@@ -455,7 +483,7 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 88
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 0
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -478,7 +506,7 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 2
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -501,7 +529,7 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 88
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 1
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -524,7 +552,7 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 3
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -579,7 +607,7 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 1
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -602,7 +630,7 @@ object EstadisticasFrm: TEstadisticasFrm
             Width = 64
             Height = 21
             Style = csDropDownList
-            ItemHeight = 0
+            ItemHeight = 13
             TabOrder = 0
             OnChange = ContaUpdateQuery
             Items.Strings = (
@@ -625,7 +653,7 @@ object EstadisticasFrm: TEstadisticasFrm
         Left = 0
         Top = 118
         Width = 435
-        Height = 124
+        Height = 131
         BackWall.Brush.Color = clWhite
         BackWall.Brush.Style = bsClear
         BackWall.Color = clSilver
@@ -711,8 +739,8 @@ object EstadisticasFrm: TEstadisticasFrm
   object qryPeliculas: TZQuery
     ReadOnly = True
     Params = <>
-    Left = 12
-    Top = 92
+    Left = 60
+    Top = 124
     object qryPeliculasPeliculaId: TStringField
       FieldName = 'PeliculaId'
       Size = 16

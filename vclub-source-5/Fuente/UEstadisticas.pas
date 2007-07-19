@@ -18,7 +18,7 @@ unit UEstadisticas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UEstadisticas.pas,v 1.10 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: UEstadisticas.pas,v 1.11 2007/07/18 19:09:51 ranametal Exp $ }
 
 interface
 
@@ -93,6 +93,9 @@ type
     AnoComboBox21: TComboBox;
     StaticText11: TLabel;
     AnoComboBox22: TComboBox;
+    ToolButton9: TToolButton;
+    ToolButton10: TToolButton;
+    ToolButton11: TToolButton;
     procedure ClientesUpdateQuery(Sender: TObject);
     procedure ClientesUpdateBars(Sender: TObject);
     procedure ToolButton1Click(Sender: TObject);
@@ -102,12 +105,15 @@ type
     procedure PeliculasUpdateBars(Sender: TObject);
     procedure ContaUpdateQuery(Sender: TObject);
     procedure PageControlChange(Sender: TObject);
-    procedure ClientesChartDblClick(Sender: TObject);
+    procedure ToolButton10Click(Sender: TObject);
+    procedure ToolButton9Click(Sender: TObject);
+    procedure ToolButton11Click(Sender: TObject);
   private
     function GetStartDate: TDate;
     procedure UpdateHint(Sender: TObject);
   public
     constructor Create(AComponent: TComponent); override;
+    destructor Destroy; override;
     procedure TabSheetActivated(Sender: TObject);
   end;
 
@@ -213,6 +219,10 @@ begin
     FillComboBoxYears(AnoComboBox22);
     AnoComboBox21.ItemIndex := 0;
     AnoComboBox22.ItemIndex := AnoComboBox22.Items.Count - 1;
+
+    ReadChartOptions(ClientesChart);
+    ReadChartOptions(PeliculasChart);
+    ReadChartOptions(ContaChart);
   except
     Application.HandleException(Self);
   end;
@@ -451,9 +461,27 @@ begin
   Application.Hint := '';
 end;
 
-procedure TEstadisticasFrm.ClientesChartDblClick(Sender: TObject);
+destructor TEstadisticasFrm.Destroy;
+begin
+  SaveChartOptions(ClientesChart);
+  SaveChartOptions(PeliculasChart);
+  SaveChartOptions(ContaChart);
+  inherited Destroy;
+end;
+
+procedure TEstadisticasFrm.ToolButton10Click(Sender: TObject);
+begin
+  EditChart(PeliculasChart); 
+end;
+
+procedure TEstadisticasFrm.ToolButton9Click(Sender: TObject);
 begin
   EditChart(ClientesChart);
+end;
+
+procedure TEstadisticasFrm.ToolButton11Click(Sender: TObject);
+begin
+  EditChart(ContaChart);
 end;
 
 end.
