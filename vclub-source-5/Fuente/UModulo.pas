@@ -201,6 +201,7 @@ type
     BackupDateTime: TDateTime;
     AutoBackupDir: string;
     FAutoRefreshDataSet: Boolean;
+    FAlquiladasSelectedList: TStringList;
   public
     DelOldAutobackups, Cerrando, PeliCodigoModified,
     CliCarnedModified, AutorizaRecordModified: Boolean;
@@ -270,6 +271,12 @@ type
     procedure StartAutoBackupProgressForm(const TotalReg: Integer);
     procedure UpdateAutoBackupProgressForm;
     procedure EndAutoBackupProgressForm;
+
+    procedure SetAlquiladasSelected(const AlquiladaId: string;
+      const NewVal: Boolean);
+    function GetAlquiladasSelected(const AlquiladaId: string): Boolean;
+    function GetAlquiladasSelectedCount: Integer;
+    function GetAlquiladasSelectedTitles: string;
   end;
 
 const
@@ -312,18 +319,49 @@ function DataDir: String;
 function GetBackUpDir: String;
 
 function Date2SQLDate(const Date: TDate): string;
+
+function GetSelectedList(List: TStringList; const ValId: string): Boolean;
+procedure SetSelectedList(var List: TStringList; const ValId: string;
+  const NewVal: Boolean);
 implementation
 
 uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      HMConsts, UCopia, ComCtrls, CommCtrl, UClientesVistaForm, UPeliculasVistaForm,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
   UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm,
-  ZPlainMySql5;
+   ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF};
 
 {$R *.DFM}
 
 
 { Rutanas utilitarias }
+
+function GetSelectedList(List: TStringList; const ValId: string): Boolean;
+var
+  I: Integer;
+begin
+  Result := (List <> nil) and List.Find(ValId, I);
+end;
+
+procedure SetSelectedList(var List: TStringList; const ValId: string;
+  const NewVal: Boolean);
+var
+  I: Integer;
+begin
+  if List = nil then
+  begin
+    List := TStringList.Create;
+    List.Sorted := True;
+    List.Duplicates := dupIgnore;
+  end;
+
+  if NewVal then
+    List.Add(ValId)
+  else begin
+    if List.Find(ValId, I) then
+      List.Delete(I);
+  end;
+end;
 
 var
   FNoSaveDataDir: Boolean;
@@ -590,6 +628,7 @@ var
   C: Cardinal;
   Tabla: TZTable;
 begin
+  FreeAndNil(FAlquiladasSelectedList);
   for C := 0 to ComponentCount - 1 do
    if Components[C] is TZTable then
    begin
@@ -777,6 +816,14 @@ end;
 
 procedure TModulo.DataModuleCreate(Sender: TObject);
 begin
+{$IFDEF VCLUB_USE_SQLMON}
+  with TZSQLMonitor.Create(Self) do
+  begin
+    AutoSave := True;
+    Active := True;
+    FileName := IncludeTrailingPathDelimiter(DatabaseDirectory) + 'slqmon.log';
+  end;
+{$ENDIF}
   try
     FlushLimit := Reg.ReadInteger(SFlushLimit, 0);
     FAutoRefreshDataSet := Reg.ReadBool(srDBAutoRefreshDatasets, True);
@@ -804,6 +851,7 @@ begin
    end;
    AgregarPeliculasFrm.Caption := Format(SAgregarALista, [tblClientesNombre.Value]);
   end;
+  FreeAndNil(FAlquiladasSelectedList);
 end;
 
 procedure TModulo.tblClientesBeforeDelete(DataSet: TDataSet);
@@ -1932,6 +1980,37 @@ begin
   if FAutoBackupProgressForm.Canceled then
     ABort;
   FAutoBackupProgressForm.UpdateProgress;
+end;
+
+function TModulo.GetAlquiladasSelected(const AlquiladaId: string): Boolean;
+begin
+  Result := GetSelectedList(FAlquiladasSelectedList, AlquiladaId);
+end;
+
+procedure TModulo.SetAlquiladasSelected(const AlquiladaId: string;
+  const NewVal: Boolean);
+begin
+  SetSelectedList(FAlquiladasSelectedList, AlquiladaId, NewVal);
+end;
+
+function TModulo.GetAlquiladasSelectedCount: Integer;
+begin
+  if FAlquiladasSelectedList = nil then
+    Result := 0
+  else
+    Result := FAlquiladasSelectedList.Count;
+end;
+
+function TModulo.GetAlquiladasSelectedTitles: string;
+begin
+  Result := sLineBreak + sLineBreak;
+  qryAlquiladasClientes.First;
+  while not qryAlquiladasClientes.Eof do
+  begin
+    if GetAlquiladasSelected(qryAlquiladasClientesId.Value) then
+      Result := Result + '    ' + qryAlquiladasClientesPelicula.Value + sLineBreak;
+    qryAlquiladasClientes.Next;
+  end;
 end;
 
 initialization

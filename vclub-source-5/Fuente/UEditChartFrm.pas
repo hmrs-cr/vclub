@@ -95,7 +95,7 @@ procedure ReadChartOptions(const aChart: TChart);
 implementation
 
 uses
-  HMUtils, HMRegistry, Jpeg;
+  HMUtils, HMRegistry, Jpeg, UModulo;
 
 {$R *.dfm}
 
@@ -110,7 +110,19 @@ const
   sBackImageMode = sChartBase + 'BackImageMode';
   sBackImageInside = sChartBase + 'BackImageInside';
   sPanelColor = sChartBase + 'PanelColor';
+  sFootTitFont = sChartBase + 'FootTitFont';
+  sFootTitText = sChartBase + 'FootTitText';
+  sMainTitFont = sChartBase + 'MainTitFont';
+  sMainTitAlign = sChartBase + 'MainTitAlign';
+  sLeftAxisTitFont = sChartBase + 'LeftAxisTitFont';
+  sLeftAxisTitText = sChartBase + 'LeftAxisTitText';
 
+
+
+function GetChartBackImageFileName(Chart: TChart): string;
+begin
+  Result := Modulo.ImagesPath + sBackChartsImgPath + Chart.Name + '.jpg';
+end;
 
 procedure SaveChartOptions(const aChart: TChart);
 
@@ -130,19 +142,25 @@ begin
     WriteInteger(VN(sGradDirection), Ord(aChart.Gradient.Direction));
     WriteBool(VN(sGradVisible), AChart.Gradient.Visible);
 
-    ForceDirectories(VClubWorkPath + sBackChartsImgPath);
+    WriteFont(VN(sFootTitFont), aChart.Foot.Font);
+    WriteString(VN(sFootTitText), aChart.Foot.Text.Text);
+    WriteFont(VN(sMainTitFont), aChart.Title.Font);
+    WriteInteger(VN(sMainTitAlign), Ord(aChart.Title.Alignment));
+    WriteFont(VN(sLeftAxisTitFont), aChart.LeftAxis.Title.Font);
+    WriteString(VN(sLeftAxisTitText), aChart.LeftAxis.Title.Caption);
 
     WriteInteger(VN(sBackImageMode), Ord(aChart.BackImageMode));
     WriteBool(VN(sBackImageInside), aChart.BackImageInside);
     WriteInteger(VN(sPanelColor), aChart.Color);
 
     if aChart.BackImage.Graphic = nil then
-      DeleteFile(VClubWorkPath + sBackChartsImgPath + aChart.Name + '.jpg')
+      DeleteFile(GetChartBackImageFileName(aChart))
     else begin
       Jpg := TJpegImage.Create;
       try
          Jpg.Assign(aChart.BackImage.Graphic);
-         Jpg.SaveToFile(VClubWorkPath + sBackChartsImgPath + aChart.Name + '.jpg');
+         ForceDirectories(ExtractFileDir(GetChartBackImageFileName(aChart)));
+         Jpg.SaveToFile(GetChartBackImageFileName(aChart));
       finally
         Jpg.Free;
       end;
@@ -170,8 +188,15 @@ begin
     aChart.BackImageInside := ReadBool(VN(sBackImageInside), aChart.BackImageInside);
     aChart.Color := ReadInteger(VN(sPanelColor), aChart.Color);
 
+    ReadFont(VN(sFootTitFont), aChart.Foot.Font);
+    aChart.Foot.Text.Text := ReadString(VN(sFootTitText), aChart.Foot.Text.Text);
+    ReadFont(VN(sMainTitFont), aChart.Title.Font);
+    aChart.Title.Alignment := TAlignment(ReadInteger(VN(sMainTitAlign), Ord(aChart.Title.Alignment)));
+    ReadFont(VN(sLeftAxisTitFont), aChart.LeftAxis.Title.Font);
+    aChart.LeftAxis.Title.Caption := ReadString(VN(sLeftAxisTitText), aChart.LeftAxis.Title.Caption);
+
     try
-       aChart.BackImage.LoadFromFile(VClubWorkPath + sBackChartsImgPath + aChart.Name + '.jpg');
+       aChart.BackImage.LoadFromFile(GetChartBackImageFileName(aChart));
     except
       aChart.BackImage.Graphic := nil;
     end;

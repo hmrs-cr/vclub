@@ -50,8 +50,10 @@
 // Soporte para herramients personalizadas
 {$DEFINE VCLUB_USE_TOOLS}
 
-{.$DEFINE VCLUB_USE_ESTADISTICAS}
-{.$DEFINE VCLUB_USE_ADVANCED_SQL}
+{$DEFINE VCLUB_USE_SQLMON}
+
+{$DEFINE VCLUB_USE_ESTADISTICAS}
+{$DEFINE VCLUB_USE_ADVANCED_SQL}
 
 // Si VCLUB_USE_SUPERUSER está definido el usuario con carned ###SUPER*USER###
 // tendra todas las peliculas de cortesia

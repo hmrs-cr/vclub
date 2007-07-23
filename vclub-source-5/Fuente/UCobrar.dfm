@@ -18,6 +18,7 @@ object CobrarFrm: TCobrarFrm
   Scaled = False
   ShowHint = True
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   PixelsPerInch = 96
   TextHeight = 13
   object PageControl: TPageControl
@@ -480,10 +481,6 @@ object CobrarFrm: TCobrarFrm
       FieldName = 'Pagada'
       Origin = 'VCLUBDB."Alquiladas.DB".Pagada'
     end
-    object qrySinPagarSelected: TBooleanField
-      FieldName = 'Selected'
-      Origin = 'VCLUBDB."Alquiladas.DB".Selected'
-    end
     object qrySinPagarDeudaId: TIntegerField
       FieldName = 'DeudaId'
       Origin = 'VCLUBDB."Alquiladas.DB".DeudaId'
@@ -491,6 +488,10 @@ object CobrarFrm: TCobrarFrm
     object qrySinPagarContaId: TIntegerField
       FieldName = 'ContaId'
       Origin = 'VCLUBDB."Alquiladas.DB".ContaId'
+    end
+    object qrySinPagarId: TStringField
+      FieldName = 'Id'
+      Size = 32
     end
   end
   object dsSinPagar: TDataSource
@@ -535,10 +536,6 @@ object CobrarFrm: TCobrarFrm
       FieldName = 'Devolucion'
       Origin = 'VCLUBDB."Alquiladas.DB".Devolucion'
     end
-    object qryMultasSinPagarMultaSelected: TBooleanField
-      FieldName = 'MultaSelected'
-      Origin = 'VCLUBDB."Alquiladas.DB".MultaSelected'
-    end
     object qryMultasSinPagarDeudaId: TIntegerField
       FieldName = 'DeudaId'
       Origin = 'VCLUBDB."Alquiladas.DB".DeudaId'
@@ -552,6 +549,10 @@ object CobrarFrm: TCobrarFrm
       FieldName = 'Multa'
       currency = True
       Calculated = True
+    end
+    object qryMultasSinPagarId: TStringField
+      FieldName = 'Id'
+      Size = 32
     end
   end
   object dsMultasSinPagar: TDataSource

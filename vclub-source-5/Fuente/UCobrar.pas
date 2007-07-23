@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.5 2007/07/05 00:36:57 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.6 2007/07/10 19:07:10 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -61,7 +61,6 @@ type
     qrySinPagarPrecio: TFloatField;
     qrySinPagarPeliculaTitulo: TStringField;
     qrySinPagarPagada: TBooleanField;
-    qrySinPagarSelected: TBooleanField;
     qryMultasSinPagar: TZQuery;
     dsMultasSinPagar: TDataSource;
     PageControl: TPageControl;
@@ -75,7 +74,6 @@ type
     qryMultasSinPagarFecha: TDateTimeField;
     qryMultasSinPagarPeliculaTitulo: TStringField;
     qryMultasSinPagarDevolucion: TDateField;
-    qryMultasSinPagarMultaSelected: TBooleanField;
     qrySinPagarDeudaId: TIntegerField;
     qrySinPagarContaId: TIntegerField;
     qryMultasSinPagarDeudaId: TIntegerField;
@@ -89,6 +87,8 @@ type
     ToolButton5: TToolButton;
     ToolButton6: TToolButton;
     qryMultasSinPagarMulta: TFloatField;
+    qryMultasSinPagarId: TStringField;
+    qrySinPagarId: TStringField;
     procedure BlockChars(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
     procedure AceptarBtnClick(Sender: TObject);
@@ -105,7 +105,11 @@ type
     procedure SelectNone(Sender: TObject);
     procedure qrySinPagarBeforeOpen(DataSet: TDataSet);
     procedure qryMultasSinPagarCalcFields(DataSet: TDataSet);
+    procedure FormDestroy(Sender: TObject);
   private
+    FSinPagarSelectedList: TStringList;
+    FMultasSinPagarList: TStringList;
+
     Descuento, PagaCon, TotalAPagar, Cambio,
     SubTotal, MontoExtra: Double;
 
@@ -128,6 +132,14 @@ type
     procedure SetCheckedSinPagar(const Checked: Boolean);
     procedure SetCheckedMultasSinPagar(const Checked: Boolean);
     procedure Prepare(const aConsepto: string; aMonto: Double);
+
+    procedure SetMultasSinPagarSelected(const AlquiladaId: string;
+      const NewVal: Boolean);
+    function GetMultasSinPagarSelected(const AlquiladaId: string): Boolean;
+
+    procedure SetSinPagarSelected(const AlquiladaId: string;
+      const NewVal: Boolean);
+    function GetSinPagarSelected(const AlquiladaId: string): Boolean;
   public
     { Public declarations }
   end;
@@ -323,7 +335,7 @@ begin
         qrySinPagar.First;
         while not qrySinPagar.Eof do
         begin
-          if qrySinPagarSelected.Value then
+          if GetSinPagarSelected(qrySinPagarId.Value) then
           begin
             Strs.Add(Alinear(qrySinPagarPeliculaId.DisplayText, 16) +
               Alinear(qrySinPagarPeliculaTitulo.DisplayText, Ancho - 24) +
@@ -457,7 +469,7 @@ begin
       First;
       while not Eof do
       begin
-        if qrySinPagarSelected.Value then
+        if GetSinPagarSelected(qrySinPagarId.Value) then
         begin
           EditRec(qrySinPagar);
           qrySinPagarPagada.Value := True;
@@ -486,7 +498,7 @@ begin
       First;
       while not Eof do
       begin
-        if qryMultasSinPagarMultaSelected.Value then
+        if GetMultasSinPagarSelected(qryMultasSinPagarId.Value) then
         begin
           EditRec(qryMultasSinPagar);
           qryMultasSinPagarMultaCancelada.Value := True;
@@ -523,7 +535,7 @@ begin
       First;
       while not Eof do
       begin
-        if qryMultasSinPagarMultaSelected.Value then
+        if GetMultasSinPagarSelected(qryMultasSinPagarId.Value) then
         begin
           EditRec(qryMultasSinPagar);
           qryMultasSinPagarMultaCancelada.Value := True;
@@ -554,18 +566,19 @@ procedure TCobrarFrm.SinPagarGridDrawColumnCell(Sender: TObject;
   State: TGridDrawState);
 begin
   if DataCol = 0 then
-    DrawCheckBox(SinPagarGrid.Canvas, Rect, qrySinPagarSelected.Value)
+    DrawCheckBox(SinPagarGrid.Canvas, Rect, GetSinPagarSelected(qrySinPagarId.Value))
   else
     SinPagarGrid.DefaultDrawColumnCell(Rect, DataCol, Column, State);
 end;
 
 procedure TCobrarFrm.SinPagarGridCellClick(Column: TColumn);
+var
+  OldVal: Boolean;
 begin
   if (SinPagarGrid.GetDataCellUnderMouse.X = 0) and (qrySinPagar.RecordCount > 0)then
   begin
-    EditRec(qrySinPagar);
-    qrySinPagarSelected.Value := not qrySinPagarSelected.Value;
-    PostRec(qrySinPagar);
+    OldVal := GetSinPagarSelected(qrySinPagarId.Value);
+    SetSinPagarSelected(qrySinPagarId.Value, not OldVal);
     SinPagarGrid.Repaint;
     ActualizarValores;
     ActualizarEtiquetas;
@@ -581,12 +594,13 @@ begin
 end;
 
 procedure TCobrarFrm.DeudasGridCellClick(Column: TColumn);
+var
+  OldVal: Boolean;
 begin
   if (DeudasGrid.GetDataCellUnderMouse.X = 0) and (qryMultasSinPagar.RecordCount > 0)then
   begin
-    EditRec(qryMultasSinPagar);
-    qryMultasSinPagarMultaSelected.Value := not qryMultasSinPagarMultaSelected.Value;
-    PostRec(qryMultasSinPagar);
+    OldVal := GetMultasSinPagarSelected(qryMultasSinPagarId.Value);
+    SetMultasSinPagarSelected(qryMultasSinPagarId.Value, not OldVal);
     DeudasGrid.Repaint;
     ActualizarValores;
     ActualizarEtiquetas;
@@ -599,7 +613,7 @@ procedure TCobrarFrm.DeudasGridDrawColumnCell(Sender: TObject;
   State: TGridDrawState);
 begin
   if DataCol = 0 then
-    DrawCheckBox(DeudasGrid.Canvas, Rect, qryMultasSinPagarMultaSelected.Value)
+    DrawCheckBox(DeudasGrid.Canvas, Rect, GetMultasSinPagarSelected(qryMultasSinPagarId.Value))
   else
     DeudasGrid.DefaultDrawColumnCell(Rect, DataCol, Column, State);
 end;
@@ -654,7 +668,7 @@ begin
         First;
         while not EOF do
         begin
-          if qrySinPagarSelected.Value then
+          if GetSinPagarSelected(qrySinPagarId.Value) then
           begin
             SubTotal := SubTotal + qrySinPagarPrecio.Value;
             Inc(FPeliculasSinCobrar);
@@ -678,7 +692,7 @@ begin
         First;
         while not Eof do
         begin
-          if qryMultasSinPagarMultaSelected.Value then
+          if GetMultasSinPagarSelected(qryMultasSinPagarId.Value) then
           begin
             MontoExtra := MontoExtra + qryMultasSinPagarMulta.Value;
             Inc(FMultasSinCobrar);
@@ -733,38 +747,46 @@ begin
   UpdateStatusBar;
 end;
 
-procedure InternalSetChecked(Field: TBooleanField; const Value: Boolean);
+procedure TCobrarFrm.SetCheckedMultasSinPagar(const Checked: Boolean);
 var
   Bookmark: TBookmark;
-  DataSet: TDataset;
 begin
-  Dataset := Field.DataSet;
-  Dataset.DisableControls;
-  Bookmark := Dataset.GetBookmark;
+  Bookmark := qryMultasSinPagar.GetBookmark;
+  qryMultasSinPagar.DisableControls;
   try
-    Dataset.First;
-    while not Dataset.Eof do
+    qryMultasSinPagar.First;
+    while not qryMultasSinPagar.Eof do
     begin
-      EditRec(Dataset);
-      Field.Value := Value;
-      PostRec(Dataset);
-      Dataset.Next;
+      SetMultasSinPagarSelected(qryMultasSinPagarId.Value, Checked);
+      qryMultasSinPagar.Next;
     end;
-    Dataset.GotoBookmark(Bookmark);
+    qryMultasSinPagar.GotoBookmark(Bookmark);
   finally
-    Dataset.EnableControls;
-    Dataset.FreeBookmark(Bookmark);
+    qryMultasSinPagar.EnableControls;
+    qryMultasSinPagar.FreeBookmark(Bookmark);
+    DeudasGrid.Repaint;
   end;
 end;
 
-procedure TCobrarFrm.SetCheckedMultasSinPagar(const Checked: Boolean);
-begin
-  InternalSetChecked(qryMultasSinPagarMultaSelected, Checked);
-end;
-
 procedure TCobrarFrm.SetCheckedSinPagar(const Checked: Boolean);
+var
+  Bookmark: TBookmark;
 begin
-  InternalSetChecked(qrySinPagarSelected, Checked);
+  Bookmark := qrySinPagar.GetBookmark;
+  qrySinPagar.DisableControls;
+  try
+    qrySinPagar.First;
+    while not qrySinPagar.Eof do
+    begin
+      SetSinPagarSelected(qrySinPagarId.Value, Checked);
+      qrySinPagar.Next;
+    end;
+    qrySinPagar.GotoBookmark(Bookmark);
+  finally
+    qrySinPagar.EnableControls;
+    qrySinPagar.FreeBookmark(Bookmark);
+    DeudasGrid.Repaint;
+  end;
 end;
 
 procedure TCobrarFrm.qrySinPagarBeforeOpen(DataSet: TDataSet);
@@ -826,6 +848,36 @@ begin
     ActualizarEtiquetas;
   end;
   UpdateStatusBar;
+end;
+
+function TCobrarFrm.GetSinPagarSelected(
+  const AlquiladaId: string): Boolean;
+begin
+  Result := GetSelectedList(FSinPagarSelectedList, AlquiladaId);
+end;
+
+procedure TCobrarFrm.SetSinPagarSelected(const AlquiladaId: string;
+  const NewVal: Boolean);
+begin
+  SetSelectedList(FSinPagarSelectedList, AlquiladaId, NewVal);
+end;
+
+function TCobrarFrm.GetMultasSinPagarSelected(
+  const AlquiladaId: string): Boolean;
+begin
+  Result := GetSelectedList(FMultasSinPagarList, AlquiladaId);
+end;
+
+procedure TCobrarFrm.SetMultasSinPagarSelected(const AlquiladaId: string;
+  const NewVal: Boolean);
+begin
+  SetSelectedList(FMultasSinPagarList, AlquiladaId, NewVal);
+end;
+
+procedure TCobrarFrm.FormDestroy(Sender: TObject);
+begin
+  FMultasSinPagarList.Free;
+  FSinPagarSelectedList.Free;
 end;
 
 end.

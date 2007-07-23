@@ -56,7 +56,7 @@ Type
     TitAlign, ColAlign, Campos: TComboBox;
     TitColor, ColColor, GridColor: TPanel;
     SoloLectura, ColVisible, GridTitles,
-    Indicador, ColLines, RowLines, MultySelect: TCheckBox;
+    Indicador, ColLines, RowLines: TCheckBox;
     AplicarBtn: TButton;
     Agregar, Quitar: TMenuItem;
     Procedure Inicializar(SelectColumn: Integer = -1);
@@ -330,16 +330,6 @@ Begin
     Caption := 'Líneas de filas';
   end;
 
-  MultySelect := TCheckBox.Create(Self);
-  With MultySelect do
-  Begin
-    Parent := GridGB;
-    Left := ColLines.Left;
-    Top := RowLines.Top + RowLines.Height+ 3;
-    Width := 120;
-    Caption := 'Selección multiple';
-  end;
-
   GridColor := TPanel.Create(Self);
   With GridColor do
   Begin
@@ -552,7 +542,6 @@ Begin
   Indicador.Checked := dgIndicator in Grid.Options;
   ColLines.Checked := dgColLines in Grid.Options;
   RowLines.Checked := dgRowLines in Grid.Options;
-  MultySelect.Checked := dgMultiSelect in Grid.Options;
 end;
 
 Procedure THMEditGrid.Asignar;
@@ -574,7 +563,6 @@ Begin
   AgregarQuitar(Indicador, dgIndicator);
   AgregarQuitar(ColLines, dgColLines);
   AgregarQuitar(RowLines, dgRowLines);
-  AgregarQuitar(MultySelect, dgMultiSelect);
   Grid.Options := GridOptions;
 end;
 

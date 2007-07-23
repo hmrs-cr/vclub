@@ -81,8 +81,6 @@ MultaCancelada ENUM('N','Y')  NULL,
 DeudaId INTEGER  NULL,
 ContaId INTEGER  NULL,
 Cortesia ENUM('N','Y')  NULL,
-Selected ENUM('N','Y')  NULL,
-MultaSelected ENUM('N','Y')  NULL,
 ContaIds TEXT  NULL);
 
 CREATE INDEX AlquiladasByPeliId ON Alquiladas(PeliculaId  ASC);

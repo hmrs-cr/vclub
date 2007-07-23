@@ -59,14 +59,14 @@ const
   sSQLTotalIngresByDateCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE ' +
     '(Fecha BETWEEN "%s" AND "%s") AND (CarnedCliente = "%s")';
 
-  SSQLPelisConMulta = 'SELECT PeliculaId, Precio, MultaCancelada, MultaSelected, ' +
+  SSQLPelisConMulta = 'SELECT Id, PeliculaId, Precio, MultaCancelada, ' +
     'Fecha, Devolucion, DeudaId, ContaId FROM Alquiladas WHERE ClienteId = ''%s'' AND ' +
     'MultaCancelada = ''N'' AND Devolucion < ''%s'' ORDER BY Fecha DESC';
 
   SSQLInsertIntoVistas = 'INSERT INTO Vistas VALUES (''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
   SSQLSelectFromVistas = 'SELECT * FROM Vistas WHERE ClienteId=''%s'' AND PeliculaId=''%s''';
 
-  SSQLPelisSinPagar = 'SELECT PeliculaId, Precio, Pagada, Selected, Fecha, DeudaId, ContaId ' +
+  SSQLPelisSinPagar = 'SELECT Id, PeliculaId, Precio, Pagada, Fecha, DeudaId, ContaId ' +
    'FROM Alquiladas WHERE ClienteId = ''%s'' AND  Pagada = ''N'' AND ' +
    'Cortesia = ''N'' ORDER BY Fecha DESC';
 

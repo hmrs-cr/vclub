@@ -36,7 +36,7 @@ object VC2MainForm: TVC2MainForm
     Top = 2
     Width = 792
     Height = 489
-    ActivePage = InformacionSec
+    ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
     Images = Imagenes
@@ -214,7 +214,7 @@ object VC2MainForm: TVC2MainForm
           Font.Height = -11
           Font.Name = 'MS Sans Serif'
           Font.Style = []
-          Options = [dgTitles, dgColLines, dgTabs, dgRowSelect, dgAlwaysShowSelection, dgConfirmDelete, dgCancelOnExit, dgMultiSelect]
+          Options = [dgTitles, dgColLines, dgTabs, dgRowSelect, dgAlwaysShowSelection, dgConfirmDelete, dgCancelOnExit]
           ParentFont = False
           PopupMenu = AlquiladasPeliculasPopup
           ReadOnly = True
@@ -224,10 +224,16 @@ object VC2MainForm: TVC2MainForm
           TitleFont.Height = -11
           TitleFont.Name = 'MS Sans Serif'
           TitleFont.Style = [fsBold]
+          OnCellClick = PeliculasGrdCellClick
           OnDrawColumnCell = PeliculasGrdDrawColumnCell
           OnDblClick = PeliculasGrdDblClick
           OnKeyDown = PeliculasGrdKeyDown
           Columns = <
+            item
+              Expanded = False
+              Width = 16
+              Visible = True
+            end
             item
               Expanded = False
               FieldName = 'PeliculaId'
@@ -951,7 +957,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 12
-              Height = 22
+              Height = 13
               Caption = ' a '
             end
             object AlquiladasFecha2: TDateTimePicker
@@ -1130,7 +1136,7 @@ object VC2MainForm: TVC2MainForm
               Left = 282
               Top = 0
               Width = 12
-              Height = 22
+              Height = 13
               Caption = ' a '
             end
             object ContaFecha2: TDateTimePicker
@@ -1260,8 +1266,8 @@ object VC2MainForm: TVC2MainForm
             object IngresosLbl: TLabel
               Left = 3
               Top = 3
-              Width = 770
-              Height = 22
+              Width = 5
+              Height = 13
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
