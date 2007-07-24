@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.26 2007/07/23 20:07:47 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.28 2007/07/24 19:12:41 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -524,8 +524,6 @@ procedure TModulo.OpenSession;
     end;
   end;
 
-{var
-  Msg: string;}
 begin
   Cerrando := False;
   DelOldAutobackups := False;
@@ -613,7 +611,7 @@ begin
       end else
         if not DBConnection.Connected then
         begin
-          EditDBParams;
+          EditDBParams(Format(sSQLConnectError, [E.Message]));
           Halt(1);
         end;
         if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or not LibraryLoader.Loaded then
@@ -1543,7 +1541,7 @@ procedure TModulo.CreateDataBase(const ADataBaseName: string = '');
 begin
   if Trim(ADataBaseName) <> '' then
     DatabaseDir := ExtractFileDir(ADataBaseName);
-  if not DirectoryExists(DatabaseDir) then
+  if (DatabaseDir <> '') and (not DirectoryExists(DatabaseDir)) then
     ForceDirectories(DatabaseDir);
   CloseSession;
   with CreateDBCreator(ADataBaseName) do

@@ -19,7 +19,7 @@
 
 { Configuración para el compilador }
 
-{ $Id: Config.inc,v 1.3 2007/07/05 20:45:46 ranametal Exp $ }
+{ $Id: Config.inc,v 1.5 2007/07/23 20:07:47 ranametal Exp $ }
 
 
 // Para compilar ELIMINAR LA SIGUIE LINEA:
@@ -50,7 +50,7 @@
 // Soporte para herramients personalizadas
 {$DEFINE VCLUB_USE_TOOLS}
 
-{$DEFINE VCLUB_USE_SQLMON}
+{.$DEFINE VCLUB_USE_SQLMON}
 
 {$DEFINE VCLUB_USE_ESTADISTICAS}
 {$DEFINE VCLUB_USE_ADVANCED_SQL}

@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.7 2007/07/13 20:34:06 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.8 2007/07/24 19:12:41 ranametal Exp $ }
 
 interface
 
@@ -201,7 +201,7 @@ const
 
   sDefaultMySQLEmbededArgs = '"--basedir=./","--datadir=./Data/data",' +
     '"--character-sets-dir=./Data/share/charsets",' +
-    '"--language=./Data/share/english","--skip-innodb","--key_buffer_size=32M"';
+    '"--language=./Data/share/spanish","--skip-innodb","--key_buffer_size=32M"';
 
 
   ppSiempre = 0;

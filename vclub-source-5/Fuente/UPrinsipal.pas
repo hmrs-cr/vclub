@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.23 2007/07/23 20:07:47 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.25 2007/07/24 22:13:12 ranametal Exp $ }
 
 interface
 
@@ -823,7 +823,6 @@ var
   TmpBmp: TBitmap;
   I: Integer;
   S, S2: string;
-  SpellFixed: Boolean;
 {$IFDEF VCLUB_USE_TOOLS}
    C, X: Integer;
    ToolsMenu: TMenuItem;
@@ -1019,41 +1018,17 @@ begin
 {$ENDIF}
 
   // Se cargan las configuraciones de las DBGrids
-  LoadGridFromReg(AlquiladasGrd);
   LoadGridFromReg(PeliculasGrd);
   LoadGridFromReg(ClientesGrd);
 
   PeliculasGrd.FirstColumnChecks := True;
   PeliculasGrd.OnFirstColumnCheckCheckedChange := PeliculasGrdFirstColumnCheckCheckedChange;
 
-  // Esta maniobra es para arreglar los errores de ortografia.
-  SpellFixed := Reg.ReadBool(SGrids + '|' +' SpellFixed', False);
-  if not SpellFixed then
-    S := MorososGrd.Columns[0].Title.Caption;
-  LoadGridFromReg(MorososGrd); {}
-  if not SpellFixed then
-    MorososGrd.Columns[0].Title.Caption := S;
+  LoadGridFromReg(MorososGrd);
+  LoadGridFromReg(DeudososGrd);
+  LoadGridFromReg(AlquiladasGrd);
+  LoadGridFromReg(IngresosGrd);
 
-  if not SpellFixed then
-  begin
-    S := IngresosGrd.Columns[0].Title.Caption;
-    S2 := IngresosGrd.Columns[1].Title.Caption;
-  end;
-  LoadGridFromReg(IngresosGrd); {}
-  if not SpellFixed then
-  begin
-    IngresosGrd.Columns[0].Title.Caption := S;
-    IngresosGrd.Columns[1].Title.Caption := S2;
-  end;
-
-  if not SpellFixed then
-    S := DeudososGrd.Columns[0].Title.Caption;
-  LoadGridFromReg(DeudososGrd); {}
-  if not SpellFixed then
-    DeudososGrd.Columns[0].Title.Caption := S;
-
-  if not SpellFixed then
-    Reg.WriteBool(SGrids + '|' +' SpellFixed', True);
 
   AutoCloseTables := Reg.ReadBool(SAutoCloseTables, True);
 
@@ -2165,7 +2140,7 @@ end;
 
 procedure TVC2MainForm.QuitarPeliculaCommandExecute(Sender: TObject);
 
-  procedure InternalQuitarPelicula(DeleteAlquilda: Boolean = True);
+  procedure InternalQuitarPelicula;
   begin
     with Modulo do
      begin
@@ -2182,8 +2157,7 @@ procedure TVC2MainForm.QuitarPeliculaCommandExecute(Sender: TObject);
          AddDeudaEntry(SMulta + ': ' + qryAlquiladasClientesPeliculaId.Value, tblClientesCarned.Value, GetPeliculaMulta(qryAlquiladasClientesPeliculaId.Value,
            qryAlquiladasClientesDevolucion.Value));
 
-       if DeleteAlquilda then
-         qryAlquiladasClientes.Delete;
+       qryAlquiladasClientes.Delete;
      end;
   end;
 
@@ -2605,20 +2579,22 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
   end;
 
 
-  procedure InternalAnularAlquiler(DeleteAlquilda: Boolean = True);
+  function InternalAnularAlquiler: Boolean;
   begin
     with Modulo do
     begin
+       Result := True;
        if not EstaPeliculaSePaga then
        begin
          if DifDias(Date, qryAlquiladasClientesFecha.Value) > Reg.ReadInteger(SAAPDaysCount, 0) then
-           ErrorDlg(Format(SNoAnular, [qryAlquiladasClientesPelicula.Value]))
-         else
-           AnularAlquilerPagado(DeleteAlquilda);
+         begin
+           ErrorDlg(Format(SNoAnular, [qryAlquiladasClientesPelicula.Value]));
+           Result := False;
+         end else
+           AnularAlquilerPagado;
        end else
        begin
-         if DeleteAlquilda then
-           qryAlquiladasClientes.Delete;
+         qryAlquiladasClientes.Delete;
          IncAnuldasCount;
        end;
     end;
@@ -2674,7 +2650,8 @@ begin
             while not Modulo.qryAlquiladasClientes.Eof do
             begin
               if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
-                InternalAnularAlquiler
+                if not InternalAnularAlquiler then
+                  Modulo.qryAlquiladasClientes.Next
               else
                 Modulo.qryAlquiladasClientes.Next;
               ProgForm.UpdateProgress;

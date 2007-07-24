@@ -20,13 +20,17 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.18 2007/07/17 23:50:17 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.20 2007/07/24 19:12:41 ranametal Exp $ }
 
 interface
 
 {$I Config.inc}
 
 resourcestring
+  sSQLConnectError = 'Ocurrío un error al conectarse a la base de datos. ' +
+    'Por favor revise que la configuración sea la correcta e intentelo de nuevo.' + sLineBreak +
+    'El error fue:' + sLineBreak + sLineBreak + '%s';
+    
   sMySQLServLabel = 'MySQL Servidor remoto es útil para video clubs ' +
       'con mas de un punto de venta pero requiere la instalación, configuración ' +
       'y puesta a punto de un servidor MySQL,  esto es recomendado que sea ' +
