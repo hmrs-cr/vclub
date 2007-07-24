@@ -1,7 +1,7 @@
 unit HMDBGrid;
 {
     HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
-    Copyright (C) 2001-2004  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -21,7 +21,7 @@ unit HMDBGrid;
 // Esta es una nueva DBGrid con un mejor soporte para la rueda del ratón
 // y otras pequeñas mejoras.
 
-{ $Id: HMDBGrid.pas,v 1.2 2007/07/09 19:54:25 ranametal Exp $ }
+{ $Id: HMDBGrid.pas,v 1.3 2007/07/13 20:34:06 ranametal Exp $ }
 
 interface
 
@@ -32,10 +32,16 @@ uses
 type
   TCanSelectColEvent = procedure (Sender: TObject; Column: TColumn;
      Var Canselect: Boolean) of object;
+  TFirstColumnCheckCheckedChangeEvent = procedure(Sender: TObject;
+    NewCheckedVal: Boolean) of object;
 
   THMDBGrid = class(TDBGrid)
   private
     FCanSelectCol: TCanSelectColEvent;
+    FOnFirstColumnCheckCheckedChange: TFirstColumnCheckCheckedChangeEvent;
+    FFirstColumnChecks: Boolean;
+    FFirstColumnCheckChecked: Boolean;
+    procedure SetFirstColumnCheckChecked(const Value: Boolean);
   protected
     function DoMouseWheelDown(Shift: TShiftState;
       MousePos: TPoint): Boolean; override;
@@ -43,6 +49,8 @@ type
        MousePos: TPoint): Boolean; override;
     function SelectCell(ACol, ARow: Longint): Boolean;  override;
     procedure DblClick; override;
+    procedure TitleClick(Column: TColumn); override;
+    procedure DrawCell(ACol, ARow: Longint; ARect: TRect; AState: TGridDrawState); override;
   public
     constructor Create(AOwner: TComponent); override;
     procedure DoPageUp;
@@ -50,20 +58,36 @@ type
     function GetDataCellUnderMouse: TGridCoord;
     procedure ShowEditor;
   published
+    property FirstColumnChecks: Boolean read FFirstColumnChecks write FFirstColumnChecks;
+    property FirstColumnCheckChecked: Boolean read FFirstColumnCheckChecked write SetFirstColumnCheckChecked;
     Property OnCanSelectCol: TCanSelectColEvent  Read FCanSelectCol write FCanSelectCol;
+    property OnFirstColumnCheckCheckedChange: TFirstColumnCheckCheckedChangeEvent
+      read FOnFirstColumnCheckCheckedChange write FOnFirstColumnCheckCheckedChange;
     Property OnResize;
   end;
 
 Procedure Register;
 implementation
 uses
-  EditGrd;
+  EditGrd, HMUtils;
 
 procedure Register;
 begin
   RegisterComponents('Data Controls', [THMDBGrid]);
 end;
 
+
+procedure THMDBGrid.TitleClick(Column: TColumn);
+begin
+  if (FFirstColumnChecks and (Column.Index = 0)) then
+  begin
+    FFirstColumnCheckChecked := not FFirstColumnCheckChecked;
+    if Assigned(FOnFirstColumnCheckCheckedChange) then
+      FOnFirstColumnCheckCheckedChange(Self, FFirstColumnCheckChecked);
+    Repaint;
+  end;
+  inherited TitleClick(Column);
+end;
 
 constructor THMDBGrid.Create(AOwner: TComponent);
 Begin
@@ -77,7 +101,7 @@ var
   Cell: TGridCoord;
 begin
   Cell := GetDataCellUnderMouse;
-  if (Cell.Y = -1) then
+  if (Cell.Y = -1) and not(FFirstColumnChecks and (Cell.X = 0)) then
     EditGrid(Self, Cell.X)
   else
     inherited DblClick;
@@ -120,6 +144,14 @@ begin
     DataLink.DataSet.MoveBy(-VisibleRowCount);
 end;
 
+procedure THMDBGrid.DrawCell(ACol, ARow: Integer; ARect: TRect;
+  AState: TGridDrawState);
+begin
+  inherited DrawCell(ACol, ARow, ARect, AState);
+  if FFirstColumnChecks and (gdFixed in AState) and (RawToDataColumn(ACol) = 0) then
+    DrawCheckBox(Canvas, ARect, FFirstColumnCheckChecked);
+end;
+
 function THMDBGrid.GetDataCellUnderMouse: TGridCoord;
 var
   Point: TPoint;
@@ -143,6 +175,16 @@ begin
   Self.Show;
   inherited ShowEditor;
   Self.SetFocus;
+end;
+
+procedure THMDBGrid.SetFirstColumnCheckChecked(const Value: Boolean);
+begin
+  if Value <> FFirstColumnCheckChecked then
+  begin
+    FFirstColumnCheckChecked := Value;
+    if Assigned(FOnFirstColumnCheckCheckedChange) then
+      FOnFirstColumnCheckCheckedChange(Self, FFirstColumnCheckChecked);
+  end;
 end;
 
 end.
