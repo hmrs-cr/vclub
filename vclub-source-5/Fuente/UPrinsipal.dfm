@@ -35,7 +35,7 @@ object VC2MainForm: TVC2MainForm
     Left = 0
     Top = 2
     Width = 792
-    Height = 489
+    Height = 481
     ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
@@ -55,7 +55,7 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 293
+        Top = 285
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -191,7 +191,7 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 297
+        Top = 289
         Width = 784
         Height = 160
         Align = alBottom
@@ -394,7 +394,7 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Pel'#237'c&ulas'
       object Splitter2: TSplitter
         Left = 0
-        Top = 293
+        Top = 285
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -482,7 +482,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -508,10 +508,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -529,7 +529,7 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 297
+        Top = 289
         Width = 784
         Height = 160
         Align = alBottom
@@ -640,7 +640,7 @@ object VC2MainForm: TVC2MainForm
         Left = 0
         Top = 0
         Width = 784
-        Height = 457
+        Height = 449
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -1283,7 +1283,7 @@ object VC2MainForm: TVC2MainForm
   end
   object EstadoBar: TStatusBar
     Left = 0
-    Top = 491
+    Top = 483
     Width = 792
     Height = 19
     Hint = 

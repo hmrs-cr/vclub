@@ -1,6 +1,6 @@
 object OpcionesFrm: TOpcionesFrm
-  Left = 228
-  Top = 133
+  Left = 372
+  Top = 140
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Opciones'
@@ -84,7 +84,7 @@ object OpcionesFrm: TOpcionesFrm
       Top = 1
       Width = 375
       Height = 376
-      ActivePage = PrintTabSheet
+      ActivePage = DataBaseTabSheet
       Align = alClient
       MultiLine = True
       Style = tsButtons
@@ -755,7 +755,7 @@ object OpcionesFrm: TOpcionesFrm
         TabVisible = False
         object StaticText2: TLabel
           Left = 8
-          Top = 280
+          Top = 336
           Width = 113
           Height = 13
           Caption = 'Respaldos autom'#225'ticos:'
@@ -763,7 +763,7 @@ object OpcionesFrm: TOpcionesFrm
         end
         object AutoBackupCount: TUpDown
           Left = 177
-          Top = 280
+          Top = 336
           Width = 15
           Height = 21
           Associate = AutoBackupEdt
@@ -773,7 +773,7 @@ object OpcionesFrm: TOpcionesFrm
         end
         object AutoBackupEdt: TEdit
           Left = 136
-          Top = 280
+          Top = 336
           Width = 41
           Height = 21
           TabOrder = 1
@@ -783,43 +783,69 @@ object OpcionesFrm: TOpcionesFrm
           Left = 8
           Top = 8
           Width = 345
-          Height = 249
+          Height = 321
           Caption = 'Configuraci'#243'n de la base de datos'
           TabOrder = 2
           object Label11: TLabel
             Left = 24
-            Top = 32
+            Top = 24
             Width = 109
             Height = 13
             Caption = '&Tipo de base de datos:'
             FocusControl = DataBaseTipeComboBox
           end
+          object DBTypeLabel: TLabel
+            Left = 16
+            Top = 56
+            Width = 313
+            Height = 57
+            AutoSize = False
+            Caption = '*'
+            WordWrap = True
+          end
           object DataBaseTipeComboBox: TComboBox
             Left = 152
-            Top = 32
-            Width = 121
+            Top = 24
+            Width = 153
             Height = 21
             Style = csDropDownList
             ItemHeight = 13
-            ItemIndex = 0
             TabOrder = 0
-            Text = 'MySQL Embedido'
             OnChange = DataBaseTipeComboBoxChange
             Items.Strings = (
-              'MySQL Embedido'
-              'MySQL Remodo')
+              'MySQL Local incrustado'
+              'MySQL Servidor remodo')
           end
           object Notebook: TNotebook
             Left = 16
-            Top = 32
+            Top = 112
             Width = 313
-            Height = 153
-            PageIndex = 1
+            Height = 201
             TabOrder = 1
             object TPage
               Left = 0
               Top = 0
               Caption = 'SQLite'
+              object Label17: TLabel
+                Left = 8
+                Top = 8
+                Width = 297
+                Height = 41
+                AutoSize = False
+                Caption = 
+                  'Par'#225'metros de MySQL incrustado No se recomienda cambiar estos pa' +
+                  'rametros, su mal uso puede causar que HM VClub deje de funcionar' +
+                  ' correctamente.'
+                WordWrap = True
+              end
+              object MySQLEmbeddedArgumentsEdt: TMemo
+                Left = 8
+                Top = 54
+                Width = 297
+                Height = 145
+                ScrollBars = ssBoth
+                TabOrder = 0
+              end
             end
             object TPage
               Left = 0

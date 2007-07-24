@@ -20,7 +20,7 @@ unit UAboutBox;
 
 { Dialogo de Acerca de..}
 
-{ $Id: UAboutBox.pas,v 1.5 2007/07/09 19:54:26 ranametal Exp $ }
+{ $Id: UAboutBox.pas,v 1.6 2007/07/10 02:57:15 ranametal Exp $ }
 
 interface
 
@@ -97,12 +97,12 @@ begin
   Label10.Caption := WebSite;
   ExeLbl.Hint := ParamStr(0);
   ExeLbl.Caption := SEnEjecucion + ExeLbl.Hint;
-  { TODO : Mejorar esto }
   if Modulo.FDBEngineEmbeded then
-        DataDirLbl.Hint := Modulo.DBConnection.Database
-    else
-        DataDirLbl.Hint := Format(SMySQLDataDir, [Modulo.DBConnection.HostName,
-          Modulo.DBConnection.User, Modulo.DBConnection.Database]);
+    DataDirLbl.Hint := Format(sMySQLEmbeddedDir, [Modulo.DatabaseDirectory,
+      Modulo.DBConnection.Database])
+  else
+    DataDirLbl.Hint := Format(SMySQLDataDir, [Modulo.DBConnection.HostName,
+      Modulo.DBConnection.User, Modulo.DBConnection.Database]);
   DataDirLbl.Caption := SDataDir + DataDirLbl.Hint;
   WorkDirLbl.Hint := VClubWorkPath;
   WorkDirLbl.Caption := SWorkDir + WorkDirLbl.Hint;

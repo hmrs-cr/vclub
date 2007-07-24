@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.6 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.7 2007/07/13 20:34:06 ranametal Exp $ }
 
 interface
 
@@ -122,6 +122,9 @@ type
     UsuarioEdit: TEdit;
     PassEdit: TEdit;
     DBNameEdit: TEdit;
+    DBTypeLabel: TLabel;
+    MySQLEmbeddedArgumentsEdt: TMemo;
+    Label17: TLabel;
     procedure ExaminarBtnClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure Button1Click(Sender: TObject);
@@ -181,6 +184,7 @@ const
   srDBUserName = srDBOptions + 'UserName';
   srDBPassword = srDBOptions + 'Password';
   srDBMySQLEmbeded = srDBOptions + 'MySQLEmbeded';
+  srDBMySQLEmbededArgs = srDBOptions + 'MySQLEmbededArgs';
   srDBPort = srDBOptions + 'Port';
   srDBDriver = srDBOptions + 'Driver';
   srDBDatabaseNameMySQL = srDBOptions + 'MySQLDatabaseName';
@@ -194,6 +198,11 @@ const
   DefCaption = 'VC2';
   DefSplash = '';
   DefCopiaDes = True;
+
+  sDefaultMySQLEmbededArgs = '"--basedir=./","--datadir=./Data/data",' +
+    '"--character-sets-dir=./Data/share/charsets",' +
+    '"--language=./Data/share/english","--skip-innodb","--key_buffer_size=32M"';
+
 
   ppSiempre = 0;
   ppNunca = 1;
@@ -265,6 +274,12 @@ begin
     DomingoChk.Checked := ReadBool(SSaltarDomingo, True);
     SabadoChk.Checked := ReadBool(SSaltarSabado, False);
     MorososChk.Checked := ReadBool(SIgnoreMorosWarning, False);
+    if ReadBool(srDBMySQLEmbeded, True) then
+      DataBaseTipeComboBox.ItemIndex := 0
+    else
+      DataBaseTipeComboBox.ItemIndex := 1;
+    DataBaseTipeComboBoxChange(DataBaseTipeComboBox);
+    MySQLEmbeddedArgumentsEdt.Lines.CommaText := Reg.ReadString(srDBMySQLEmbededArgs, sDefaultMySQLEmbededArgs);
 //    CobrarAfiliacionChk.Checked := ReadBool(SAutoCobrarAfiliacion, False);
 
     FontDef(FontDlg.Font);
@@ -382,6 +397,9 @@ begin
       WriteString(srDBUserName, UsuarioEdit.Text);
       WriteString(srDBPassword, PassEdit.Text);
       WriteString(srDBDatabaseNameMySQL, DBNameEdit.Text);
+
+      WriteString(srDBMySQLEmbededArgs, MySQLEmbeddedArgumentsEdt.Lines.CommaText);
+      WriteBool(srDBMySQLEmbeded, DataBaseTipeComboBox.ItemIndex = 0);
     end;
 end;
 
@@ -455,7 +473,11 @@ end;
 
 procedure TOpcionesFrm.DataBaseTipeComboBoxChange(Sender: TObject);
 begin
- Notebook.PageIndex := DataBaseTipeComboBox.ItemIndex;
+  Notebook.PageIndex := DataBaseTipeComboBox.ItemIndex;
+  case Notebook.PageIndex of
+    0: DBTypeLabel.Caption := sMySQLEmbeddedLabel ;
+    1: DBTypeLabel.Caption := sMySQLServLabel;
+  end;
 end;
 
 initialization

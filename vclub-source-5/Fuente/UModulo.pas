@@ -403,7 +403,7 @@ Begin
   begin
     Result := ReadXOption(SBackUpDir, VClubWorkPath + 'Respaldo');
     AlternateBackupDir := Result;
-    WriteXOption(SBackUpDir, Result, True);
+    //WriteXOption(SBackUpDir, Result, True);
   end
     else
       Result := AlternateBackupDir;
@@ -508,6 +508,22 @@ procedure TModulo.OpenSession;
     end;
   end;
 
+  procedure ReadMySQLArgs(Props: TStrings);
+  const
+    sServArg = 'ServerArgument%d=%s';
+  var
+    C: Integer;
+  begin
+    with TStringList.Create do
+    try
+      CommaText := Reg.ReadString(srDBMySQLEmbededArgs, sDefaultMySQLEmbededArgs);
+      for C := 0 to Count - 1 do
+        Props.Add(Format(sServArg, [C + 1, Strings[C]]));
+    finally
+      Free;
+    end;
+  end;
+
 {var
   Msg: string;}
 begin
@@ -520,15 +536,15 @@ begin
 
     with Reg do
     begin
-      FDBEngineEmbeded := ReadBool(srDBMySQLEmbeded, False);
+      FDBEngineEmbeded := ReadBool(srDBMySQLEmbeded, True);
       if FDBEngineEmbeded then
       begin
         DBConnection.Protocol := sZeosDriverMySQLEmbded;
-        DBConnection.Properties.Values['ServerArgument1'] := '--datadir=./Data';
-        DBConnection.Properties.Values['ServerArgument2'] := '--character-sets-dir=./Share/charsets';
-        DBConnection.Properties.Values['ServerArgument4'] := '--language=./Share/spanish';
-        DBConnection.Properties.Values['ServerArgument4'] := '--skip-innodb';
-        DBConnection.Properties.Values['ServerArgument6'] := '--key_buffer_size=32M';
+        DBConnection.Properties.Text := 'compress=yes' + sLineBreak +
+                                        'dbless=no' + sLineBreak +
+                                        'useresult=no' + sLineBreak +
+                                        'timeout=30';
+        ReadMySQLArgs(DBConnection.Properties);
       end else
       begin
         DBConnection.Protocol := sZeosDriverMySQL;
@@ -569,7 +585,7 @@ begin
       //ShowMEssage(E.ClassName);
       if E is EZSQLException then
       begin
-        ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
+        //ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
         case EZSQLException(E).ErrorCode of
          2005: begin
                   EditDBParams(Format(sNoSeConectoMySQLnoHost, [DBConnection.Database]));
@@ -595,9 +611,13 @@ begin
                       DBConnection.Database, DBConnection.HostName]));
         end;
       end else
-        if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or
-          not LibraryLoader.Loaded then
-            ErrorFatal(sNolibMySQL);
+        if not DBConnection.Connected then
+        begin
+          EditDBParams;
+          Halt(1);
+        end;
+        if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or not LibraryLoader.Loaded then
+         ErrorFatal(sNolibMySQL);
     end;
   end;
 
@@ -851,6 +871,8 @@ begin
    end;
    AgregarPeliculasFrm.Caption := Format(SAgregarALista, [tblClientesNombre.Value]);
   end;
+  if (VC2MainForm <> nil) then
+    VC2MainForm.PeliculasGrd.FirstColumnCheckChecked := False;
   FreeAndNil(FAlquiladasSelectedList);
 end;
 

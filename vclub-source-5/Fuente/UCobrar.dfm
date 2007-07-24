@@ -1,6 +1,6 @@
 object CobrarFrm: TCobrarFrm
-  Left = 175
-  Top = 19
+  Left = 217
+  Top = 85
   HelpContext = 50
   BorderStyle = bsDialog
   BorderWidth = 8
@@ -232,7 +232,7 @@ object CobrarFrm: TCobrarFrm
     TabOrder = 0
     object Bevel1: TBevel
       Left = 20
-      Top = 195
+      Top = 187
       Width = 369
       Height = 9
       Shape = bsTopLine
@@ -240,7 +240,7 @@ object CobrarFrm: TCobrarFrm
     end
     object Label1: TLabel
       Left = 16
-      Top = 72
+      Top = 64
       Width = 148
       Height = 13
       Caption = 'Sub total:                       '
@@ -253,7 +253,7 @@ object CobrarFrm: TCobrarFrm
     end
     object Label4: TLabel
       Left = 16
-      Top = 128
+      Top = 120
       Width = 128
       Height = 13
       Caption = '&Porcentaje descuento:'
@@ -267,7 +267,7 @@ object CobrarFrm: TCobrarFrm
     end
     object Label5: TLabel
       Left = 224
-      Top = 131
+      Top = 123
       Width = 14
       Height = 16
       Caption = '%'
@@ -280,7 +280,7 @@ object CobrarFrm: TCobrarFrm
     end
     object Label7: TLabel
       Left = 16
-      Top = 160
+      Top = 152
       Width = 147
       Height = 13
       Caption = 'P&aga con                       '
@@ -294,7 +294,7 @@ object CobrarFrm: TCobrarFrm
     end
     object Label6: TLabel
       Left = 16
-      Top = 216
+      Top = 208
       Width = 112
       Height = 20
       Caption = 'Total a pagar:'
@@ -307,7 +307,7 @@ object CobrarFrm: TCobrarFrm
     end
     object TotalAPagarLbl: TLabel
       Left = 184
-      Top = 208
+      Top = 200
       Width = 238
       Height = 37
       Caption = 'TotalAPagarLbl'
@@ -346,7 +346,7 @@ object CobrarFrm: TCobrarFrm
     end
     object Label2: TLabel
       Left = 16
-      Top = 96
+      Top = 88
       Width = 148
       Height = 13
       Caption = 'Monto extra:                   '
@@ -360,7 +360,7 @@ object CobrarFrm: TCobrarFrm
     end
     object Label3: TLabel
       Left = 16
-      Top = 24
+      Top = 32
       Width = 59
       Height = 13
       Caption = 'Concepto:'
@@ -373,7 +373,7 @@ object CobrarFrm: TCobrarFrm
     end
     object PagaConEdt: TEdit
       Left = 176
-      Top = 160
+      Top = 152
       Width = 65
       Height = 21
       MaxLength = 8
@@ -384,7 +384,7 @@ object CobrarFrm: TCobrarFrm
     end
     object DescuentoEdt: TEdit
       Left = 176
-      Top = 128
+      Top = 120
       Width = 41
       Height = 21
       MaxLength = 2
@@ -395,7 +395,7 @@ object CobrarFrm: TCobrarFrm
     end
     object ExtraEdt: TEdit
       Left = 176
-      Top = 96
+      Top = 88
       Width = 65
       Height = 21
       MaxLength = 8
@@ -406,7 +406,7 @@ object CobrarFrm: TCobrarFrm
     end
     object TotalCompraEdt: TEdit
       Left = 176
-      Top = 72
+      Top = 64
       Width = 65
       Height = 21
       MaxLength = 8
@@ -416,8 +416,8 @@ object CobrarFrm: TCobrarFrm
       OnKeyPress = BlockChars
     end
     object ConseptoEdt: TEdit
-      Left = 16
-      Top = 42
+      Left = 176
+      Top = 32
       Width = 225
       Height = 21
       TabOrder = 0

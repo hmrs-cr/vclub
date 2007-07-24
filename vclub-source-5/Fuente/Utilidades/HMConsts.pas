@@ -27,6 +27,14 @@ interface
 {$I Config.inc}
 
 resourcestring
+  sMySQLServLabel = 'MySQL Servidor remoto es útil para video clubs ' +
+      'con mas de un punto de venta pero requiere la instalación, configuración ' +
+      'y puesta a punto de un servidor MySQL,  esto es recomendado que sea ' +
+      'realizado por personal técnico capacitado.';
+  sMySQLEmbeddedLabel = 'MySQL incrustado es la opción por defecto ' +
+      'y es útil para video clubs con un solo punto de venta en el local. ' +
+      'No requiere mayor esfuerzo para su configuracón.';
+
   sAnulandoAlquiler = 'Anulando alquileres...';
 
    sBackupHeader =
@@ -190,6 +198,7 @@ resourcestring
   SEnEjecucion = 'En ejecución desde: ';
   SDataDir = 'Base de datos: ';
   SMySQLDataDir = 'MySQL en "%s" como "%s" con la BD "%s"';
+  sMySQLEmbeddedDir = 'MySQL incrustado en %s con la DB "%s"';
   SWorkDir = 'Directorio de trabajo: ';
   SRegName = 'Registrado a nombre de ';
   SRestructurando = 'Reestructurando...';
