@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.6 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.7 2007/07/23 20:07:47 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -156,8 +156,8 @@ uses Printers, UModulo, UOpciones, UPrinsipal, HMConsts, ShellAPI,
 
 
 const
-  FullClienteHeight = 448;
-  DropedClienteHeight = 290;
+  FullClienteHeight = 504;
+  DropedClienteHeight = 303;
 
 function Cobrar(const aConsepto: string = ''; const aMonto: Double = 0): TModalResult;
 Begin

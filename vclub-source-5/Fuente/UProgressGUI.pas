@@ -18,7 +18,7 @@ unit UProgressGUI;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UPrintProgressGUI.pas,v 1.1 2007/06/20 23:05:32 ranametal Exp $ }
+{ $Id: UProgressGUI.pas,v 1.1 2007/07/02 17:50:45 ranametal Exp $ }
 
 interface
 
@@ -28,20 +28,23 @@ uses
 
 type
   TProgresFrm = class(TForm)
-    Button1: TButton;
+    CancelBtn: TButton;
     ProgressBar: TProgressBar;
-    procedure Button1Click(Sender: TObject);
+    procedure CancelBtnClick(Sender: TObject);
   private
     FWindowList: Pointer;
     FStartTickCount: Cardinal;
+    FStartLapse: Cardinal;
     FCanceled: Boolean;
     procedure CancelAction; virtual;
   public
     property Canceled: Boolean read FCanceled write FCanceled;
     procedure EnableWindows(const Enable: boolean);
-    procedure InitProgress(const Max: Integer = 100);
+    procedure InitProgress(const Max: Integer = 100;
+      const StartLapse: Cardinal = 600);
     procedure UpdateProgress;
     procedure EndProgress;
+    constructor Create(AOwner: TComponent); override;
   end;
 
   TPrintProgresFrm = class(TProgresFrm)
@@ -49,6 +52,7 @@ type
     FPrintDBGrid: TPrintDBGrid;
     procedure CancelAction; override;
   public
+    constructor Create(AOwner: TComponent); override;
   end;
 
 var
@@ -90,7 +94,7 @@ begin
   FreeAndNil(PrintProgresFrm);
 end;
 
-procedure TProgresFrm.Button1Click(Sender: TObject);
+procedure TProgresFrm.CancelBtnClick(Sender: TObject);
 begin
   CancelAction;
 end;
@@ -115,23 +119,30 @@ begin
   EnableWindows(True);
 end;
 
-procedure TProgresFrm.InitProgress(const Max: Integer = 100);
+procedure TProgresFrm.InitProgress(const Max: Integer = 100;
+      const StartLapse: Cardinal = 600);
 begin
   FStartTickCount := GetTickCount;
   EnableWindows(False);
   ProgressBar.Max := Max;
-  Caption := sImprimiendo;
+  FStartLapse := StartLapse;
 end;
 
 procedure TProgresFrm.UpdateProgress;
 begin
   ProgressBar.Position := ProgressBar.Position + 1;
-  if (GetTickCount - FStartTickCount) > 600 then
+  if (GetTickCount - FStartTickCount) > FStartLapse then
   begin
     Show;
     Update;
   end;
   Application.ProcessMessages;
+end;
+
+constructor TProgresFrm.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FStartLapse := 600;
 end;
 
 
@@ -143,5 +154,11 @@ begin
   inherited CancelAction;
 end;
 
+
+constructor TPrintProgresFrm.Create(AOwner: TComponent);
+begin
+  inherited Create(Aowner);
+  Caption := sImprimiendo;
+end;
 
 end.

@@ -20,13 +20,14 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.17 2007/07/17 19:03:56 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.18 2007/07/17 23:50:17 ranametal Exp $ }
 
 interface
 
 {$I Config.inc}
 
 resourcestring
+  sAnulandoAlquiler = 'Anulando alquileres...';
 
    sBackupHeader =
     '-- %s %s Copia de respaldo' + sLineBreak +

@@ -28,7 +28,7 @@ unit USeguridad;
   y que investigue un poco el código le sera muy fácil romper la "seguridad"
 }
 
-{ $Id: USeguridad.pas,v 1.2 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: USeguridad.pas,v 1.3 2007/07/18 19:09:51 ranametal Exp $ }
 
 interface
 
@@ -90,7 +90,6 @@ type
   TSetOfInteger = set of Byte;
   TSequirityOptions = record
     Password: String[32];
-    DBPdxPassword: String[15];
     PasswordToStart: Boolean;
     StartAsAdmin: Boolean;
     OpAgregaClientes: Boolean;
@@ -110,7 +109,7 @@ type
     OpApDesc: Boolean;
     OpStatics: Boolean;
     OpSQLQuery: Boolean;
-    Dummy: String[59];
+    Dummy: String[64];
   end;
 
 var
@@ -119,7 +118,6 @@ var
   SequirityOptions: TSequirityOptions;
   DefaultSequirityOptions: TSequirityOptions = (
       Password: DefaultKey;
-      DBPdxPassword: '';
       PasswordToStart: False;
       StartAsAdmin: True;
       OpAgregaClientes: True;
@@ -322,17 +320,6 @@ begin
       Exit;
     end;
 
-    if OriginalSequirityOptions.DBPdxPassword <> SequirityOptions.DBPdxPassword then
-    begin
-      InitWaitForm(SEncryptingDataCaption, SWaitWhileEncryptingData, 'REBUILDER');
-      try
-        UpdateWaitForm('');
-        VC2MainForm.RestructAllTables;
-      finally
-        EndWaitForm;
-      end;
-    end;
-    
     CanClose := True;
   end;
 end;

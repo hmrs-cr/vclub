@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.21 2007/07/18 19:09:51 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.23 2007/07/23 20:07:47 ranametal Exp $ }
 
 interface
 
@@ -421,7 +421,7 @@ type
     function DoPagControlChanging: Boolean;
     procedure SetPag(Pag: TTabSheet);
     procedure UpdateMorosoLabel;
-    procedure RestructAllTables;
+    //procedure RestructAllTables;
 
     procedure UpdateStatusSimpleText(const S: string);
   end;
@@ -445,7 +445,7 @@ uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
   ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB,
   Math, SQLQueries {$IFDEF VCLUB_USE_ADVANCED_SQL}, UConsultaSQL{$ENDIF},ZDbcIntfs,
-  UDBParamsFrm, ZPlainMySql5;
+  UDBParamsFrm, ZPlainMySql5, UProgressGUI;
 
 {$R *.DFM}
 
@@ -1064,6 +1064,8 @@ begin
     Buscaractualizacin1.Enabled := False;
   end;
 
+  PeliculasGrd.Columns[0].Width := CheckWidth;
+  
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
 end;
 
@@ -1672,10 +1674,14 @@ procedure TVC2MainForm.PeliculasGrdDrawColumnCell(Sender: TObject;
   State: TGridDrawState);
 Var
   FS: TFontStyles;
+  SelCount: Integer;
 begin
+  SelCount := Modulo.GetAlquiladasSelectedCount;
+
   if DataCol = 0 then
   begin
-    DrawCheckBox(PeliculasGrd.Canvas, Rect, Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value));
+    DrawCheckBox(PeliculasGrd.Canvas, Rect, ((gdSelected in State) and (SelCount = 0))
+      or Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value));
     Exit;
   end;
 
@@ -1691,7 +1697,23 @@ begin
      PeliculasGrd.Canvas.Font.Color := clBlue;
      
   PeliculasGrd.Canvas.Font.Style := FS;
+
+  if (gdSelected in State) and (SelCount > 0) then
+  begin
+    PeliculasGrd.Canvas.Brush.Color := PeliculasGrd.Color;
+    PeliculasGrd.Canvas.Font.Color := clWindowText;
+  end;
+
+  if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
+  begin
+    PeliculasGrd.Canvas.Brush.Color := clHighlight;
+    PeliculasGrd.Canvas.Font.Color := clHighlightText;
+  end;
+
   PeliculasGrd.DefaultDrawColumnCell(Rect, DataCol, Column, State);
+
+  if (gdSelected in State) and (SelCount > 0) then
+    DrawFocusRect(PeliculasGrd.Canvas.Handle, Rect)
 end;
 
 procedure TVC2MainForm.PeliculasGrdDblClick(Sender: TObject);
@@ -2159,54 +2181,80 @@ procedure TVC2MainForm.QuitarPeliculaCommandExecute(Sender: TObject);
      end;
   end;
 
-var
-  PeliTitles: string;
-  CurrRec: TBookmark;
-  C: Integer;
-begin
-  CheckNoBasia(Modulo.tblClientes, SNoLista);
-  if Modulo.qryAlquiladasClientes.RecordCount > 0 then
+  procedure AskQuitarAlquiler;
   begin
-    if PeliculasGrd.SelectedRows.Count > 1 then
-    begin
-      CurrRec := Modulo.qryAlquiladasClientes.GetBookmark;
-      Modulo.qryAlquiladasClientes.DisableControls;
-      try
-        PeliTitles := sLineBreak + sLineBreak;
-        for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
-         if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
-        begin
-          Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
-          PeliTitles := PeliTitles + '    ' + Modulo.qryAlquiladasClientesPelicula.Value + sLineBreak;
-        end;
-        if PreguntaDlg(Format(SRegresarVarias, [Modulo.tblClientesNombre.Value,
-          PeliculasGrd.SelectedRows.Count, PeliTitles]), mbPreguntaDefBtn2) = mrYes then
-        begin
-          for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
-          begin
-            if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
-            begin
-              Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
-              InternalQuitarPelicula(False);
-            end;
-          end;
-          PeliculasGrd.SelectedRows.Delete;
-        end;
-        if Modulo.qryAlquiladasClientes.BookmarkValid(CurrRec) then
-          Modulo.qryAlquiladasClientes.GotoBookmark(CurrRec)
-        else
-          Modulo.qryAlquiladasClientes.First;
-      finally
-        Modulo.qryAlquiladasClientes.EnableControls;
-        Modulo.qryAlquiladasClientes.FreeBookmark(CurrRec);
-      end;
-    end else
      if PreguntaDlg(Format(SRegresar,
        [Modulo.tblClientesNombre.Value, Modulo.qryAlquiladasClientesPelicula.Value])) = mrYes then
           InternalQuitarPelicula;
-    ApplicationHint;
-  end else
+  end;
+
+var
+  CurrRec: TBookmark;
+  ProgForm: TProgresFrm;
+begin
+  CheckNoBasia(Modulo.tblClientes, SNoLista);
+  if Modulo.qryAlquiladasClientes.RecordCount = 0 then
+  begin
     AtencionDlg(SNoPeliculas);
+    Exit;
+  end;
+
+  if Modulo.GetAlquiladasSelectedCount = 0  then
+  begin
+    AskQuitarAlquiler;
+  end else
+  begin
+    CurrRec := Modulo.qryAlquiladasClientes.GetBookmark;
+    Modulo.qryAlquiladasClientes.DisableControls;
+    try
+      if PreguntaDlg(Format(SRegresarVarias, [Modulo.tblClientesNombre.Value,
+        Modulo.GetAlquiladasSelectedCount, Modulo.GetAlquiladasSelectedTitles]), mbPreguntaDefBtn2) = mrYes then
+      begin
+        if Modulo.GetAlquiladasSelectedCount = 1 then
+        begin
+          Modulo.qryAlquiladasClientes.First;
+          while not Modulo.qryAlquiladasClientes.Eof do
+          begin
+            if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
+            begin
+              AskQuitarAlquiler;
+              Break;
+            end;
+            Modulo.qryAlquiladasClientes.Next;
+          end;
+        end else
+        begin
+          ProgForm := TProgresFrm.Create(nil);
+          ProgForm.Caption := sAnulandoAlquiler;
+          ProgForm.CancelBtn.Enabled := False;
+          ProgForm.CancelBtn.Visible := False;
+          try
+            Modulo.qryAlquiladasClientes.First;
+            ProgForm.InitProgress(Modulo.qryAlquiladasClientes.RecordCount, 400);
+            while not Modulo.qryAlquiladasClientes.Eof do
+            begin
+              if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
+                InternalQuitarPelicula
+              else
+                Modulo.qryAlquiladasClientes.Next;
+              ProgForm.UpdateProgress;
+            end;
+          finally
+            ProgForm.EndProgress;
+            ProgForm.Free;
+          end;
+        end;
+      end;
+      if Modulo.qryAlquiladasClientes.BookmarkValid(CurrRec) then
+        Modulo.qryAlquiladasClientes.GotoBookmark(CurrRec)
+      else
+        Modulo.qryAlquiladasClientes.First;
+    finally
+      Modulo.qryAlquiladasClientes.EnableControls;
+      Modulo.qryAlquiladasClientes.FreeBookmark(CurrRec);
+    end;
+  end;
+  ApplicationHint;
 end;
 
 procedure TVC2MainForm.CobrarCommandExecute(Sender: TObject);
@@ -2449,21 +2497,15 @@ end;
 procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
 
   procedure IncAnuldasCount;
-  var
-    SaveReadOnly: Boolean;
-    SaveBeforePost: TDataSetNotifyEvent;
   begin
-    SaveBeforePost := Modulo.tblClientes.BeforePost;
+    with TZReadOnlyQuery.Create(nil) do
     try
-      Modulo.tblClientes.BeforePost := nil;
-      SaveReadOnly := Modulo.tblClientesAnuladasCount.ReadOnly;
-      EditRec(Modulo.tblClientes);
-      Modulo.tblClientesAnuladasCount.ReadOnly := False;
-      Modulo.tblClientesAnuladasCount.Value := Modulo.tblClientesAnuladasCount.Value + 1;
-      Modulo.tblClientesAnuladasCount.ReadOnly := SaveReadOnly;
-      PostRec(Modulo.tblClientes);
+      Connection := Modulo.DBConnection;
+      SQL.Text := Format(sSQLUpdateAnuladasCount,
+        [Modulo.tblClientesCarned.Value]);
+      ExecSQL
     finally
-      Modulo.tblClientes.BeforePost := SaveBeforePost;
+      Free;
     end;
   end;
 
@@ -2584,13 +2626,11 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
   end;
 
 var
-  PeliTitles: string;
   CurrRec: TBookmark;
-  C: Integer;
+  ProgForm: TProgresFrm;
 begin
   CheckNoBasia(Modulo.tblClientes, SNoLista);
-  CheckNoBasia(Modulo.qryAlquiladasClientes);
-
+  CheckNoBasia(Modulo.qryAlquiladasClientes);     
 
   if Modulo.GetAlquiladasSelectedCount = 0  then
   begin
@@ -2618,13 +2658,24 @@ begin
           Modulo.GetAlquiladasSelectedTitles]),
            mbPreguntaDefBtn2) = mrYes then
         begin
-          Modulo.qryAlquiladasClientes.First;
-          while not Modulo.qryAlquiladasClientes.Eof do
-          begin
-            if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
-              InternalAnularAlquiler
-            else
-              Modulo.qryAlquiladasClientes.Next;
+          ProgForm := TProgresFrm.Create(nil);
+          ProgForm.Caption := sAnulandoAlquiler;
+          ProgForm.CancelBtn.Enabled := False;
+          ProgForm.CancelBtn.Visible := False;
+          try
+            Modulo.qryAlquiladasClientes.First;
+            ProgForm.InitProgress(Modulo.qryAlquiladasClientes.RecordCount, 400);
+            while not Modulo.qryAlquiladasClientes.Eof do
+            begin
+              if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
+                InternalAnularAlquiler
+              else
+                Modulo.qryAlquiladasClientes.Next;
+              ProgForm.UpdateProgress;
+            end;
+          finally
+            ProgForm.EndProgress;
+            ProgForm.Free;
           end;
         end;
       end;
@@ -2646,7 +2697,7 @@ begin
   if PreguntaDlg(SRestructurePromp, mbPreguntaDefBtn2) = mrYes then
   begin
     if not (GetKeyState(VK_SHIFT) >= 0) then
-      RestructAllTables
+      //RestructAllTables
     else begin
       Screen.Cursor := crHourGlass;
       Enabled := False;
@@ -2953,7 +3004,6 @@ procedure TVC2MainForm.Cambiarfechadedevolucin1Click(Sender: TObject);
 var
   Fecha: TDate;
   Current: TBookmark;
-  C: Integer;
 begin
   if (not SequirityOptions.OpModificaFechaDevolucion) then
     CheckIfAdmin;
@@ -2967,29 +3017,39 @@ begin
   Fecha := Modulo.qryAlquiladasClientesDevolucion.Value;
   if SeleccionarFecha(Fecha) then
   begin
-    if PeliculasGrd.SelectedRows.Count > 1 then
+    if Modulo.GetAlquiladasSelectedCount = 0 then
+    begin
+      Modulo.qryAlquiladasClientes.Edit;
+      Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
+      Modulo.qryAlquiladasClientes.Post;
+    end else
     begin
       Current := Modulo.qryAlquiladasClientes.GetBookmark;
       Modulo.qryAlquiladasClientes.DisableControls;
       try
-        for C := 0 to PeliculasGrd.SelectedRows.Count - 1 do
-        if Modulo.qryAlquiladasClientes.BookmarkValid(Pointer(PeliculasGrd.SelectedRows.Items[C])) then
+        Modulo.qryAlquiladasClientes.First;
+        while not Modulo.qryAlquiladasClientes.Eof do
         begin
-          Modulo.qryAlquiladasClientes.GotoBookmark(Pointer(PeliculasGrd.SelectedRows.Items[C]));
-          Modulo.qryAlquiladasClientes.Edit;
-          Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
-          Modulo.qryAlquiladasClientes.Post;
+          if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
+          begin
+            with TZReadOnlyQuery.Create(nil) do
+            try
+              Connection := Modulo.DBConnection;
+              SQL.Text := Format(sSQLUpdateAlquiladasDevolucion,
+                [Date2SQLDate(Fecha), Modulo.qryAlquiladasClientesId.Value]);
+              ExecSQL;
+            finally
+              Free;
+            end;
+          end;
+          Modulo.qryAlquiladasClientes.Next;
         end;
+        Modulo.qryAlquiladasClientes.Refresh;
       finally
         if Modulo.qryAlquiladasClientes.BookmarkValid(Current) then
           Modulo.qryAlquiladasClientes.GotoBookmark(Current);
         Modulo.qryAlquiladasClientes.EnableControls;
       end;
-    end else
-    begin
-      Modulo.qryAlquiladasClientes.Edit;
-      Modulo.qryAlquiladasClientesDevolucion.Value := Fecha;
-      Modulo.qryAlquiladasClientes.Post;
     end;
     UpdateMorosoLabel;
   end;
@@ -3147,7 +3207,7 @@ begin
   ShowDebugForm;
 end;
 
-procedure TVC2MainForm.RestructAllTables;
+{procedure TVC2MainForm.RestructAllTables;
 var
   C: Integer;
 begin
@@ -3164,7 +3224,7 @@ begin
          RestructTable(TZTable(Modulo.Components[C]));
        end;
     finally
-      Modulo.OpenSession;    
+      Modulo.OpenSession;
       Modulo.EnableAllControls;
     end;
   finally
@@ -3172,7 +3232,7 @@ begin
     Enabled := True;
     Screen.Cursor := crDefault;
   end;
-end;
+end;}
 
 procedure TVC2MainForm.URLItemClick(Sender: TObject);
 begin
@@ -3348,7 +3408,8 @@ procedure TVC2MainForm.PeliculasGrdCellClick(Column: TColumn);
 var
   OldVal: Boolean;
 begin
-  if (PeliculasGrd.GetDataCellUnderMouse.X = 0) and (Modulo.qryAlquiladasClientes.RecordCount > 0)then
+  if ((PeliculasGrd.GetDataCellUnderMouse.X = 0) and (Modulo.qryAlquiladasClientes.RecordCount > 0)) or
+    ((not (GetKeyState(VK_CONTROL) >= 0))) then
   begin
     OldVal := Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value);
     Modulo.SetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value, not OldVal);

@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.10 2007/07/10 19:07:12 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.11 2007/07/17 01:31:54 ranametal Exp $ }
 
 interface
 
@@ -157,7 +157,7 @@ uses
   UPrinsipal, UModulo, Consts, SysConst, HMConsts, ActiveX,
   ComObj, ShlObj, Printers, DB, ZDataSet, Jpeg, IniFiles, UInputQuery, UWaitFrm,
   USeleccionarFecha, MD5, UOpciones, URestore, PermUtils, HMRegistry,
-  InstanceControl;
+  InstanceControl, Themes;
 
 procedure ErrorFatal(const ErrMsj: string = '');
 var
@@ -249,11 +249,22 @@ end;
 procedure DrawCheckBox(const ACanvas: TCanvas; const ARect: TRect; const Checked: Boolean);
 var
   uState: UINT;
+  ElementDetails: TThemedElementDetails;
 begin
-  uState := DFCS_BUTTONCHECK;
-  if Checked then
-    uState := uState or DFCS_CHECKED;
-  DrawFrameControl(ACanvas.Handle, ARect, DFC_BUTTON, uState)
+   if ThemeServices.ThemesEnabled then
+   begin
+    if Checked then
+      ElementDetails := ThemeServices.GetElementDetails(tbCheckBoxCheckedNormal)
+    else
+      ElementDetails := ThemeServices.GetElementDetails(tbCheckBoxUncheckedNormal);
+    ThemeServices.DrawElement(ACanvas.Handle, ElementDetails, ARect);
+  end else
+  begin
+    uState := DFCS_BUTTONCHECK;
+    if Checked then
+      uState := uState or DFCS_CHECKED;
+    DrawFrameControl(ACanvas.Handle, ARect, DFC_BUTTON, uState)
+  end;
 end;
 
 function MiliToStr(const Milli: Cardinal; const Ceros: Boolean = True) : String;

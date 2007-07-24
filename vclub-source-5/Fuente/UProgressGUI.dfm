@@ -16,7 +16,7 @@ object ProgresFrm: TProgresFrm
   Position = poOwnerFormCenter
   PixelsPerInch = 96
   TextHeight = 13
-  object Button1: TButton
+  object CancelBtn: TButton
     Left = 288
     Top = 40
     Width = 75
@@ -25,7 +25,7 @@ object ProgresFrm: TProgresFrm
     Caption = 'Cancelar'
     ModalResult = 2
     TabOrder = 0
-    OnClick = Button1Click
+    OnClick = CancelBtnClick
   end
   object ProgressBar: TProgressBar
     Left = 0

@@ -2,7 +2,7 @@ object VC2MainForm: TVC2MainForm
   Left = 131
   Top = 53
   Width = 800
-  Height = 564
+  Height = 556
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -482,7 +482,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -508,10 +508,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -747,7 +747,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 69
-              Height = 22
+              Height = 13
               Caption = 'Buscar carnet:'
             end
             object BuscarMorosoEdt: TEdit

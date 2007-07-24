@@ -18,7 +18,7 @@ unit UDeudas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UDeudas.pas,v 1.1 2007/06/20 23:05:29 ranametal Exp $ }
+{ $Id: UDeudas.pas,v 1.5 2007/07/10 19:07:10 ranametal Exp $ }
 
 interface
 
@@ -46,7 +46,6 @@ type
     qryDeudasClienteId: TStringField;
     qryDeudasMonto: TFloatField;
     qryDeudasConsepto: TStringField;
-    qryDeudasSelected: TBooleanField;
     dsDeudas: TDataSource;
     Button1: TButton;
     qryPagos: TZQuery;
@@ -84,11 +83,15 @@ type
     procedure qryPagosFilterRecord(DataSet: TDataSet; var Accept: Boolean);
     procedure ToolButton1Click(Sender: TObject);
     procedure AbonoBtnClick(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
   private
-    FSelCount: Integer;  
+    FSelCount: Integer;
+    FDeudasSelected: TStringList;
     procedure UpdateStatusBar;
     procedure DeleteSelected;
     procedure UpdateButtons;
+    procedure SetDeudaSelected(const Id: Integer; const NewVal: Boolean);
+    function GetDeudaSelected(const Id: Integer): Boolean;
   public
     procedure SelectAll;
     function GetTotalAPagar: Double;
@@ -132,8 +135,7 @@ begin
     qryDeudas.First;
     while not qryDeudas.Eof do
     begin
-      EditRec(qryDeudas);
-      qryDeudasSelected.Value := True;
+      SetDeudaSelected(qryDeudasId.Value, True);
       qryDeudas.Next;
     end;
     qryDeudas.GotoBookmark(Bookmark);
@@ -224,7 +226,7 @@ begin
     qryDeudas.First;
     while not qryDeudas.Eof do
     begin
-      if qryDeudasSelected.Value then
+      if GetDeudaSelected(qryDeudasId.Value) then
       begin
         Result := Result + qryDeudasMonto.Value;
         Inc(FSelCount);
@@ -243,8 +245,7 @@ procedure TDeudasFrm.DeudasGridCellClick(Column: TColumn);
 begin
   if (DeudasGrid.GetDataCellUnderMouse.X = 0) and (qryDeudas.RecordCount > 0)then
   begin
-    EditRec(qryDeudas);
-    qryDeudasSelected.Value := not qryDeudasSelected.Value;
+    SetDeudaSelected(qryDeudasId.Value, not GetDeudaSelected(qryDeudasId.Value));
     DeudasGrid.Repaint;
     UpdateStatusBar;
     UpdateButtons;
@@ -256,7 +257,7 @@ procedure TDeudasFrm.DeudasGridDrawColumnCell(Sender: TObject;
   State: TGridDrawState);
 begin
   if DataCol = 0 then
-    DrawCheckBox(DeudasGrid.Canvas, Rect, qryDeudasSelected.Value)
+    DrawCheckBox(DeudasGrid.Canvas, Rect, GetDeudaSelected(qryDeudasId.Value))
   else
     DeudasGrid.DefaultDrawColumnCell(Rect, DataCol, Column, State);
 end;
@@ -285,7 +286,7 @@ begin
     qryDeudas.First;
     while not qryDeudas.Eof do
     begin
-      if qryDeudasSelected.Value then
+      if GetDeudaSelected(qryDeudasId.Value) then
         qryDeudas.Delete
       else
         qryDeudas.Next;
@@ -346,7 +347,7 @@ procedure TDeudasFrm.UpdateButtons;
       qryDeudas.First;
       while not qryDeudas.Eof do
       begin
-        if qryDeudasSelected.Value then
+        if GetDeudaSelected(qryDeudasId.Value) then
           Inc(Result);
         qryDeudas.Next;
       end;
@@ -457,7 +458,7 @@ begin
       qryDeudas.First;
       while not qryDeudas.Eof do
       begin
-        if qryDeudasSelected.Value then
+        if GetDeudaSelected(qryDeudasId.Value) then
         begin
           Diff := qryDeudasMonto.Value - Abono;
           if Diff <= 0 then
@@ -500,6 +501,22 @@ begin
     Modulo.qryDeudosos.Refresh;
   qryPagos.Close;
   qryPagos.Open;
+end;
+
+procedure TDeudasFrm.FormDestroy(Sender: TObject);
+begin
+  FDeudasSelected.Free;
+end;
+
+function TDeudasFrm.GetDeudaSelected(const Id: Integer): Boolean;
+begin
+  Result := GetSelectedList(FDeudasSelected, IntToStr(Id));
+end;
+
+procedure TDeudasFrm.SetDeudaSelected(const Id: Integer;
+  const NewVal: Boolean);
+begin
+  SetSelectedList(FDeudasSelected, IntToStr(qryDeudasId.Value), NewVal);
 end;
 
 initialization

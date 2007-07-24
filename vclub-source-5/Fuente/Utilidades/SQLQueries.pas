@@ -5,6 +5,9 @@ interface
 const
   { SQL Queries }
 
+  sSQLUpdateAlquiladasDevolucion = 'UPDATE Alquiladas SET Devolucion = ''%s'' WHERE Id = ''%s''';
+  sSQLUpdateAnuladasCount = 'UPDATE Clientes SET AnuladasCount = AnuladasCount + 1 WHERE Carned = ''%s''';
+
   sSQLMontoFromDeudas = 'SELECT Monto FROM Deudas WHERE Id = %d';
   sSQLDeleteFromContaById = 'DELETE FROM Conta WHERE Id = %s';
   

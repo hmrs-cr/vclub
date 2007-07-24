@@ -3,7 +3,7 @@ object Modulo: TModulo
   OnCreate = DataModuleCreate
   Left = 87
   Top = 31
-  Height = 680
+  Height = 673
   Width = 904
   object tblClientes: TZTable
     Connection = DBConnection

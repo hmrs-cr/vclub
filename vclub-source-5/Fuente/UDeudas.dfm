@@ -15,6 +15,7 @@ object DeudasFrm: TDeudasFrm
   Position = poScreenCenter
   ShowHint = True
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   PixelsPerInch = 96
   TextHeight = 13
   object StatusBar: TStatusBar
@@ -347,10 +348,6 @@ object DeudasFrm: TDeudasFrm
       FieldName = 'Consepto'
       Origin = 'VCLUBDB."Deudas.DB".Consepto'
       Size = 48
-    end
-    object qryDeudasSelected: TBooleanField
-      FieldName = 'Selected'
-      Origin = 'VCLUBDB."Deudas.DB".Selected'
     end
     object qryDeudasId: TIntegerField
       FieldName = 'Id'

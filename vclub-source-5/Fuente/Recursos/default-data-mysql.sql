@@ -115,8 +115,7 @@ Fecha DATE  NULL,
 Hora TIME  NULL,
 ClienteId VARCHAR(16)  NULL,
 Monto FLOAT  NULL,
-Consepto VARCHAR(48)  NULL,
-Selected ENUM('N','Y')  NULL);
+Consepto VARCHAR(48)  NULL);
 
 CREATE INDEX DeudasByFechaHora ON Deudas(Fecha  DESC, Hora DESC);
 CREATE INDEX DeudasByClienteId ON Deudas(ClienteId  ASC);

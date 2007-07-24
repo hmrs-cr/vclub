@@ -5,8 +5,8 @@ object CobrarFrm: TCobrarFrm
   BorderStyle = bsDialog
   BorderWidth = 8
   Caption = 'Cobrar'
-  ClientHeight = 488
-  ClientWidth = 410
+  ClientHeight = 504
+  ClientWidth = 515
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -23,7 +23,7 @@ object CobrarFrm: TCobrarFrm
   TextHeight = 13
   object PageControl: TPageControl
     Left = 0
-    Top = 272
+    Top = 288
     Width = 409
     Height = 193
     ActivePage = SinPagarPage
@@ -211,7 +211,7 @@ object CobrarFrm: TCobrarFrm
     end
   end
   object AceptarBtn: TButton
-    Left = 303
+    Left = 416
     Top = 6
     Width = 98
     Height = 25
@@ -226,14 +226,14 @@ object CobrarFrm: TCobrarFrm
   object GroupBox2: TGroupBox
     Left = 0
     Top = 0
-    Width = 289
-    Height = 265
+    Width = 409
+    Height = 281
     Caption = ' Cobro '
     TabOrder = 0
     object Bevel1: TBevel
-      Left = 16
+      Left = 20
       Top = 195
-      Width = 257
+      Width = 369
       Height = 9
       Shape = bsTopLine
       Style = bsRaised
@@ -294,13 +294,13 @@ object CobrarFrm: TCobrarFrm
     end
     object Label6: TLabel
       Left = 16
-      Top = 208
-      Width = 81
-      Height = 13
+      Top = 216
+      Width = 112
+      Height = 20
       Caption = 'Total a pagar:'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
-      Font.Height = -11
+      Font.Height = -16
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
@@ -308,40 +308,40 @@ object CobrarFrm: TCobrarFrm
     object TotalAPagarLbl: TLabel
       Left = 184
       Top = 208
-      Width = 88
-      Height = 13
+      Width = 238
+      Height = 37
       Caption = 'TotalAPagarLbl'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clMaroon
-      Font.Height = -11
+      Font.Height = -32
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
     end
     object Label8: TLabel
       Left = 16
-      Top = 232
-      Width = 46
-      Height = 13
+      Top = 248
+      Width = 66
+      Height = 20
       Caption = 'Cambio:'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
-      Font.Height = -11
+      Font.Height = -16
       Font.Name = 'MS Sans Serif'
       Font.Style = [fsBold]
       ParentFont = False
     end
     object CambioLbl: TLabel
       Left = 184
-      Top = 232
-      Width = 49
-      Height = 13
+      Top = 248
+      Width = 100
+      Height = 24
       Caption = 'CambioLbl'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clMaroon
-      Font.Height = -11
+      Font.Height = -19
       Font.Name = 'MS Sans Serif'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
     end
     object Label2: TLabel
@@ -424,7 +424,7 @@ object CobrarFrm: TCobrarFrm
     end
   end
   object CerrarBtn: TButton
-    Left = 303
+    Left = 416
     Top = 86
     Width = 98
     Height = 25
@@ -435,7 +435,7 @@ object CobrarFrm: TCobrarFrm
     TabOrder = 2
   end
   object Button1: TButton
-    Left = 303
+    Left = 416
     Top = 46
     Width = 97
     Height = 25
@@ -446,8 +446,8 @@ object CobrarFrm: TCobrarFrm
   end
   object Estado: TStatusBar
     Left = 0
-    Top = 469
-    Width = 410
+    Top = 485
+    Width = 515
     Height = 19
     Panels = <>
     SimplePanel = True

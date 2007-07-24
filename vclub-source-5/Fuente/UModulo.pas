@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.24 2007/07/17 19:03:54 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.26 2007/07/23 20:07:47 ranametal Exp $ }
 
 { TODO:  Agregar soperte para MySQl embedido }
 
@@ -310,10 +310,10 @@ procedure EditRec(const Ds: TDataSet);
 procedure PostRec(const Ds: TDataSet);
 
 { RestructTable y InternalRestructTable ya no se usan con ZeozDBO
-  pero se mantiene su declaracion solo para referecias }
+  pero se mantiene su declaracion solo para referecias
 procedure RestructTable(Table: TZTable);
 procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
-  PassPhrase: string);
+  PassPhrase: string);}
 
 function DataDir: String;
 function GetBackUpDir: String;
@@ -441,7 +441,7 @@ begin
    Result := V;
 end;
 
-procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
+(*procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
   PassPhrase: string);
 begin
 { RestructTable y InternalRestructTable ya no se usan con ZeozDBO
@@ -453,7 +453,7 @@ begin
 { RestructTable y InternalRestructTable ya no se usan con ZeozDBO
   pero se mantiene su declaracion solo para referecias }
   InternalRestructTable(Table, True, SequirityOptions.DBPdxPassword);
-end;
+end;*)
 
  { TModulo }
 
@@ -1562,6 +1562,7 @@ procedure TModulo.qryAlquiladasClientesBeforeDelete(DataSet: TDataSet);
 begin
   if BuscarPelicula(qryAlquiladasClientesPeliculaId.Value) then 
     UpdatePeliculasDisponibleCount(1);
+  SetAlquiladasSelected(qryAlquiladasClientesId.Value, False);  
 end;
 
 procedure TModulo.tblClientesNewRecord(DataSet: TDataSet);
