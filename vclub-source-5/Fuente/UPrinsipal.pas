@@ -398,6 +398,7 @@ type
     procedure Bloquear(Contenedor: TWinControl; Bloqueado: Boolean);
     procedure ApplicationException(Sender: TObject; E: Exception);
     procedure ApplicationMessage(var Msg: tagMSG; var Handled: Boolean);
+    procedure PeliculasGrdFirstColumnCheckCheckedChange(Sender: TObject; NewCheckedVal: Boolean);
   public
     ClientesVistaRegilla: TClientesVistaRegilla;
     ClientesVistaForm: TClientesVistaForm;
@@ -1022,6 +1023,9 @@ begin
   LoadGridFromReg(PeliculasGrd);
   LoadGridFromReg(ClientesGrd);
 
+  PeliculasGrd.FirstColumnChecks := True;
+  PeliculasGrd.OnFirstColumnCheckCheckedChange := PeliculasGrdFirstColumnCheckCheckedChange;
+
   // Esta maniobra es para arreglar los errores de ortografia.
   SpellFixed := Reg.ReadBool(SGrids + '|' +' SpellFixed', False);
   if not SpellFixed then
@@ -1064,7 +1068,7 @@ begin
     Buscaractualizacin1.Enabled := False;
   end;
 
-  PeliculasGrd.Columns[0].Width := CheckWidth;
+  PeliculasGrd.Columns[0].Width := CheckWidth + 4;
   
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
 end;
@@ -1680,6 +1684,8 @@ begin
 
   if DataCol = 0 then
   begin
+    PeliculasGrd.Canvas.Brush.Color := Column.Color;
+    PeliculasGrd.DefaultDrawColumnCell(Rect, DataCol, Column, State);
     DrawCheckBox(PeliculasGrd.Canvas, Rect, ((gdSelected in State) and (SelCount = 0))
       or Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value));
     Exit;
@@ -3414,6 +3420,27 @@ begin
     OldVal := Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value);
     Modulo.SetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value, not OldVal);
     PeliculasGrd.Repaint;
+  end;
+end;
+
+procedure TVC2MainForm.PeliculasGrdFirstColumnCheckCheckedChange(
+  Sender: TObject; NewCheckedVal: Boolean);
+var
+  Bookmark: TBookmark;
+begin
+  Bookmark := Modulo.qryAlquiladasClientes.GetBookmark;
+  Modulo.qryAlquiladasClientes.DisableControls;
+  try
+    Modulo.qryAlquiladasClientes.First;
+    while not Modulo.qryAlquiladasClientes.Eof do
+    begin
+      Modulo.SetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value, NewCheckedVal);
+      Modulo.qryAlquiladasClientes.Next;
+    end;
+    Modulo.qryAlquiladasClientes.GotoBookmark(Bookmark);
+  finally
+    Modulo.qryAlquiladasClientes.EnableControls;
+    Modulo.qryAlquiladasClientes.FreeBookmark(Bookmark);
   end;
 end;
 
