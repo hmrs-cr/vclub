@@ -822,7 +822,6 @@ procedure TVC2MainForm.FormCreate(Sender: TObject);
 var
   TmpBmp: TBitmap;
   I: Integer;
-  S, S2: string;
 {$IFDEF VCLUB_USE_TOOLS}
    C, X: Integer;
    ToolsMenu: TMenuItem;

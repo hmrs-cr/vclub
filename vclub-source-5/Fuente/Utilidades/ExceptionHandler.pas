@@ -20,7 +20,7 @@ unit ExceptionHandler;
 
 { Manejador de errores y excepciones }
 
-{ $Id: ExceptionHandler.pas,v 1.2 2007/06/25 23:18:14 ranametal Exp $ }
+{ $Id: ExceptionHandler.pas,v 1.4 2007/07/09 19:54:26 ranametal Exp $ }
 
 interface
 uses
@@ -44,7 +44,8 @@ var
 const
   SLogDateFormat = 'dd/MM/yyyy hh:mm:ss AMPM';
 
-procedure HandleException(Sender: TObject; E: Exception);
+procedure HandleException(Sender: TObject; E: Exception;
+  OnlyLogException: Boolean = False);
 function ExceptionLogFileName: string;
 procedure CreateExceptionLogFile;
 procedure LogToFile(const S, FileName: string);
@@ -77,7 +78,8 @@ begin
   end;
 end;
 
-procedure HandleException(Sender: TObject; E: Exception);
+procedure HandleException(Sender: TObject; E: Exception;
+  OnlyLogException: Boolean = False);
 var
   CurrentDateTime: TDateTime;
 
@@ -118,7 +120,7 @@ begin
       ErrorFatal(sMySQLGoneAway);
 
     CurrentDateTime := Now;
-    ShowException := True;
+    ShowException := not OnlyLogException;
 
 {   También se usa EVClubSilentException para ignorar el mensaje de error y solo
     loggear el mensaje al registro. Esto es para errores comunes que lo único

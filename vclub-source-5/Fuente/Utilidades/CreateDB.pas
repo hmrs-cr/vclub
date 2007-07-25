@@ -43,6 +43,9 @@ type
     function GetDatabaseExits: Boolean;
     procedure GetSQLScript(Strings: TStrings);
     function GetCreateTableScript(const Table: TVCTables): string;
+    procedure ExecuteSQLScriptError(Processor: TZSQLProcessor;
+      StatementIndex: Integer; E: Exception;
+       var ErrorHandleAction: TZErrorHandleAction);
   public
     property HostName: string read FHostName write FHostName;
     property UserName: string read FUserName write FUserName;
@@ -50,12 +53,13 @@ type
     property DatabaseName: string read FDatabaseName write FDatabaseName;
     property DatabaseExists: Boolean read GetDatabaseExits;
 
-    function TableExists(const Table: TVCTables): Boolean;
-
     procedure CreateDatabase;
     procedure DeleteDatabase;
+
+    function TableExists(const Table: TVCTables): Boolean;
     procedure CreateTable(const VCTable: TVCTables);
     procedure CreateTables;
+
     procedure CreateTriggers;
 
     { Ejecuta una solo sentencia SQL }
@@ -93,7 +97,7 @@ const
 
 implementation
 
-uses ZAbstractRODataset;
+uses ZAbstractRODataset, ExceptionHandler;
 
 { TDBCreator }
 
@@ -207,7 +211,9 @@ begin
     FSQLConnection.Connect;
   with TZSQLProcessor.Create(nil) do
   try
+    Name := 'DBCreatorSQLProcessor';
     Connection := FSQLConnection;
+    OnError := ExecuteSQLScriptError;
     Script.Text := aSQL;
     Execute;
   finally
@@ -216,16 +222,24 @@ begin
 end;
 
 procedure TDBCreator.ExecuteSQLQuery(const aSQL: string);
+var
+  SQLQuery: TZReadOnlyQuery;
 begin
   if not FSQLConnection.Connected then
     FSQLConnection.Connect;
-  with TZQuery.Create(nil) do
+  SQLQuery := TZReadOnlyQuery.Create(nil);
   try
-    Connection := FSQLConnection;
-    SQL.Text := aSQL;
-    ExecSQL;
+    try
+      SQLQuery.Name := 'DBCreatorSQLQuery';
+      SQLQuery.Connection := FSQLConnection;
+      SQLQuery.SQL.Text := aSQL;
+      SQLQuery.ExecSQL;
+    except
+      on E: Exception do
+        HandleException(SQLQuery, E, True);
+    end;
   finally
-    Free;
+    SQLQuery.Free;
   end;
 end;
 
@@ -301,9 +315,18 @@ begin
   if FTableList = nil then
   begin
     FTableList := TStringList.Create;
+    TStringList(FTableList).Sorted := True;
     FSQLConnection.GetTableNames('', FTableList);
   end;
   Result := TStringList(FTableList).Find(VClubTableNames[Table], I);
+end;
+
+
+procedure TDBCreator.ExecuteSQLScriptError(Processor: TZSQLProcessor;
+  StatementIndex: Integer; E: Exception; var ErrorHandleAction: TZErrorHandleAction);
+begin
+  ErrorHandleAction := eaSkip;
+  HandleException(Processor, E, True);
 end;
 
 end.

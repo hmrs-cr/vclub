@@ -524,6 +524,15 @@ procedure TModulo.OpenSession;
     end;
   end;
 
+  procedure CheckConnected(E: Exception);
+  begin
+    if not DBConnection.Connected then
+    begin
+      EditDBParams(Format(sSQLConnectError, [E.Message]));
+      Halt(1);
+    end;
+  end;
+
 begin
   Cerrando := False;
   DelOldAutobackups := False;
@@ -607,13 +616,11 @@ begin
           1044: ErrorDlg(E.Message + sLineBreak + sLineBreak +
                    Format(SNoRemoteHostAllwed, [DBConnection.User,
                       DBConnection.Database, DBConnection.HostName]));
+          else
+            CheckConnected(E);
         end;
       end else
-        if not DBConnection.Connected then
-        begin
-          EditDBParams(Format(sSQLConnectError, [E.Message]));
-          Halt(1);
-        end;
+        CheckConnected(E);
         if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or not LibraryLoader.Loaded then
          ErrorFatal(sNolibMySQL);
     end;

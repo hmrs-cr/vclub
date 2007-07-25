@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.5 2007/07/13 21:50:31 ranametal Exp $
+; $Id: VCInst.nsi,v 1.6 2007/07/24 23:27:49 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
@@ -548,7 +548,7 @@ Section Uninstall
   
   !insertmacro MUI_STARTMENU_GETFOLDER "Application" $ICONS_GROUP
   Delete "$SMPROGRAMS\$ICONS_GROUP\VClub.lnk"
-  Delete "$DESKTOP\VClub.lnk"
+  Delete "$DESKTOP\HM VClub 5.lnk"
   Delete "$SMPROGRAMS\$ICONS_GROUP\Ayuda.lnk"
   Delete "$SMPROGRAMS\$ICONS_GROUP\VClub (Datos de ejemplo).lnk"
   Delete "$SMPROGRAMS\$ICONS_GROUP\Leame.lnk"

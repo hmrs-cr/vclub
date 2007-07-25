@@ -1,9 +1,9 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 492
-  Top = 295
-  Height = 673
+  Left = 267
+  Top = 107
+  Height = 681
   Width = 904
   object tblClientes: TZTable
     Connection = DBConnection
