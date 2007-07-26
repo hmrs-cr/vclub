@@ -18,57 +18,44 @@ unit UMain;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UModulo.pas,v 1.6 2007/06/26 19:36:38 ranametal Exp $ }
+{ $Id: UMain.pas,v 1.5 2007/06/28 01:05:06 ranametal Exp $ }
 
 interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, ZSqlProcessor, ZConnection, StdCtrls, ExtCtrls, ComCtrls, DB,
-  DBTables, ZAbstractRODataset, ZAbstractDataset, ZAbstractTable, ZDataset;
+  Dialogs, StdCtrls, ExtCtrls, ComCtrls, DB, DBTables;
 
 type
   TMainFrom = class(TForm)
     GroupBox1: TGroupBox;
     Label1: TLabel;
     Button1: TButton;
-    PdxTablesListBox: TListBox;
     Label2: TLabel;
-    GroupBox2: TGroupBox;
-    SQLDBTypeComboBox: TComboBox;
-    Label3: TLabel;
     PdxDataDirEdt: TEdit;
-    Notebook: TNotebook;
-    Label5: TLabel;
-    HostNameEdit: TEdit;
-    Label4: TLabel;
-    UsuarioEdit: TEdit;
-    Label7: TLabel;
-    PassEdit: TEdit;
-    Label8: TLabel;
-    DBNameEdit: TEdit;
-    Label6: TLabel;
-    SQLiteFileNameEdit: TEdit;
-    Button2: TButton;
     Button3: TButton;
     Button4: TButton;
     Button5: TButton;
-    PdxTable: TTable;
-    PdxDatabase: TDatabase;
     StatusBar: TStatusBar;
     SaveDialog: TSaveDialog;
-    SQLProcessor: TZSQLProcessor;
-    SQLConnection: TZConnection;
-    procedure SQLDBTypeComboBoxChange(Sender: TObject);
+    GroupBox2: TGroupBox;
+    DestDirEdt: TEdit;
+    Button2: TButton;
+    PdxTablesListView: TListView;
     procedure Button4Click(Sender: TObject);
     procedure Button1Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
-    procedure Button2Click(Sender: TObject);
     procedure Button3Click(Sender: TObject);
     procedure Button5Click(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
   private
     procedure UpdatePdxDataDirCtrls(const Dir: string);
     procedure StatusMsg(const Msg: string);
+
+    procedure ExportTableHandler(Sender: TObject; const TableName: string;
+      const TableIndex, TableCount: Integer);
+    procedure ExportRecordHandler(Sender: TObject; const TableName: string;
+    const RecNo, RecordCount: Integer; var SQLStatament: string);
   public
     { Public declarations }
   end;
@@ -79,19 +66,9 @@ var
 implementation
 
 uses
-  ActiveX, ComObj, ShlObj, ShellAPI, Registry, CreateDB;
+  ActiveX, ComObj, ShlObj, ShellAPI, Registry, PdxDataToSQLData;
 
 {$R *.dfm}
-
-function MyFloat2Str(const F: Double): string;
-var
-  FormatSettings: TFormatSettings;
-begin
-  GetLocaleFormatSettings(GetThreadLocale, FormatSettings);
-  FormatSettings.DecimalSeparator := '.';
-  Result := Format('%f', [F], FormatSettings);
-end;
-
 
 function SelectDirCB(Wnd: HWND; uMsg: UINT; lParam, lpData: LPARAM): Integer stdcall;
 begin
@@ -157,32 +134,7 @@ begin
   end;
 end;
 
-const
-  SSQLDateFormat = 'yyyy-mm-dd';
-  SSQLTimeFormat = 'hh:nn:ss';
-  SSQLDateTimeFormat = SSQLDateFormat + ' ' + SSQLTimeFormat;
-
-function Date2SQLDate(const Date: TDate): string;
-begin
-  Result := FormatDateTime(SSQLDateFormat, Date);
-end;
-
-function Time2SQLTime(const Date: TTime): string;
-begin
-  Result := FormatDateTime(SSQLTimeFormat, Date);
-end;
-
-function DateTime2SQLDateTime(const Date: TDateTime): string;
-begin
-  Result := FormatDateTime(SSQLDateTimeFormat, Date);
-end;
-
 { TMainFrom }
-
-procedure TMainFrom.SQLDBTypeComboBoxChange(Sender: TObject);
-begin
-  Notebook.PageIndex := SQLDBTypeComboBox.ItemIndex;
-end;
 
 procedure TMainFrom.Button4Click(Sender: TObject);
 begin
@@ -193,13 +145,14 @@ procedure TMainFrom.Button1Click(Sender: TObject);
 var
   Dir: string;
 begin
-  Dir := '';
+  Dir := PdxDataDirEdt.Text;
   if SelectDirectory('Directorio de la Base de Datos Paradox', Dir) then
     UpdatePdxDataDirCtrls(Dir);
 end;
 
 procedure TMainFrom.FormCreate(Sender: TObject);
 begin
+  DestDirEdt.Text := ExtractFilePath(ParamStr(0)) + 'Data';
   with TRegistry.Create do
   try
      RootKey := HKEY_LOCAL_MACHINE;
@@ -208,37 +161,45 @@ begin
   finally
     Free;
   end;
-  SQLDBTypeComboBoxChange(nil);
 end;
 
 procedure TMainFrom.UpdatePdxDataDirCtrls(const Dir: string);
 var
-  TableNames: TStringList;
-  C: TVCTables;
-  I: Integer;
+  PdxDatabase: TDatabase;
+  PdxTable: TTable;
+  TableList: TStrings;
+  C: Integer;
 begin
-  PdxDataDirEdt.Text := Dir;
-  PdxTablesListBox.Clear;
-  PdxDatabase.Connected := False;
-  PdxDatabase.Params.Values['PATH'] := PdxDataDirEdt.Text;
-  PdxDatabase.Connected := True;
-
-  TableNames := TStringList.Create;
+  PdxDatabase := TDatabase.Create(Self);
+  PdxTable := TTable.Create(Self);
+  PdxTable.DatabaseName := sPdxDatabaseName;
+  TableList := TStringList.Create;
+  PdxTablesListView.Items.BeginUpdate;
   try
-    PdxDatabase.GetTableNames(TableNames);
-    for C := Low(TVCTables) to High(TVCTables) do
-      if not TableNames.Find(VClubTableNames[C], I) then
-        raise Exception.Create('La base de datos seleccionada no parese ser una base de datos de HM VClub');
-    PdxTablesListBox.Items.Assign(TableNames);
+    PdxDatabase.DatabaseName := sPdxDatabaseName;
+    PdxDatabase.DriverName := 'STANDARD';
+    PdxDatabase.Params.Values['PATH'] := Dir;
+    PdxDatabase.Connected := True;
+    PdxDatabase.GetTableNames(TableList);
+    if TableList.Count = 0 then
+      raise Exception.Create('La base de datos seleccionada no contiene tablas');
+    PdxTablesListView.Clear;  
+    for C := 0 to TableList.Count - 1 do
+      with PdxTablesListView.Items.Add do
+      begin
+        Caption := TableList[C];
+        PdxTable.Close;
+        PdxTable.TableName := Caption;
+        PdxTable.Open;
+        SubItems.Add(IntToStr(PdxTable.RecordCount));
+      end;
   finally
-   TableNames.Free;
+    PdxTablesListView.Items.EndUpdate;
+    TableList.Free;
+    PdxTable.Free;
+    PdxDatabase.Free;
   end;
-end;
-
-procedure TMainFrom.Button2Click(Sender: TObject);
-begin
-  if SaveDialog.Execute then
-    SQLiteFileNameEdit.Text := SaveDialog.FileName;
+  PdxDataDirEdt.Text := Dir;
 end;
 
 procedure TMainFrom.StatusMsg(const Msg: string);
@@ -248,159 +209,61 @@ begin
 end;
 
 procedure TMainFrom.Button3Click(Sender: TObject);
-
-   function PdxField2SQLField(PdxField: string): string;
-   begin
-     Result := PdxField;
-     if SameText(PdxField, 'E-mail') then
-       Result := 'Email'
-     else if SameText(PdxField, 'Fecha de nacimiento') then
-       Result := 'Nacimiento'
-     else if SameText(PdxField, 'Actor principal') then
-       Result := 'Actor'
-     else if SameText(PdxField, 'Año') then
-       Result := 'Ano';
-   end;
-var
-  C, I: Integer;
-  PdxField: TField;
-  ColumnNames, ColumnValues,
-  S, SQLScriptFileName: string;
-  FileStream: TFileStream;
-  DBCreator: TDBCreator;
-
-  procedure WriteToFile(const S: string);
-  begin
-          FileStream.Write(PChar(S)^, Length(S));
-  end;
-
 begin
-  Button1.Enabled := False;
-  SQLDBTypeComboBox.Enabled := False;
-  SQLiteFileNameEdit.Enabled := False;
-  Button2.Enabled := False;
-  HostNameEdit.Enabled := False;
-  UsuarioEdit.Enabled := False;
-  PassEdit.Enabled := False;
-  DBNameEdit.Enabled := False;
-  Button3.Enabled := False;
   try
-    StatusMsg('Creando estructura de la Base de Datos...');
+    Button1.Enabled := False;
+    Button2.Enabled := False;
+    Button3.Enabled := False;
+    Button4.Enabled := False;
     try
-      if SQLDBTypeComboBox.ItemIndex = 0 then
-        DBCreator := TDBCreator.Create(dbeSQLite, SQLiteFileNameEdit.Text)
-      else
-        DBCreator := TDBCreator.Create(dbeMySQL, DBNameEdit.Text, HostNameEdit.Text,
-          UsuarioEdit.Text, PassEdit.Text);
+      with TPdx2SQLConverter.Create(PdxDataDirEdt.Text) do
       try
-        DBCreator.CreateDatabase;
-        DBCreator.CreateTables;
-        DBCreator.CreateTriggers;
+        OnExportRecord := ExportRecordHandler;
+        OnExportTable := ExportTableHandler;
+        if not DirectoryExists(DestDirEdt.Text) then
+          ForceDirectories(DestDirEdt.Text);
+        ExportDatabase(DestDirEdt.Text);
+        StatusMsg('Listo!!!');
       finally
-        DBCreator.Free;
+        Free;
       end;
-            
-      SQLConnection.Disconnect;
-      SQLConnection.Protocol := ZeozDriverNames[TDBEngine(SQLDBTypeComboBox.ItemIndex)];
-      if SQLConnection.Protocol = ZeozDriverNames[dbeSQLite] then
-        SQLConnection.Database := SQLiteFileNameEdit.Text
-      else
-        SQLConnection.Database := DBNameEdit.Text;
-      SQLConnection.Connect;
-
-      for C := 0 to PdxTablesListBox.Items.Count - 1 do
-      begin
-        StatusMsg('Exportando ' + PdxTablesListBox.Items[C] + '...');
-
-        PdxTable.Close;
-        PdxTable.TableName := PdxTablesListBox.Items[C];
-        PdxTable.Open;
-
-        ColumnNames := '';
-        for I := 0 to PdxTable.FieldCount - 1 do
-        begin
-          ColumnNames := ColumnNames + PdxField2SQLField(PdxTable.Fields[I].FieldName);
-          if I < PdxTable.FieldCount - 1 then
-            ColumnNames := ColumnNames + ', ';
-        end;
-
-
-        SQLScriptFileName := ExtractFilePath(ParamStr(0)) + 'Data\' + PdxTable.TableName + '.sql';
-        ForceDirectories(ExtractFileDir(SQLScriptFileName));
-        FileStream := TFileStream.Create(SQLScriptFileName, fmCreate);
-        WriteToFile('BEGIN;');
-        try
-          PdxTable.First;
-          while not PdxTable.Eof do
-          begin
-            StatusMsg('Exportando ' + PdxTablesListBox.Items[C] + '... ' +
-              IntToStr(PdxTable.RecNo) + '/' + IntToStr(PdxTable.RecordCount));
-
-            ColumnValues := '';
-            for I := 0 to PdxTable.FieldCount - 1 do
-            begin
-                PdxField := PdxTable.Fields[I];
-                if PdxField.IsNull then
-                  ColumnValues := ColumnValues + 'NULL'
-                else
-                case PdxField.DataType of
-                  ftFloat, ftCurrency: ColumnValues := ColumnValues + Format('''%s''', [MyFloat2Str(PdxField.AsFloat)]);
-                  ftBoolean:
-                     if PdxField.AsBoolean then
-                       ColumnValues := ColumnValues +  '''Y'''
-                     else
-                       ColumnValues := ColumnValues +  '''N''';
-                  ftDate:
-                    ColumnValues := ColumnValues + Format('''%s''', [Date2SQLDate(PdxField.AsDateTime)]);
-                  ftTime:
-                    ColumnValues := ColumnValues + Format('''%s''', [Time2SQLTime(PdxField.AsDateTime)]);
-                  ftDateTime, ftTimeStamp:
-                    ColumnValues := ColumnValues + Format('''%s''', [DateTime2SQLDateTime(PdxField.AsDateTime)]);
-                else
-                  ColumnValues:= ColumnValues + Format('''%s''',
-                    [StringReplace(PdxField.AsString, '''', '''''', [rfReplaceAll])]);
-                end;
-                if I < PdxTable.FieldCount - 1 then
-                 ColumnValues := ColumnValues + ', ';
-            end;
-
-            S := Format('INSERT INTO %s (%s) VALUES(%s);',
-              [ChangeFileExt(PdxTable.TableName, ''), ColumnNames, ColumnValues]) + sLineBreak;
-            WriteToFile(S);
-
-            PdxTable.Next;
-          end;
-        finally
-          WriteToFile('COMMIT;');
-          FileStream.Free;
-        end;
-        PdxTable.Close;
-
-        StatusMsg('Cargando datos en la tabla ' + PdxTablesListBox.Items[C] + '... ');
-        SQLProcessor.LoadFromFile(SQLScriptFileName);
-        SQLProcessor.Execute;
-      end;
-      StatusMsg('Listo!!!!');
-    except
-      StatusMsg('Error :(');
-      raise;
+    finally
+      Button1.Enabled := True;
+      Button2.Enabled := True;
+      Button3.Enabled := True;
+      Button4.Enabled := True;
     end;
-  finally
-    Button1.Enabled := True;
-    SQLDBTypeComboBox.Enabled := True;
-    SQLiteFileNameEdit.Enabled := True;
-    Button2.Enabled := True;
-    HostNameEdit.Enabled := True;
-    UsuarioEdit.Enabled := True;
-    PassEdit.Enabled := True;
-    DBNameEdit.Enabled := True;
-    Button3.Enabled := True;
+  except
+    StatusMsg('Error :(');
+    raise;
   end;
 end;
 
 procedure TMainFrom.Button5Click(Sender: TObject);
 begin
   ShowMessage(Caption + sLineBreak + '(c)2007 HM Software');
+end;
+
+procedure TMainFrom.ExportRecordHandler(Sender: TObject; const TableName: string;
+  const RecNo, RecordCount: Integer; var SQLStatament: string);
+begin
+  StatusMsg(Format('Exportando registro: %d/%d de la tabla %s',
+    [RecNo, RecordCount, TableName]));
+end;
+
+procedure TMainFrom.ExportTableHandler(Sender: TObject; const TableName: string;
+  const TableIndex, TableCount: Integer);
+begin
+  StatusMsg('Exportando tabla: ' + TableName);
+end;
+
+procedure TMainFrom.Button2Click(Sender: TObject);
+var
+  Dir: string;
+begin
+  Dir := DestDirEdt.Text;
+  if SelectDirectory('Directorio destino', Dir) then
+    DestDirEdt.Text := Dir;
 end;
 
 end.

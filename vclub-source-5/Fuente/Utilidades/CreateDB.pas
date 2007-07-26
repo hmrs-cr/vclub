@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.9 2007/07/09 19:54:26 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.11 2007/07/25 19:33:20 ranametal Exp $ }
 
 
 interface
@@ -40,6 +40,7 @@ type
     FSQLScript: TStrings;
     FTableList: TStrings;
     FCatalogList: TStrings;
+    FDBEngineEmbeded: Boolean;
     function GetDatabaseExits: Boolean;
     procedure GetSQLScript(Strings: TStrings);
     function GetCreateTableScript(const Table: TVCTables): string;
@@ -112,6 +113,7 @@ begin
     FUserName := aUserName;
     FPassword := aPassword;
 
+    FDBEngineEmbeded := DBEngineEmbeded;
     if DBEngineEmbeded then
       FSQLConnection.Protocol := sZeosDriverMySQLEmbded
     else
@@ -187,8 +189,11 @@ procedure TDBCreator.CreateTriggers;
 var
   Trigger: TVCTriggers;
 begin
-  for Trigger := Low(TVCTriggers) to High(TVCTriggers) do
-    ExecuteSQLQuery(GetCreateTriggerScript(Trigger));
+  { Los triggers en MySQL Embedded causan un monton de problemas
+    asi que mejor no usarlos }
+  if not FDBEngineEmbeded then
+    for Trigger := Low(TVCTriggers) to High(TVCTriggers) do
+      ExecuteSQLQuery(GetCreateTriggerScript(Trigger));
 end;
 
 procedure TDBCreator.DeleteDatabase;

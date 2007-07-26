@@ -675,6 +675,7 @@ object Modulo: TModulo
     end
   end
   object SQLProcessor: TZSQLProcessor
+    ParamCheck = False
     Params = <>
     Connection = DBConnection
     Delimiter = ';'
