@@ -236,7 +236,7 @@ type
     procedure RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
       AMode: TRestoreMode = rmAppend);
     procedure AgregarALlaVistas;
-    
+
     procedure DisableAllControls;
     procedure EnableAllControls;
     procedure RefreshAllDataSets;
@@ -329,7 +329,7 @@ uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      HMConsts, UCopia, ComCtrls, CommCtrl, UClientesVistaForm, UPeliculasVistaForm,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
   UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm,
-   ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF};
+   ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF}, Math;
 
 {$R *.DFM}
 
@@ -1563,8 +1563,9 @@ end;
 
 function TModulo.DatabaseDirectory: string;
 begin
-  { TODO : REvisar MySQL Embeded }
-  Result := ExtractFilePath(ParamStr(0)) + 'Data';
+  if FDBEngineEmbeded then
+  else
+    Result := ExtractFilePath(ParamStr(0)) + 'Data';
 end;
 
 constructor TModulo.CreateNotOpen;
@@ -1587,9 +1588,9 @@ end;
 
 procedure TModulo.qryAlquiladasClientesBeforeDelete(DataSet: TDataSet);
 begin
-  if BuscarPelicula(qryAlquiladasClientesPeliculaId.Value) then 
+  if BuscarPelicula(qryAlquiladasClientesPeliculaId.Value) then
     UpdatePeliculasDisponibleCount(1);
-  SetAlquiladasSelected(qryAlquiladasClientesId.Value, False);  
+  SetAlquiladasSelected(qryAlquiladasClientesId.Value, False);
 end;
 
 procedure TModulo.tblClientesNewRecord(DataSet: TDataSet);

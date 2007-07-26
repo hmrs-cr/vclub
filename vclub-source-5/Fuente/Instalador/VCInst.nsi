@@ -24,6 +24,7 @@
 !include "Sections.nsh"
 
 !system "StripReloc ..\..\hmvclub.exe"
+!system "StripReloc ..\..\Pdx2SQL\pdx2sqlc.exe"
 
 !define MUI_ABORTWARNING
 ;!define MUI_UI "..\Recursos\setup.ui"
@@ -49,7 +50,7 @@ var ICONS_GROUP
 !define MUI_STARTMENUPAGE_REGISTRY_VALUENAME "StartMenuDir"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE AbortIfUpdate
 !insertmacro MUI_PAGE_STARTMENU Application $ICONS_GROUP
-
+Page custom ExportData
 Page custom ReadyPage
 !insertmacro MUI_PAGE_INSTFILES
 
@@ -156,6 +157,7 @@ find_uw:
 start:
  !insertmacro MUI_INSTALLOPTIONS_EXTRACT "rp.ini"
  !insertmacro MUI_INSTALLOPTIONS_EXTRACT "up.ini"
+ !insertmacro MUI_INSTALLOPTIONS_EXTRACT "export.ini"
 FunctionEnd
 
 
@@ -222,8 +224,8 @@ Section "${VCLUB_DEMODATA_SEC}" DemoData
    SetOutPath $PLUGINSDIR
    File /nonfatal "..\..\DemoData\*.vcsql"
    SetOutPath $INSTDIR
-   !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\hmvclub.exe" /CreateDB "hmvclubdemo"'
-   !insertmacro EXEC_WAIT_AND_EXITIFERROR '"$INSTDIR\hmvclub.exe" /Restore "$PLUGINSDIR" /DemoData /S'
+   ExecWait '"$INSTDIR\hmvclub.exe" /CreateDB "hmvclubdemo"'
+   ExecWait '"$INSTDIR\hmvclub.exe" /Restore "$PLUGINSDIR" /DemoData /S'
    SetDetailsPrint lastused
    
   !insertmacro MUI_STARTMENU_WRITE_BEGIN "Application"
@@ -247,6 +249,38 @@ Section "${VCLUB_DEMODATA_SEC}" DemoData
    !insertmacro AddToMRU "$INSTDIR\Consultas\Activos.vcq"
 SectionEnd
 !endif
+
+Var EXPORT_DATA
+Var OLD_DATA_DIR
+
+Section -ExportOldData
+  StrCmp $EXPORT_DATA "NO" no_export
+  
+  SetDetailsPrint both
+  DetailPrint "Exportando datos del sistema antigüo al sistema moderno (Esto puede tardar varios minutos)"
+  SetDetailsPrint none
+  Delete "$PLUGINSDIR\*.vcsql"
+  File "/oname=$PLUGINSDIR\pdx2sql.exe" "..\..\Pdx2SQL\pdx2sqlc.exe"
+  nsExec::ExecToStack '"$PLUGINSDIR\pdx2sql.exe" "$OLD_DATA_DIR" "$PLUGINSDIR"'
+  Pop $R0
+  StrCmp $R0 "1" 0 restore_data
+    Pop $R0
+    SetDetailsPrint both
+    DetailPrint "Error al exportar datos :("
+    MessageBox MB_OK|MB_ICONSTOP "Ocurrio un error al exportar los datos del sistema antigüo al moderno:$\n$\n$R0"
+    Goto no_export
+restore_data:
+  SetDetailsPrint none
+  SetOutPath $INSTDIR
+  ExecWait '"$INSTDIR\hmvclub.exe" /Restore "$PLUGINSDIR" /S' $R0
+  StrCmp $R0 "0" 0 export_error
+  SetDetailsPrint lastused
+  DetailPrint "¡Datos exportados con exito!"
+  Goto no_export
+export_error:
+  MessageBox MB_OK|MB_ICONSTOP "Ocurrio un error al exportar los datos del sistema antigüo al moderno."
+no_export:
+SectionEnd
 
 !ifndef NO_COPY_INSTALLER
 Section "${VCLUB_INST_SEC}"  Instalador
@@ -377,6 +411,33 @@ done:
   Pop $2
   Pop $1
   Exch $0
+FunctionEnd
+
+Function ExportData
+  ReadRegStr $OLD_DATA_DIR HKLM "SOFTWARE\HM Software\VClub" "DataDir"
+  StrCmp $OLD_DATA_DIR "" 0 check_valid_dir
+  ReadRegStr $OLD_DATA_DIR HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VClub2.exe" ""
+  StrCmp $OLD_DATA_DIR "" check_programfiles
+  StrCpy $OLD_DATA_DIR "$OLD_DATA_DIR" -11
+  StrCpy $OLD_DATA_DIR "$OLD_DATA_DIR\Data"
+  Goto check_valid_dir
+check_programfiles:
+  StrCpy $OLD_DATA_DIR "$PROGRAMFILES\HMSoft\VC\Data"
+check_valid_dir:
+  IfFileExists "$OLD_DATA_DIR\*.db" 0 no_old_data
+  
+  !insertmacro MUI_HEADER_TEXT "Exportar datos" "Exportar datos antigüos de HM VClub"
+  !insertmacro MUI_INSTALLOPTIONS_WRITE "export.ini" "Field 3" "State" "$OLD_DATA_DIR"
+  !insertmacro MUI_INSTALLOPTIONS_DISPLAY "export.ini"
+  
+  !insertmacro MUI_INSTALLOPTIONS_READ $R0 "export.ini" "Field 4" "State"
+  StrCmp $R0 "1" +2
+  StrCpy $EXPORT_DATA "NO"
+
+  return
+no_old_data:
+  StrCpy $EXPORT_DATA "NO"
+  Abort
 FunctionEnd
 
 Function ReadyPage

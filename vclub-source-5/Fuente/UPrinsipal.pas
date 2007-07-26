@@ -2488,7 +2488,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
     end;
   end;
 
-  procedure AnularAlquilerPagado(DeleteAlquilda: Boolean = True);
+  procedure AnularAlquilerPagado;
   var
     NewValue: Double;
     C: Integer;
@@ -2571,8 +2571,7 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
           DeudaQuery.Free;
         end;
       end;
-      if DeleteAlquilda then
-        qryAlquiladasClientes.Delete;
+      qryAlquiladasClientes.Delete;
       IncAnuldasCount;
     end;
   end;
@@ -2649,9 +2648,10 @@ begin
             while not Modulo.qryAlquiladasClientes.Eof do
             begin
               if Modulo.GetAlquiladasSelected(Modulo.qryAlquiladasClientesId.Value) then
+              begin
                 if not InternalAnularAlquiler then
                   Modulo.qryAlquiladasClientes.Next
-              else
+              end else
                 Modulo.qryAlquiladasClientes.Next;
               ProgForm.UpdateProgress;
             end;

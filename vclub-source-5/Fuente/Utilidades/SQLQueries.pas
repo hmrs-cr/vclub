@@ -52,7 +52,7 @@ const
   sSQLInsertConta = 'INSERT INTO Conta VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
 
   sSQLSelectIdFromDeudas = 'SELECT Id FROM Deudas WHERE Id = %d';
-  sSQLInsertDeudas = 'INSERT INTO Deudas VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'', ''Y'')';
+  sSQLInsertDeudas = 'INSERT INTO Deudas VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
 
 
   SSQLTotalIngresosDate = 'SELECT SUM(Ingreso) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';
