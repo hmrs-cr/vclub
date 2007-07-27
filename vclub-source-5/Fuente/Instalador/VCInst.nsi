@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.6 2007/07/24 23:27:49 ranametal Exp $
+; $Id: VCInst.nsi,v 1.8 2007/07/26 19:16:25 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
@@ -50,7 +50,7 @@ var ICONS_GROUP
 !define MUI_STARTMENUPAGE_REGISTRY_VALUENAME "StartMenuDir"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE AbortIfUpdate
 !insertmacro MUI_PAGE_STARTMENU Application $ICONS_GROUP
-Page custom ExportData
+Page custom ExportData ExportDataLeave
 Page custom ReadyPage
 !insertmacro MUI_PAGE_INSTFILES
 
@@ -414,6 +414,9 @@ done:
 FunctionEnd
 
 Function ExportData
+  StrCpy $EXPORT_DATA "YES"
+  Call AbortIfUpdate
+  
   ReadRegStr $OLD_DATA_DIR HKLM "SOFTWARE\HM Software\VClub" "DataDir"
   StrCmp $OLD_DATA_DIR "" 0 check_valid_dir
   ReadRegStr $OLD_DATA_DIR HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\VClub2.exe" ""
@@ -429,15 +432,24 @@ check_valid_dir:
   !insertmacro MUI_HEADER_TEXT "Exportar datos" "Exportar datos antigüos de HM VClub"
   !insertmacro MUI_INSTALLOPTIONS_WRITE "export.ini" "Field 3" "State" "$OLD_DATA_DIR"
   !insertmacro MUI_INSTALLOPTIONS_DISPLAY "export.ini"
-  
+   Return
+   
+no_old_data:
+  StrCpy $EXPORT_DATA "NO"
+  Abort
+FunctionEnd
+
+Function ExportDataLeave
+/*
+  !insertmacro MUI_INSTALLOPTIONS_READ $R0 "export.ini" "Settings" "State"
+  StrCmp $R0 "0" continue
+*/
+
   !insertmacro MUI_INSTALLOPTIONS_READ $R0 "export.ini" "Field 4" "State"
   StrCmp $R0 "1" +2
   StrCpy $EXPORT_DATA "NO"
 
-  return
-no_old_data:
-  StrCpy $EXPORT_DATA "NO"
-  Abort
+continue:
 FunctionEnd
 
 Function ReadyPage
@@ -447,6 +459,7 @@ Function ReadyPage
   Push $R1
   Push $R2
   Push $R3
+  Push $R4
 
   !insertmacro NSIS2IO $INSTDIR $R0
   !insertmacro NSIS2IO $ICONS_GROUP $R1
@@ -461,11 +474,15 @@ Function ReadyPage
   !endif
   !insertmacro ADD_SECTION_TEXT ${Instalador} $R3
   
+   StrCpy $R4 ""
+   StrCmp $EXPORT_DATA "NO" +2
+   StrCpy $R4 "\r\nExportar datos antigüos en:\r\n\t$OLD_DATA_DIR"
 
   !insertmacro MUI_HEADER_TEXT "${VCLUB_READY_TO_INSTALL}" "${VCLUB_READY_TO_INSTALL_SUBTITLE}"
-  !insertmacro MUI_INSTALLOPTIONS_WRITE "rp.ini" "Field 2" "State" "${VCLUB_INSTDIR}\r\n\t$R0\r\n\r\n${VCLUB_START_MENU}\r\n\t$R1\r\n\r\n${VCLUB_SEL_COMPS}\r\n\t$R3"
+  !insertmacro MUI_INSTALLOPTIONS_WRITE "rp.ini" "Field 2" "State" "${VCLUB_INSTDIR}\r\n\t$R0\r\n\r\n${VCLUB_START_MENU}\r\n\t$R1\r\n\r\n${VCLUB_SEL_COMPS}\r\n\t$R3$R4"
   !insertmacro MUI_INSTALLOPTIONS_DISPLAY "rp.ini"
 
+  Pop $R4
   Pop $R3
   Pop $R2
   Pop $R1

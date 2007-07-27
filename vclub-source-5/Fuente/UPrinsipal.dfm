@@ -35,7 +35,7 @@ object VC2MainForm: TVC2MainForm
     Left = 0
     Top = 2
     Width = 792
-    Height = 481
+    Height = 489
     ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
@@ -55,7 +55,7 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 285
+        Top = 293
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -191,7 +191,7 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 289
+        Top = 297
         Width = 784
         Height = 160
         Align = alBottom
@@ -482,7 +482,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -508,10 +508,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -529,7 +529,7 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 289
+        Top = 297
         Width = 784
         Height = 160
         Align = alBottom
@@ -640,7 +640,7 @@ object VC2MainForm: TVC2MainForm
         Left = 0
         Top = 0
         Width = 784
-        Height = 449
+        Height = 457
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -1283,7 +1283,7 @@ object VC2MainForm: TVC2MainForm
   end
   object EstadoBar: TStatusBar
     Left = 0
-    Top = 483
+    Top = 491
     Width = 792
     Height = 19
     Hint = 
@@ -2259,10 +2259,6 @@ object VC2MainForm: TVC2MainForm
         ' indique'
       ImageIndex = 18
       OnExecute = BorrarIngresosCmdExecute
-    end
-    object XOpCmd: TAction
-      ShortCut = 49231
-      OnExecute = XOpCmdExecute
     end
     object YaVistasCommand: TAction
       Caption = 'Pel'#237'&culas vistas'

@@ -20,7 +20,7 @@ program hmvclub;
 
 { Programa principal }
 
-{ $Id: hmvclub.dpr,v 1.8 2007/07/09 19:54:26 ranametal Exp $ }
+{ $Id: hmvclub.dpr,v 1.9 2007/07/17 01:31:54 ranametal Exp $ }
 
 {%File 'Utilidades\Config.inc'}
 {$R 'Recursos\HMRes.res' 'Recursos\HMRes.rc'}
@@ -53,7 +53,6 @@ uses
   USeleccionarFecha in 'USeleccionarFecha.pas' {SeleccionarFechaFrm},
   UBuscarPelicula in 'UBuscarPelicula.pas' {BuscarPeliculaFrm},
   URespCompConfig in 'URespCompConfig.pas' {RespCompConfigFrm},
-  XOpciones in 'XOpciones.pas' {XOpcionesFrm},
   PermUtils in 'Utilidades\PermUtils.pas',
   URestore in 'URestore.pas' {RestoreFrm},
   UDeudas in 'UDeudas.pas' {DeudasFrm},

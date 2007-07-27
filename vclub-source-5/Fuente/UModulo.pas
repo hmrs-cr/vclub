@@ -20,9 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.28 2007/07/24 19:12:41 ranametal Exp $ }
-
-{ TODO:  Agregar soperte para MySQl embedido }
+{ $Id: UModulo.pas,v 1.31 2007/07/26 19:16:26 ranametal Exp $ }
 
 interface
 
@@ -291,17 +289,18 @@ const
 var
   Modulo: TModulo;
   DemoData: Boolean;
-  BackUpDir, DatabaseDir: String;
+  BackUpDir: String;
 
   AlternateDataDir: String = '';
   AlternateBackUpDir: String = '';
-  AlternateNetDir: String = '';
 
 const
   SDataDir = 'DataDir';
-  SPrivateDir = 'PrivateDir';
+  SCharSetsDir = 'CharsetsDir';
+  sLanguageDir = 'LanguageDir';
+  sMySQLDataDir = 'MySQLDataDir';
+//  SPrivateDir = 'PrivateDir';
   SBackUpDir = 'BackUpDir';
-  SNetFileDir = 'NetFileDir';
   SOWorkDir = 'WorkDir';
 
 procedure CheckNoBasia(DS: TDataSet; const Msg: String = '');
@@ -329,7 +328,7 @@ uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      HMConsts, UCopia, ComCtrls, CommCtrl, UClientesVistaForm, UPeliculasVistaForm,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
   UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm,
-   ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF}, Math;
+   ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF};
 
 {$R *.DFM}
 
@@ -381,6 +380,25 @@ begin
   Result := FormatDateTime(SSQLDateTimeFormat, Date);
 end;
 
+var
+  gMySQLOptionsCommaText: string = '';
+function ReadMySQLOptionsCommaText: string;
+begin
+   if gMySQLOptionsCommaText = '' then
+     gMySQLOptionsCommaText := Reg.ReadString(srDBMySQLEmbededArgs, sDefaultMySQLEmbededArgs);
+   Result := gMySQLOptionsCommaText;
+end;
+
+function ReadMySQLParam(const ParamName: string): string;
+begin
+  with TStringList.Create do
+  try
+    CommaText := ReadMySQLOptionsCommaText;
+    Result := Values[ParamName];
+  finally
+    Free;
+  end;
+end;
 
 function DataDir: String;
 begin
@@ -395,6 +413,27 @@ begin
       Result := AlternateDataDir;
   if not DirectoryExists(Result) then
     ForceDirectories(Result);
+end;
+
+function CharsetsDir: string;
+begin
+  Result := ReadXOption(SCharSetsDir, ReadMySQLParam('--character-sets-dir'));
+  if Result = '' then
+    Result := IncludeTrailingPathDelimiter(DataDir) + 'share\charsets'
+end;
+
+function LanguageDir: string;
+begin
+  Result := ReadXOption(sLanguageDir, ReadMySQLParam('--language'));
+  if Result = '' then
+    Result := IncludeTrailingPathDelimiter(DataDir) + 'share\spanish';
+end;
+
+function MySQLDataDir: string;
+begin
+  Result := ReadXOption(sMySQLDataDir, ReadMySQLParam('--datadir'));
+  if Result = '' then
+    Result := IncludeTrailingPathDelimiter(DataDir) + 'data';
 end;
 
 Function GetBackUpDir: String;
@@ -516,12 +555,17 @@ procedure TModulo.OpenSession;
   begin
     with TStringList.Create do
     try
-      CommaText := Reg.ReadString(srDBMySQLEmbededArgs, sDefaultMySQLEmbededArgs);
+      CommaText := ReadMySQLOptionsCommaText;
+      Values['--datadir'] := MySQLDataDir;
+      Values['--character-sets-dir'] := CharsetsDir;
+      Values['--language'] := LanguageDir;
       for C := 0 to Count - 1 do
         Props.Add(Format(sServArg, [C + 1, Strings[C]]));
     finally
       Free;
     end;
+    // Para ahorrar unos cuantos bytes de memoria
+    gMySQLOptionsCommaText := '';
   end;
 
   procedure CheckConnected(E: Exception);
@@ -538,7 +582,6 @@ begin
   DelOldAutobackups := False;
 
   try
-    DatabaseDir := DataDir;
     BackUpDir := GetBackUpDir;
 
     with Reg do
@@ -555,7 +598,7 @@ begin
       end else
       begin
         DBConnection.Protocol := sZeosDriverMySQL;
-        DBConnection.HostName := ReadString(srDBHostName,  DBConnection.HostName);
+        DBConnection.HostName := ReadString(srDBHostName, DBConnection.HostName);
         DBConnection.User := ReadString(srDBUserName, DBConnection.User);
         DBConnection.Password := ReadString(srDBPassword, DBConnection.Password);
         DBConnection.Port := ReadInteger(srDBPort, DBConnection.Port);
@@ -1408,8 +1451,6 @@ begin
       AlternateDataDir := ParamStr(C + 1) else
     if SameText(Param, SBackUpDir + ':') then
       AlternateBackupDir := ParamStr(C + 1) else
-    if SameText(Param, SNetFileDir + ':') then
-      AlternateNetDir := ParamStr(C + 1) else
     if SameText(Param, SWorkDir + ':') then
       {* Setup workdir *}
   end;
@@ -1546,10 +1587,6 @@ end;
 
 procedure TModulo.CreateDataBase(const ADataBaseName: string = '');
 begin
-  if Trim(ADataBaseName) <> '' then
-    DatabaseDir := ExtractFileDir(ADataBaseName);
-  if (DatabaseDir <> '') and (not DirectoryExists(DatabaseDir)) then
-    ForceDirectories(DatabaseDir);
   CloseSession;
   with CreateDBCreator(ADataBaseName) do
   try
@@ -1563,9 +1600,7 @@ end;
 
 function TModulo.DatabaseDirectory: string;
 begin
-  if FDBEngineEmbeded then
-  else
-    Result := ExtractFilePath(ParamStr(0)) + 'Data';
+    Result := DataDir;
 end;
 
 constructor TModulo.CreateNotOpen;

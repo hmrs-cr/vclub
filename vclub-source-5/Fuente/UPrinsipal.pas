@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.25 2007/07/24 22:13:12 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.28 2007/07/26 19:16:26 ranametal Exp $ }
 
 interface
 
@@ -182,7 +182,6 @@ type
     ToolButton35: TToolButton;
     ToolButton37: TToolButton;
     FiltrarAlquiChk: TCheckBox;
-    XOpCmd: TAction;
     Botonesdesecciones3: TMenuItem;
     N11: TMenuItem;
     Paletas1: TMenuItem;
@@ -338,7 +337,6 @@ type
     procedure ToolButton34Click(Sender: TObject);
     procedure FiltrarAlquiChkClick(Sender: TObject);
     procedure Seguridad1Click(Sender: TObject);
-    procedure XOpCmdExecute(Sender: TObject);
     procedure SetPagControlStyle(Sender: TObject);
     procedure SetTabPosition(Sender: TObject);
     procedure ActualizarInfoDataSetCmdExecute(Sender: TObject);
@@ -442,7 +440,7 @@ implementation
 
 uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
   HMConsts,  ShellAPI, UAboutBox,UBorrarIngresos, UWaitFrm, IniFiles, MD5,
-  UEditPelicula, UEditCliente, XOpciones, PermUtils, URestore,
+  UEditPelicula, UEditCliente, PermUtils, URestore,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
   ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB,
   Math, SQLQueries {$IFDEF VCLUB_USE_ADVANCED_SQL}, UConsultaSQL{$ENDIF},ZDbcIntfs,
@@ -594,12 +592,6 @@ function NoHayPaso: Boolean;
 {$ENDIF}
   function CheckOptions: Boolean;
   begin
-    Result := SameText(ParamStr(1), '/XOptions');
-    if Result then
-    begin
-      ShowXOptions;
-      Exit;
-    end;
     Result := SameText(ParamStr(1), '/SetupFilePerms');
     if Result then
     begin
@@ -2881,11 +2873,6 @@ begin
     Modooperador1.Checked := True;
 end;
 
-
-procedure TVC2MainForm.XOpCmdExecute(Sender: TObject);
-begin
-  ShowXOptions;
-end;
 
 procedure TVC2MainForm.SetPagControlStyle(Sender: TObject);
 begin
