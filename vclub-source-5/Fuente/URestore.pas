@@ -20,7 +20,7 @@ unit URestore;
 
 { Ventana para la restauración de datos de copias comprimidas }
 
-{ $Id: URestore.pas,v 1.1 2007/06/20 23:05:33 ranametal Exp $ }
+{ $Id: URestore.pas,v 1.4 2007/07/10 19:07:10 ranametal Exp $ }
 
 interface
 
@@ -118,7 +118,7 @@ begin
     UpdateTableCheckBoxState(CHistorial, FRestoreDir, tblVistas.TableName);
     UpdateTableCheckBoxState(CDeudas, FRestoreDir, tblDeudas.TableName);
     CFotografias.Enabled := FindFirst(IncludeTrailingPathDelimiter(FRestoreDir) +
-      'Img\*.jpg', faAnyFile, SR) = 0;
+      sImagesDir + PathDelim + '*.jpg', faAnyFile, SR) = 0;
     FindClose(SR);
     CFotografias.Checked := CFotografias.Enabled;
   end;
@@ -194,7 +194,7 @@ begin
     if CFotografias.Checked then
     begin
       UpdateWaitForm(sResFotos);
-      RestoreFotos(IncludeTrailingPathDelimiter(FRestoreDir) + 'Img');
+      RestoreFotos(IncludeTrailingPathDelimiter(FRestoreDir) + sImagesDir);
     end;
   finally
     EndRestoringData(False);

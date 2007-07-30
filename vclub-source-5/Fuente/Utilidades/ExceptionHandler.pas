@@ -82,7 +82,8 @@ procedure HandleException(Sender: TObject; E: Exception;
   OnlyLogException: Boolean = False);
 var
   CurrentDateTime: TDateTime;
-
+  ShowException: Boolean;
+  
   procedure LogException;
   const
     SExceptionLogFormat = '%s %s %s "%s"';
@@ -109,11 +110,11 @@ var
   begin
     S := Format(SExceptionLogFormat, [FormatDateTime(SLogDateFormat, CurrentDateTime),
       GetSenderName, E.ClassName, GetMessage]);
+    if not ShowException then
+      S := '* ' + S;
     LogToFile(S, ExceptionLogFileName);
   end;
 
-var
-  ShowException: Boolean;
 begin
   try
     if (E is EZSQLException) and (EZSQLException(E).ErrorCode = 2006) then

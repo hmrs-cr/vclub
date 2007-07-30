@@ -27,6 +27,8 @@ interface
 {$I Config.inc}
 
 resourcestring
+  sTextFilePrinter = 'Imprimir a archivo de texto';
+
   sSQLConnectError = 'Ocurrío un error al conectarse a la base de datos. ' +
     'Por favor revise que la configuración sea la correcta e intentelo de nuevo.' + sLineBreak +
     'El error fue:' + sLineBreak + sLineBreak + '%s';

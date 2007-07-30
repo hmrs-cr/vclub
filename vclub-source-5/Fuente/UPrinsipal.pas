@@ -161,8 +161,6 @@ type
     N15: TMenuItem;
     AnularCmd: TAction;
     SpeedButton1: TButton;
-    N16: TMenuItem;
-    Mantenimiento1: TMenuItem;
     ToolButton8: TToolButton;
     BorrarIngresosCmd: TAction;
     Copiarpida1: TMenuItem;
@@ -326,7 +324,6 @@ type
       var AllowChange: Boolean);
     procedure ActualizarCmdUpdate(Sender: TObject);
     procedure AnularCmdExecute(Sender: TObject);
-    procedure MantenimientoCmdExecute(Sender: TObject);
     procedure BorrarIngresosCmdExecute(Sender: TObject);
     procedure FastCopyCmdExecute(Sender: TObject);
     procedure Opcionesdeseguridad1Click(Sender: TObject);
@@ -554,7 +551,7 @@ function NoHayPaso: Boolean;
                Restaurar(tblAlquiladas, vctAlquiladas);
                Restaurar(tblConta, vctConta);
                UpdateStatusText(TVCTables(FotosTID));
-               RestoreFotos(IncludeTrailingPathDelimiter(Dir) + 'Img');
+               RestoreFotos(IncludeTrailingPathDelimiter(Dir) + sImagesDir);
              finally
                if EsVentana then
                  PostMessage(Hnd, HM_END_RESTORE_DATA, 0, 0)
@@ -641,61 +638,25 @@ function NoHayPaso: Boolean;
   end;
 
   function CheckRecreateDB: Boolean;
-  const
-    sRud = '/RUD';
   var
-    HaltNow: Boolean;
     DBName: string;
+    Silend: Boolean;
   begin
     Result := ParamStr(1) = '/CreateDB';
     if Result then
     begin
+      Silend := FindCmdLineSwitch('S');
       try
-        HaltNow := False;
-        repeat
-          Modulo := TModulo.CreateNotOpen;
-          try
-            try
-              DBName := ParamStr(2);
-              if DBName = sRud then
-                DBName := ParamStr(3);
-              Modulo.CreateDataBase(DBName);
-              HaltNow := True;
-            except
-              on E: Exception do
-              begin
-                if E is EZSQLException then
-                begin
-                  case EZSQLException(E).ErrorCode of
-                   2003: begin
-                            if not EditDBParams(Format(sNoSeConectoMySQL, [Modulo.DBConnection.Database])) then
-                              Abort;
-                          end;
-                    1045: begin
-                            if not EditDBParams(Format(sNoSeConectoMySQLBadUser, [Modulo.DBConnection.Database])) then
-                              Abort;
-                          end;
-                  else
-                    raise;
-                  end;
-                end else
-                  if (Modulo.FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or
-                    not LibraryLoader.Loaded then
-                    begin
-                      ErrorDlg(sNolibMySQL);
-                      Abort;
-                    end else
-                      raise;
-              end;
-            end;
-            if not (ParamStr(2) = sRud) then
-              HaltNow := True;
-          finally
-            FreeAndNil(Modulo);
-          end;
-        until HaltNow;
+        Modulo := TModulo.CreateNotOpen;
+        try
+          DBName := ParamStr(2);
+          Modulo.CreateDataBase(DBName);
+        finally
+          FreeAndNil(Modulo);
+        end;
       except
-        Application.HandleException(Application);
+        if not Silend then
+          Application.HandleException(Application);
         Halt(1);
       end;
     end;
@@ -1205,13 +1166,13 @@ begin
           EstadoBar.Panels[0].Text := SNuevaPelicula
     end
       else
-        EstadoBar.Panels[0].Text := SNoActiva;
+        EstadoBar.SimpleText := SNoActiva;
   end else
   if PagControl.ActivePage = InformacionSec then
-  Begin
+  begin
+    EstadoBar.SimplePanel := True;
     if InfoPagCtrl.ActivePage = AlquiladasSec then
-    Begin
-      EstadoBar.SimplePanel := True;
+    begin
       if Modulo.qryAlquiladas.Active then
       begin
         if FiltrarAlquiChk.Checked then
@@ -1232,35 +1193,24 @@ begin
     if InfoPagCtrl.ActivePage = MorososSec then
     begin
       if Modulo.qryMorosos.Active then
-        EstadoBar.Panels[0].Text := Format(STotal, [Modulo.qryMorosos.RecordCount])
+        EstadoBar.SimpleText := Format(STotal, [Modulo.qryMorosos.RecordCount])
       else
-        EstadoBar.Panels[0].Text := SNoActiva;
+        EstadoBar.SimpleText := SNoActiva;
     end else
     if InfoPagCtrl.ActivePage = DeudasSec then
     begin
       if Modulo.qryDeudosos.Active then
       begin
-        EstadoBar.Panels[0].Text := Format(STotal, [Modulo.qryDeudosos.RecordCount]);
+        EstadoBar.SimpleText := Format(STotal, [Modulo.qryDeudosos.RecordCount]);
         DeudasLbl.Caption := Format(STotalDeudas, [FormatNum(Modulo.TodalDeudosos)]);
       end else
-        EstadoBar.Panels[0].Text := SNoActiva;
+        EstadoBar.SimpleText := SNoActiva;
     end else
     if InfoPagCtrl.ActivePage = IngresosSec then
     Begin
-      EstadoBar.SimplePanel := True;
       if Modulo.qryConta.Active then
       begin
-        if ContaFiltByDateChk.Checked then
-        begin
-          if Round(ContaFecha1.Date) = Round(ContaFecha2.Date) then
-            EstadoBar.SimpleText := Format(SIngresos,  [FormatDateTime(LongDateFormat, ContaFecha1.Date)])
-          else
-            EstadoBar.SimpleText := Format(SIngresosRango,  [FormatDateTime(LongDateFormat, ContaFecha1.Date),
-              FormatDateTime(LongDateFormat, ContaFecha2.Date)]);
-        end else
-            { TODO: Arreglar aqui: }
-            EstadoBar.SimpleText := STotalIngresosAll;
-        EstadoBar.SimpleText := EstadoBar.SimpleText + '.  ' + Format(STotal,
+        EstadoBar.SimpleText := Format(STotal,
           [Modulo.qryConta.RecordCount]);
       end else
         EstadoBar.SimpleText := SNoActiva;
@@ -1692,9 +1642,12 @@ procedure TVC2MainForm.PeliculasGrdDblClick(Sender: TObject);
 begin
   if not (GetKeyState(VK_SHIFT) >= 0) then
     Modulo.SaltarAPelicula(Modulo.qryAlquiladasClientesPeliculaId.Value)
-  else if (not (GetKeyState(VK_CONTROL) >= 0)) and
-    Modulo.BuscarPelicula(Modulo.qryAlquiladasClientesPeliculaId.Value) then
-    EditPelicula;
+  else if Modulo.BuscarPelicula(Modulo.qryAlquiladasClientesPeliculaId.Value) then
+  begin
+    if not (PeliculasGrd.FirstColumnChecks and
+      (PeliculasGrd.GetDataCellUnderMouse.X = 0)) then
+        EditPelicula;
+  end;
 end;
 
 procedure TVC2MainForm.AbortarTeclas(Sender: TObject; var Key: Word;
@@ -2666,35 +2619,6 @@ begin
   ApplicationHint;
 end;
 
-procedure TVC2MainForm.MantenimientoCmdExecute(Sender: TObject);
-begin
-  if PreguntaDlg(SRestructurePromp, mbPreguntaDefBtn2) = mrYes then
-  begin
-    if not (GetKeyState(VK_SHIFT) >= 0) then
-      //RestructAllTables
-    else begin
-      Screen.Cursor := crHourGlass;
-      Enabled := False;
-      try
-        Modulo.DisableAllControls;
-        try
-          Modulo.CloseSession;
-          { TODO :Buscar otra manera de realizar el mantenimiento de
-            la abase de datos}
-          //RunDBRebuilder;
-          ErrorDlg('No implementado');
-        finally
-          Modulo.OpenSession;        
-          Modulo.EnableAllControls;
-        end;
-      finally
-        Enabled := True;
-        Screen.Cursor := crDefault;
-      end;
-    end;
-  end;
-end;
-
 procedure TVC2MainForm.UpdStd(const S: String);
 begin
   Application.OnHint := nil;
@@ -3365,7 +3289,6 @@ end;
 procedure TVC2MainForm.Archivo1Click(Sender: TObject);
 begin
   Copiarpida1.Enabled := Modulo.FDBEngineEmbeded;
-  Mantenimiento1.Enabled := Modulo.FDBEngineEmbeded;
 end;
 
 procedure TVC2MainForm.HMQuitarSplah(var Msg: TMessage);
@@ -3408,5 +3331,6 @@ begin
 end;
 
 initialization
+    {$I-}ChDir(ExtractFileDir(ParamStr(0))); {$I+}
    Application.HelpFile := VClubExePath + 'VC2.hlp';
 end.

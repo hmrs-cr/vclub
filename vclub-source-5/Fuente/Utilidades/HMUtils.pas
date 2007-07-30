@@ -79,7 +79,8 @@ Procedure NoNegativo(Var I: Integer);
 Function EsNumero(Const S: String): Boolean;
 Procedure CrearAccesoDirecto(Const Archivo, Parametros, GuardarEn,
   Desc: string);
-Procedure PrintStrings(Const Strings: TStrings; Const AFont: TFont = nil);
+procedure PrintStrings(const Strings: TStrings; const AFont: TFont = nil;
+  const ToFileName: string = '');
 Function Porcentaje(Const Numero: Extended; Const Porcentage: Double): Extended;
 Function Aniversario(Const Fecha: TDate): Boolean;
 Procedure Llamar(Const Nombre, Numero: String);
@@ -1145,23 +1146,18 @@ Begin
   Result := Porcentage * (Numero / 100);
 end;
 
-
-Procedure PrintStrings(Const Strings: TStrings; Const AFont: TFont = nil);
-Var
+procedure PrintStrings(Const Strings: TStrings; Const AFont: TFont = nil;
+  const ToFileName: string = '');
+var
   TF: Text;
   C: Integer;
-{$IFDEF VCLUB_DEBUG}
-  FileName: string;
-{$ENDIF}
 Begin
   if AFont <> nil then
     Printer.Canvas.Font := AFont;
-{$IFDEF VCLUB_DEBUG}
-  FileName := TempFileName(PrivDir) + '.txt';
-  AssignFile(TF, FileName);
-{$ELSE}
-  AssignPrn(TF);
-{$ENDIF}
+  if ToFileName <> '' then
+    AssignFile(TF, ToFileName)
+  else
+    AssignPrn(TF);
   Try
     ReWrite(TF);
     For C := 0 to Strings.Count - 1 do
@@ -1169,11 +1165,8 @@ Begin
   Finally
     CloseFile(TF);
   end;
-{$IFDEF VCLUB_DEBUG}
-  ShellExecute(0, nil, PChar(FileName), nil, nil, SW_NORMAL);
-  Sleep(1000);
-  DeleteFile(FileName);
-{$ENDIF}
+  if ToFileName <> '' then
+    ShellExecute(0, nil, PChar(ToFileName), nil, nil, SW_NORMAL);
 end;
 
 Procedure CrearAccesoDirecto(Const Archivo, Parametros, GuardarEn,

@@ -82,13 +82,13 @@ Function _AddToMRU
   StrCpy $C 0 ; Clear variable
   loopbegin:
     IntOp $C $C + 1
-    ReadRegStr $R2 HKCU "Software\HM Software\VClub\v5\SQLMRU" "MRU$C"
+    ReadRegStr $R2 HKCU "Software\HM Software\HM VClub\SQLMRU" "MRU$C"
     StrCmp $R2 "" loopend
     StrCmp $R2 $R1 end ; File aready in the MRU
     Goto loopbegin
   loopend:
   IntCmp $C ${MAX_MRU_ITEMS} 0 0 end ; MRU full
-  WriteRegStr HKCU "Software\HM Software\VClub\v5\SQLMRU" "MRU$C" "$R1"
+  WriteRegStr HKCU "Software\HM Software\HM VClub\SQLMRU" "MRU$C" "$R1"
   end:
 FunctionEnd
 
@@ -112,26 +112,14 @@ Function .onInit
   Pop $R0
   StrCmp $R0 "Admin" find_vclub
   
-    ; Este es un truquillo para WinXP. Cuando el nombre de un programa es setup.exe y
-    ; este es ejecutado por un usuario sin privilegios aparece una ventana para poder
-    ; ejecutarlo como administrador.
-    
-    ; Lo que se hace aquí es que el instalador se "autorenombra" a setup.exe si es posible
-    ; para que en caso de ser ejecutado por un usuario común aparezca la ventana que permite
-    ; ejecutarlo como administrador.
-
+  
     StrCpy $R0 $CMDLINE ${SPS_LENGHT} -${SPS_LENGHT}
     StrCmp $R0 "${SPS_CMDLINE}" no_admin_abort
 
-    Banner::show /NOUNLOAD "${VCLUB_COPY_TEMP}"   
     System::Call 'kernel32::GetModuleFileNameA(i 0, t .R0, i 1024) i r1'
-    CopyFiles /SILENT "$R0" "$PLUGINSDIR\setup.exe"
-    Banner::destroy
-    
-    ExecShell open "$PLUGINSDIR\setup.exe" "${SPS_CMDLINE}"
+    ExecShell runas "$R0" "${SPS_CMDLINE}"
     
     IfErrors no_admin_abort
-    
     RMDir /r /REBOOTOK "$PLUGINSDIR"
   
     Quit
@@ -294,10 +282,10 @@ SectionEnd
 !endif
 
 !macro AddTool TN CAPTION COMMAND PARAMS
-  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools\Tool${TN}" "" "${CAPTION}"
-  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools\Tool${TN}" "Command" "${COMMAND}"
+  WriteRegStr HKU  "Software\HM Software\HM VClub\Tools\Tool${TN}" "" "${CAPTION}"
+  WriteRegStr HKU  "Software\HM Software\HM VClub\Tools\Tool${TN}" "Command" "${COMMAND}"
   StrCmp "${PARAMS}" "" +2
-  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools\Tool${TN}" "Params" "${PARAMS}"
+  WriteRegStr HKU  "Software\HM Software\HM VClub\Tools\Tool${TN}" "Params" "${PARAMS}"
 !macroend
 
 Section -Fin
@@ -310,7 +298,8 @@ Section -Fin
    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayName" "${NOMBREPROD} ${VERSION}"
    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayIcon" "$INSTDIR\hmvclub.exe"
    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "UninstallString" "$INSTDIR\uninst.exe"
-   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayVersion " "${VERSION}"
+   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "DisplayVersion" "${VERSION}"
+   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "InstallerCmdLine" "$CMDLINE"
    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "NoModify" 1
    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "NoRepair" 1
    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOMBREPROD}" "VersionMajor" "${VERMAY}"
@@ -342,7 +331,7 @@ Section -Fin
     !insertmacro AddTool $R0 "Grabadora de Sonidos" $R1 ""
   IntOp $R0 $R0 + 1
   !insertmacro AddTool $R0 "Configuración Regional" "control.exe" "Intl.cpl"
-  WriteRegStr HKCU "Software\HM Software\VClub\v5\Tools" "Count" $R0
+  WriteRegStr HKCU "Software\HM Software\HM VClub\Tools" "Count" $R0
 SectionEnd
 
 

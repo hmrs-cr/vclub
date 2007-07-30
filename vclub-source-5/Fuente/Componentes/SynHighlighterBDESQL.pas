@@ -1,6 +1,6 @@
 unit SynHighlighterBDESQL;
 
-{ $Id: SynHighlighterBDESQL.pas,v 1.1 2007/06/20 23:05:25 ranametal Exp $ }
+{ $Id: SynHighlighterBDESQL.pas,v 1.2 2007/07/09 19:54:25 ranametal Exp $ }
 
 {$I SynEdit.inc}
 
@@ -61,6 +61,8 @@ type
     procedure SymbolProc;
     procedure CStyleCommentOpenProc;
     procedure CStyleCommentProc;
+    procedure CommentOpenProc;
+    procedure CommentProc;
     procedure DoAddKeyword(AKeyword: string; AKind: integer);
     procedure MakeMethodTables;
   protected
@@ -130,7 +132,7 @@ const
   'SUB_TYPE,SUBSTRING,SUM,SUSPEND,TABLE,THEN,TIME,TIMESTAMP,TIMEZONE_HOUR,TIMEZONE_MINUTE,'+
   'TO,TRAILING,TRANSACTION,TRIGGER,TRIM,UNCOMMITTED,UNION,UNIQUE,UPDATE,UPPER,USER,VALUE,VALUES,'+
   'VARCHAR,VARIABLE,VARYING,VIEW,WAIT,WHEN,WHERE,WHILE,WITH,WORK,WRITE,YEAR,' +
-  'DROP,SHOW,LIMIT';
+  'DROP,SHOW,LIMIT,TRUNCATE';
 
 procedure MakeIdentTable;
 var
@@ -222,7 +224,8 @@ begin
       '0'..'9': fProcTable[I] := NumberProc;
       'A'..'Z', 'a'..'z', '_' : fProcTable[I] := IdentProc;
       '/': fProcTable[I] :=  CStyleCommentOpenProc;
-      '|', '-', '*', '<', '>', ',', '=', '~', '!', '^', '(', ')':
+      '-': fProcTable[I] := CommentOpenProc;
+      '|', '*', '<', '>', ',', '=', '~', '!', '^', '(', ')':
         fProcTable[I] := SymbolProc;
       '"', '''', '`': fProcTable[I] := StringOpenProc;
       else
@@ -479,6 +482,35 @@ procedure TSynHighlighterBDESQL.SymbolProc;
 begin
   fTokenID := tkSymbol;
   Inc(Run);
+end;
+
+procedure TSynHighlighterBDESQL.CommentOpenProc;
+begin
+  if (fLine[Run + 1] = '-') then
+  begin
+    Inc(Run);
+    fRange := rsCStyleComment;
+    CommentProc;
+    fTokenID := tkComment;
+  end else
+    SymbolProc;
+end;
+
+procedure TSynHighlighterBDESQL.CommentProc;
+begin
+  case fLine[Run] of
+     #0: NullProc;
+     #1..#32: SpaceProc;
+  else
+    begin
+      fTokenID := tkComment;
+      repeat
+        if not (fLine[Run] in [#0, #10, #13]) then
+          Inc(Run);
+      until fLine[Run] in [#0, #10, #13];
+      fRange := rsUnKnown;
+    end;
+  end;
 end;
 
 initialization

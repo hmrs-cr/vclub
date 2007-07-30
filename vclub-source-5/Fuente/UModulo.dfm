@@ -1,8 +1,8 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 267
-  Top = 107
+  Left = 120
+  Top = 57
   Height = 681
   Width = 904
   object tblClientes: TZTable
@@ -674,12 +674,12 @@ object Modulo: TModulo
       Lookup = True
     end
   end
-  object SQLProcessor: TZSQLProcessor
+  object RestoreSQLProcessor: TZSQLProcessor
     ParamCheck = False
     Params = <>
     Connection = DBConnection
     Delimiter = ';'
-    OnError = SQLProcessorError
+    OnError = RestoreSQLProcessorError
     Left = 368
     Top = 88
   end

@@ -297,6 +297,7 @@ begin
     begin
       P := ReadString(STickPrinter, '');
       Items := Printer.Printers;
+      Items.Add(sTextFilePrinter);
       if P <> '' then
         ItemIndex := Items.IndexOf(P)  else
       if Items.Count > 0 then

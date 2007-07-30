@@ -89,6 +89,7 @@ type
     qryMultasSinPagarMulta: TFloatField;
     qryMultasSinPagarId: TStringField;
     qrySinPagarId: TStringField;
+    SaveDialog: TSaveDialog;
     procedure BlockChars(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
     procedure AceptarBtnClick(Sender: TObject);
@@ -264,12 +265,13 @@ end;
 var
   gPrintFontInited: Boolean = False;
 
-function GetFactNum: integer;
+function GetFactNum(Update: Boolean = True): integer;
 begin
   with TIniFile.Create(IncludeTrailingPathDelimiter(DataDir) + 'settings.conf') do
   try
      Result := ReadInteger('FactSetttings', 'FactConta', 0);
-     WriteInteger('FactSetttings', 'FactConta', Result + 1);
+     if Update then
+       WriteInteger('FactSetttings', 'FactConta', Result + 1);
   finally
     Free;
   end;
@@ -290,6 +292,8 @@ var
    Strs: TStrings;
    Ancho: Integer;
    PIdx: Integer;
+   S: string;
+   I: Integer;
 
    Function CentrarStr(Const S: String): String;
    Begin
@@ -312,8 +316,26 @@ var
      For C := Length(S) + 1 to An do Result[C] := ' ';
    end;
 
+   function WriteStrToStr(var SOut: string; const SIn: string; Offset, MaxLen: Integer): Integer;
+   var
+     I, C: Integer;
+   begin
+     Result := 1;
+     I := 1;
+     for C := Offset to Offset + MaxLen do
+     begin
+       if C > Ancho then
+         Break;
+       if I <= Length(SIn) then
+         SOut[C] := SIn[I]
+       else
+         SOut[C] := ' ';
+       Inc(I);
+     end;
+   end;
+
 begin
-  Ancho := Reg.ReadInteger(STickAncho, 50);
+  Ancho := Reg.ReadInteger(STickAncho, 40);
   Strs := TStringList.Create;
   try
     Strs.Add(UpperCase(CentrarStr(VC2MainForm.Caption)));
@@ -337,9 +359,14 @@ begin
         begin
           if GetSinPagarSelected(qrySinPagarId.Value) then
           begin
-            Strs.Add(Alinear(qrySinPagarPeliculaId.DisplayText, 16) +
-              Alinear(qrySinPagarPeliculaTitulo.DisplayText, Ancho - 24) +
-                Alinear(qrySinPagarPrecio.DisplayText, 8));
+            S := StringOfChar(' ', Ancho);
+            WriteStrToStr(S, qrySinPagarPeliculaId.DisplayText, 1, 8);
+            WriteStrToStr(S, ' ' + qrySinPagarPeliculaTitulo.DisplayText, 9, Ancho);
+            WriteStrToStr(S, ' ' + qrySinPagarPrecio.DisplayText, Ancho -
+              Length(qrySinPagarPrecio.DisplayText) + 1, Ancho);
+
+
+            Strs.Add(S);
           end;
            qrySinPagar.Next;
         end;
@@ -355,13 +382,21 @@ begin
     Strs.Add(Alr(STDescuento + DescuentoEdt.Text + '%'));
     Strs.Add(Alr(STTotal + TotalAPagarLbl.Caption));
     Strs.Add(Alr(STEfectivo + FormatNum(PagaCon)));
-    Strs.Add(Alr(STCambio + CambioLbl.Caption));
+    Strs.Add(Alr(STCambio + CambioLbl.Caption) + sLineBreak + ^L);
 
     PIdx := Printer.Printers.IndexOf(Reg.ReadString(STickPrinter, ''));
     if PIdx >= 0 then
+    begin
       Printer.PrinterIndex := PIdx;
-    InitPrinterFont;
-    PrintStrings(Strs);
+      Printer.Title := VC2MainForm.Caption + Format(' - %.5d.txt', [GetFactNum(False)]);
+      InitPrinterFont;
+      PrintStrings(Strs);
+    end else
+    begin
+      SaveDialog.FileName := Format('fact%.5d.txt', [GetFactNum(False)]);
+      if SaveDialog.Execute then
+        PrintStrings(Strs, nil, SaveDialog.FileName);
+    end
   finally
     Strs.Free;
   end;
@@ -460,6 +495,9 @@ end;
 procedure TCobrarFrm.UpdateAlquiladasStatus(const DeudaId, ContaId: Integer);
 var
   MustUpdateqryAlquiladas: Boolean;
+  SetMultaCanceladaAgain: Boolean;
+label
+  StartSetMultaCancelada;
 begin
   MustUpdateqryAlquiladas := False;
   with qrySinPagar do
@@ -491,6 +529,9 @@ begin
     end;
   end;
 
+  SetMultaCanceladaAgain := Reg.ReadBool('SetMultaCanceladaAgain', False);
+
+StartSetMultaCancelada:
   with qryMultasSinPagar do
   begin
     DisableControls;
@@ -520,38 +561,20 @@ begin
     end;
   end;
 
-  { TODO : Revisar por que pasa la "cosa extraña" }
+  { .DONE : Revisar por que pasa la "cosa extraña" }
   { cuando se paga una multa el campo MultaCancelada se cambia a "True"
     pero al pareser esto debe hacerse 2 veces, parese ¡que es un error en
-    los comnponentes de Zoz o algo asi l aunica solucion ue encontre por el
-    momente es hacer 2 veses el cambio aunque esto sea poco elegante poco eficiente,
-    y my pero muy feo }
-  qryMultasSinPagar.Close;
-  qryMultasSinPagar.Open;
-  with qryMultasSinPagar do
+    los comnponentes de Zeoz o algo asi la aunica solucion que encontre por el
+    momento es hacer 2 veses el cambio aunque esto sea poco elegante poco eficiente,
+    y muy pero muy feo }
+  { Actualizado 29 Julio 2007: De repente e inexplicablemente el error dejo de
+    pasar pero se deja una opcion para activar el arreglo por si vuelve a apareser}
+  if SetMultaCanceladaAgain then
   begin
-    DisableControls;
-    try
-      First;
-      while not Eof do
-      begin
-        if GetMultasSinPagarSelected(qryMultasSinPagarId.Value) then
-        begin
-          EditRec(qryMultasSinPagar);
-          qryMultasSinPagarMultaCancelada.Value := True;
-          qryMultasSinPagar.Post;
-
-          { Cuanado se usaba la BDE no era nesesario el "Next" porque la BDE
-            automatica eleminaba el registro al actualizar el valor de la consulta,
-            ZeosDBO no hace esto automaticamente lo que ocasiona que se quede
-            en un ciclo infinito y el programa se "pegue" }
-          Next;
-        end else
-          Next;
-      end;
-    finally
-      EnableControls;
-    end;
+    SetMultaCanceladaAgain := False;
+    qryMultasSinPagar.Close;
+    qryMultasSinPagar.Open;
+    goto StartSetMultaCancelada;
   end;
 
   if MustUpdateqryAlquiladas then

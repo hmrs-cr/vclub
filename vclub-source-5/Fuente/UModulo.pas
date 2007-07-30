@@ -133,7 +133,7 @@ type
     qryAlquiladasCliente: TStringField;
     qryMorososNombre: TStringField;
     qryDeudososTotal: TFloatField;
-    SQLProcessor: TZSQLProcessor;
+    RestoreSQLProcessor: TZSQLProcessor;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -186,7 +186,7 @@ type
     procedure qryAutorizaAfterScroll(DataSet: TDataSet);
     procedure qryAutorizaAfterPost(DataSet: TDataSet);
     procedure AutorizaFieldChange(Sender: TField);
-    procedure SQLProcessorError(Processor: TZSQLProcessor;
+    procedure RestoreSQLProcessorError(Processor: TZSQLProcessor;
       StatementIndex: Integer; E: Exception;
       var ErrorHandleAction: TZErrorHandleAction);
     procedure qryAlquiladasClientesAfterPost(DataSet: TDataSet);
@@ -217,6 +217,7 @@ type
     procedure SaltarAPelicula(PeliculaId: string);
     procedure OpenSession;
     procedure CloseSession;
+    procedure HandleConnectException(E: Exception);
     procedure BloquearDataControls(Contenedor: TWinControl; Bloquear: Boolean);
     procedure LlamarACliente;
     procedure MensajeACliente;
@@ -284,6 +285,8 @@ const
   SCli = 'CLI';
   SPel = 'PEL';
 
+  sImagesDir = 'images';
+
   sVCLubSQLExt = '.vcsql';
 
 var
@@ -328,7 +331,8 @@ uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      HMConsts, UCopia, ComCtrls, CommCtrl, UClientesVistaForm, UPeliculasVistaForm,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
   UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm,
-   ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF};
+   ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF},
+  ExceptionHandler;
 
 {$R *.DFM}
 
@@ -568,15 +572,6 @@ procedure TModulo.OpenSession;
     gMySQLOptionsCommaText := '';
   end;
 
-  procedure CheckConnected(E: Exception);
-  begin
-    if not DBConnection.Connected then
-    begin
-      EditDBParams(Format(sSQLConnectError, [E.Message]));
-      Halt(1);
-    end;
-  end;
-
 begin
   Cerrando := False;
   DelOldAutobackups := False;
@@ -631,42 +626,7 @@ begin
     DBConnection.Connect;
   except
     on E: Exception do
-    begin
-      //ShowMEssage(E.ClassName);
-      if E is EZSQLException then
-      begin
-        //ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
-        case EZSQLException(E).ErrorCode of
-         2005: begin
-                  EditDBParams(Format(sNoSeConectoMySQLnoHost, [DBConnection.Database]));
-                  Halt(1);
-                end;
-         2003: begin
-                  EditDBParams(Format(sNoSeConectoMySQL, [DBConnection.Database]));
-                  Halt(1);
-                end;
-          1045: begin
-                  EditDBParams(Format(sNoSeConectoMySQLBadUser, [DBConnection.Database]));
-                  Halt(1);
-                end;
-          1130: begin
-                  EditDBParams(Format(SNoRemoteHostAllwed, [DBConnection.User,
-                    DBConnection.Database, DBConnection.HostName]));
-                  Halt(1);
-                end;
-                // Aparantemente aunque se de este error la applicacion sigue teniendo
-                // acceso a la base de datos y puede leer y modificar datos
-          1044: ErrorDlg(E.Message + sLineBreak + sLineBreak +
-                   Format(SNoRemoteHostAllwed, [DBConnection.User,
-                      DBConnection.Database, DBConnection.HostName]));
-          else
-            CheckConnected(E);
-        end;
-      end else
-        CheckConnected(E);
-        if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or not LibraryLoader.Loaded then
-         ErrorFatal(sNolibMySQL);
-    end;
+      HandleConnectException(E);
   end;
 
   if FNotOpenTables then
@@ -1199,21 +1159,21 @@ begin
   if MismoDir(DatabaseDirectory, Dir) then
    DataBaseError(SMismoDir);
 
-  SQLProcessor.Connection := DBConnection;
+  RestoreSQLProcessor.Connection := DBConnection;
 
-  SQLProcessor.Script.Clear;
+  RestoreSQLProcessor.Script.Clear;
   if AMode = rmReplase then
   begin
-    SQLProcessor.Script.Add(sSQLBeginTransaction);
-    SQLProcessor.Script.Add(Format('DELETE FROM %s;', [Tabla.TableName]));
-    SQLProcessor.Script.Add(sSQLEndTransaction);
-    SQLProcessor.Execute;
+    RestoreSQLProcessor.Script.Add(sSQLBeginTransaction);
+    RestoreSQLProcessor.Script.Add(Format('TRUNCATE TABLE  %s;', [Tabla.TableName]));
+    RestoreSQLProcessor.Script.Add(sSQLEndTransaction);
+    RestoreSQLProcessor.Execute;
   end;
 
-  SQLProcessor.LoadFromFile(IncludeTrailingPathDelimiter(Dir) +
+  RestoreSQLProcessor.LoadFromFile(IncludeTrailingPathDelimiter(Dir) +
     ChangeFileExt(Tabla.TableName, sVClubSQLExt));
-  SQLProcessor.Execute;
-  SQLProcessor.Script.Clear;
+  RestoreSQLProcessor.Execute;
+  RestoreSQLProcessor.Script.Clear;
 end;
 
 procedure TModulo.CopiarRegistros(Const Tabla: TDataSet; Const Dir: String;
@@ -1267,7 +1227,10 @@ const
     if Tabla is TZTable then
     begin
       ZTable := TZTable(Tabla);
-      Serv := ZTable.Connection.HostName;
+      if FDBEngineEmbeded then
+        Serv := 'Embedded'
+      else
+        Serv := ZTable.Connection.HostName;
       DBase := ZTable.Connection.Database;
       User := ZTable.Connection.User;
       Table := ZTable.TableName; 
@@ -1945,7 +1908,7 @@ end;
 
 function TModulo.ImagesPath: string;
 begin
-  Result := IncludeTrailingPathDelimiter(DatabaseDirectory) + 'images\';
+  Result := IncludeTrailingPathDelimiter(DatabaseDirectory) + sImagesDir + PathDelim;
 end;
 
 procedure TModulo.ExecuteSQL(const aSQL: string);
@@ -1969,11 +1932,12 @@ begin
        DBConnection.Password);
 end;
 
-procedure TModulo.SQLProcessorError(Processor: TZSQLProcessor;
+procedure TModulo.RestoreSQLProcessorError(Processor: TZSQLProcessor;
   StatementIndex: Integer; E: Exception;
   var ErrorHandleAction: TZErrorHandleAction);
 begin
-    ErrorHandleAction := eaSkip;
+  ErrorHandleAction := eaSkip;
+  HandleException(Processor, E, True);
 end;
 
 function TModulo.TodalDeudosos: Double;
@@ -2075,6 +2039,54 @@ begin
       Result := Result + '    ' + qryAlquiladasClientesPelicula.Value + sLineBreak;
     qryAlquiladasClientes.Next;
   end;
+end;
+
+procedure TModulo.HandleConnectException(E: Exception);
+
+  procedure CheckConnected(E: Exception);
+  begin
+    if not DBConnection.Connected then
+    begin
+      EditDBParams(Format(sSQLConnectError, [E.Message]));
+      Halt(1);
+    end;
+  end;
+
+begin
+  //ShowMEssage(E.ClassName);
+  if E is EZSQLException then
+  begin
+    //ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
+    case EZSQLException(E).ErrorCode of
+      2005: begin
+               EditDBParams(Format(sNoSeConectoMySQLnoHost, [DBConnection.Database]));
+               Halt(1);
+             end;
+      2003: begin
+               EditDBParams(Format(sNoSeConectoMySQL, [DBConnection.Database]));
+               Halt(1);
+             end;
+       1045: begin
+               EditDBParams(Format(sNoSeConectoMySQLBadUser, [DBConnection.Database]));
+               Halt(1);
+             end;
+       1130: begin
+               EditDBParams(Format(SNoRemoteHostAllwed, [DBConnection.User,
+                 DBConnection.Database, DBConnection.HostName]));
+               Halt(1);
+             end;
+             // Aparantemente aunque se de este error la applicacion sigue teniendo
+             // acceso a la base de datos y puede leer y modificar datos
+       1044: ErrorDlg(E.Message + sLineBreak + sLineBreak +
+                Format(SNoRemoteHostAllwed, [DBConnection.User,
+                   DBConnection.Database, DBConnection.HostName]));
+       else
+         CheckConnected(E);
+     end;
+   end else
+     CheckConnected(E);
+     if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or not LibraryLoader.Loaded then
+       ErrorFatal(sNolibMySQL);
 end;
 
 initialization

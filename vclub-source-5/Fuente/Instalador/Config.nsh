@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: Config.nsh,v 1.3 2007/06/29 21:34:03 ranametal Exp $
+; $Id: Config.nsh,v 1.4 2007/07/10 02:57:14 ranametal Exp $
 
 !macro VCLUB_DEFINE DEFINE_NAME DEFINE_VAL
   !ifndef "${DEFINE_NAME}"
@@ -65,7 +65,7 @@
 !insertmacro VCLUB_DEFINE VCLUB_CLOSE_BEFORE_UNINST "Primero debe cerrar VCLUB antes de desinstalarlo. ¿Desea cerrarlo ahora?"
 !insertmacro VCLUB_DEFINE VCLUB_UNINST_PROMPT "¿Está completamente seguro que desea desinstalar VClub junto con todos sus componentes?$\r$\rATENCION: Al desinstalar VClub perderá TODOS los datos de películas y clientes.$\r$\rConfirme que en realidad desea desinstalar el programa:"
 !insertmacro VCLUB_DEFINE VCLUB_RUNNING_INSTALL "Antes de actualizar HM VClub debe cerrarlo. ¿Desea cerrarlo ahora?"
-!insertmacro VCLUB_DEFINE VCLUB_NO_USER_ADMIN "Para instalar ${NOMBREPROD} debe tener permisos de administrador.$\r$\rLa instalación de ${NOMBREPROD} realiza cambios que en su sistema y estos cambios no pueden ser realizados por usuarios comunes. Se recomienda que contacte con el administrador del sistema para que instale ${NOMBREPROD}."
+!insertmacro VCLUB_DEFINE VCLUB_NO_USER_ADMIN "Para instalar ${NOMBREPROD} debe tener permisos de administrador.$\r$\rLa instalación de ${NOMBREPROD} realiza cambios en su sistema y estos cambios no pueden ser realizados por usuarios comunes. Se recomienda que contacte con el administrador del sistema para que instale ${NOMBREPROD}."
 !insertmacro VCLUB_DEFINE VCLUB_UNINST_REBOOT_ERROR "Ocurrió un error al reiniciar la computadora. Por favor reiniciela manualmente."
 !insertmacro VCLUB_DEFINE VCLUB_COPY_TEMP "Copiando a directorio temporal..."
 

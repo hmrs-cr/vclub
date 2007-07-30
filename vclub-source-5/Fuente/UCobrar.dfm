@@ -560,4 +560,11 @@ object CobrarFrm: TCobrarFrm
     Left = 352
     Top = 160
   end
+  object SaveDialog: TSaveDialog
+    DefaultExt = 'txt'
+    Filter = 'Archivos de texto (*.txt)|*.txt|Todos los archivos (*.*)|*.*'
+    Options = [ofOverwritePrompt, ofHideReadOnly, ofEnableSizing]
+    Left = 320
+    Top = 88
+  end
 end

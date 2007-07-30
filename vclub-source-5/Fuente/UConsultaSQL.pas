@@ -177,32 +177,58 @@ var
 
   procedure ShowError(E: Exception);
 {$IFDEF VCLUB_USE_SYNEDIT}
+    { TODO: Arreglar esto: }
     function GetErrorLine: Integer;
-    var
-      S: String;
-    resourcestring
-      SErrorLine = 'Line Number:';
+    const
+      SErrorLine = 'at line';
+      SErrorLineEs = 'en la linea';
+
+      function GetErrorLineNum(const Str2Search: string): Integer;
+      var
+        S: String;
+      begin
+        S := Trim(Copy(E.Message, Pos(Str2Search, E.Message) + Length(Str2Search), MAXINT));
+        Result := StrToIntDef(S, 0);
+      end;
+
     begin
-      S := Trim(Copy(E.Message, Pos(SErrorLine, E.Message) + Length(SErrorLine), MAXINT));
-      Result := StrToIntDef(S, 0);
+      Result := GetErrorLineNum(SErrorLine);
+      if Result = 0 then
+        Result := GetErrorLineNum(SErrorLineEs);
     end;
 
     function GetToken: String;
-    var
-      PStr, P: PChar;
-      C: Integer;
-    resourcestring
-      SToken = 'Token:';
-    begin
-      PStr := PChar(Trim(Copy(E.Message, Pos(SToken, E.Message) + Length(SToken), MAXINT)));
-      P := PStr;
-      C := 0;
-      while not (P^ in [#0..#32]) do
+
+      function SearchToken(const SearchStr: string): string;
+      var
+        PStr, P: PChar;
+        C, I: Integer;
       begin
-        Inc(P);
-        Inc(C);
+        I := Pos(SearchStr, E.Message);
+        if I = 0 then
+        begin
+          Result := '';
+          Exit;
+        end;
+
+        PStr := PChar(Trim(Copy(E.Message, I + Length(SearchStr), MAXINT)));
+        P := PStr;
+        C := 0;
+        while not (P^ in [#0, '''']) do
+        begin
+          Inc(P);
+          Inc(C);
+        end;
+        SetString(Result, PStr, C);
       end;
-      SetString(Result, PStr, C);
+      
+    const
+      SToken = 'near ''';
+      sTokenEs = 'cerca ''';
+    begin
+      Result := SearchToken(SToken);
+      if Result = '' then
+        Result := SearchToken(STokenEs);
     end;
 {$ENDIF}
   begin
@@ -220,7 +246,7 @@ var
     TKeyWordSet = set of (ksDangerous, ksAdmin);
 
   const
-    DangerousKeys = 'CREATE'#13'ALTER'#13'DROP'#13'DELETE'#13;
+    DangerousKeys = 'CREATE'#13'ALTER'#13'DROP'#13'DELETE'#13'TRUNCATE';
     AdminKeys = 'INSERT'#13'UPDATE'#13 + DangerousKeys;
     NoResultKeys = AdminKeys;
 
@@ -268,6 +294,7 @@ begin
     SQLSetErrorLine(0);
 {$ENDIF}
     qryConsulta.Close;
+    qryConsulta.Connection := Modulo.DBConnection;
     qryConsulta.SQL.Text := SQLEdt.Text;
     qryConsulta.ReadOnly := not EsAdministrador;
     try
@@ -347,7 +374,6 @@ end;
 
 procedure TConsultaSQLFrm.qryConsultaBeforeOpen(DataSet: TDataSet);
 begin
-  Modulo.DataSetBeforeOpen(qryConsulta);
   ConsultaGrd.Columns.Clear;
 end;
 

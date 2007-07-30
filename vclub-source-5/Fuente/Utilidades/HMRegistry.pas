@@ -73,7 +73,7 @@ type
 
 const
 {$IFNDEF VCLUB_USE_INIFILES}
-  regKey = 'Software\HM Software\VClub\v5';
+  regKey = 'Software\HM Software\HM VClub';
 {$ENDIF}  
   MaxMRU = 7;
 

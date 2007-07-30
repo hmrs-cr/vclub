@@ -35,7 +35,7 @@ object VC2MainForm: TVC2MainForm
     Left = 0
     Top = 2
     Width = 792
-    Height = 489
+    Height = 481
     ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
@@ -55,7 +55,7 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 293
+        Top = 285
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -191,7 +191,7 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 297
+        Top = 289
         Width = 784
         Height = 160
         Align = alBottom
@@ -529,7 +529,7 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 297
+        Top = 289
         Width = 784
         Height = 160
         Align = alBottom
@@ -640,7 +640,7 @@ object VC2MainForm: TVC2MainForm
         Left = 0
         Top = 0
         Width = 784
-        Height = 457
+        Height = 449
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -660,7 +660,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 401
+            Height = 393
             Hint = 
               'Morosos|Los clientes en esta lista no han devuelto una o varias ' +
               'pel'#237'culas a tiempo'
@@ -825,7 +825,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 381
+            Height = 365
             Hint = 'Deudosos|Los clientes en esta lista deben dinero'
             Align = alClient
             DataSource = Modulo.dsDeudosos
@@ -871,9 +871,9 @@ object VC2MainForm: TVC2MainForm
           end
           object Panel3: TPanel
             Left = 0
-            Top = 409
+            Top = 393
             Width = 776
-            Height = 20
+            Height = 28
             Align = alBottom
             BevelOuter = bvNone
             BorderWidth = 3
@@ -1019,7 +1019,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 401
+            Height = 393
             Align = alClient
             DataSource = Modulo.dsAlquiladas
             Font.Charset = DEFAULT_CHARSET
@@ -1196,7 +1196,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 373
+            Height = 365
             Align = alClient
             DataSource = Modulo.dsConta
             Font.Charset = DEFAULT_CHARSET
@@ -1256,7 +1256,7 @@ object VC2MainForm: TVC2MainForm
           end
           object Panel1: TPanel
             Left = 0
-            Top = 401
+            Top = 393
             Width = 776
             Height = 28
             Align = alBottom
@@ -1283,7 +1283,7 @@ object VC2MainForm: TVC2MainForm
   end
   object EstadoBar: TStatusBar
     Left = 0
-    Top = 491
+    Top = 483
     Width = 792
     Height = 19
     Hint = 
@@ -2298,16 +2298,6 @@ object VC2MainForm: TVC2MainForm
       end
       object Actualizar1: TMenuItem
         Action = ActualizarCmd
-      end
-      object N16: TMenuItem
-        Caption = '-'
-      end
-      object Mantenimiento1: TMenuItem
-        Caption = 'Mantenimiento'
-        Hint = 
-          'Reestructura la base de datos para darle mantenimiento y cuidar ' +
-          'su integridad'
-        OnClick = MantenimientoCmdExecute
       end
       object N9: TMenuItem
         Caption = '-'

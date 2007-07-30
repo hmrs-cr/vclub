@@ -288,6 +288,7 @@ begin
     FSQLConnection.Connect;
     try
       FCatalogList := TStringList.Create;
+      TStringList(FCatalogList).Sorted := True;
       FSQLConnection.GetCatalogNames(FCatalogList);
     finally
       FSQLConnection.Database := FSaveDataBaseName;

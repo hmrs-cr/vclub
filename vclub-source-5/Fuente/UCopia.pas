@@ -503,7 +503,7 @@ Begin
      begin
        RestaurarStatusBar.SimpleText := sResFotos;
        RestaurarStatusBar.Update;
-       RestoreFotos(IncludeTrailingPathDelimiter(Dir) + 'Img');
+       RestoreFotos(IncludeTrailingPathDelimiter(Dir) + sImagesDir);
      end;
   finally
     EndWaitForm;
@@ -657,7 +657,7 @@ begin
     UpdateTableCheckBoxState(RClientes, Dir, tblClientes.TableName);
     UpdateTableCheckBoxState(RDeudas, Dir, tblDeudas.TableName);
     RestoreFotosChk.Enabled := FindFirst(IncludeTrailingPathDelimiter(Dir) +
-      'Img\*.jpg', faAnyFile, SR) = 0;
+      sImagesDir + PathDelim + '*.jpg', faAnyFile, SR) = 0;
     FindClose(SR);
     RestoreFotosChk.Checked := RestoreFotosChk.Enabled;
   end;

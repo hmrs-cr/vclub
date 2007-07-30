@@ -101,7 +101,7 @@ uses
 
 const
   sBackChartsImgPath = 'BackChartsImg' + PathDelim;
-  sChartBase = 'Charts|%s|';
+  sChartBase = 'Charts\%s|';
   sBackColor = sChartBase + 'BackColor';
   sGradStartColor = sChartBase + 'GradStartColor';
   sGradEndColor = sChartBase + 'GradEndColor';
@@ -196,7 +196,10 @@ begin
     aChart.LeftAxis.Title.Caption := ReadString(VN(sLeftAxisTitText), aChart.LeftAxis.Title.Caption);
 
     try
-       aChart.BackImage.LoadFromFile(GetChartBackImageFileName(aChart));
+      if FileExists(GetChartBackImageFileName(aChart)) then
+        aChart.BackImage.LoadFromFile(GetChartBackImageFileName(aChart))
+      else
+        aChart.BackImage.Graphic := nil;
     except
       aChart.BackImage.Graphic := nil;
     end;
