@@ -70,7 +70,8 @@ uses
   UAbonoDeudas in 'UAbonoDeudas.pas' {AbonoDeudasFrm},
   UDuplicateEntry in 'UDuplicateEntry.pas' {DuplicateEntryFrm},
   SQLQueries in 'Utilidades\SQLQueries.pas',
-  UDBParamsFrm in 'UDBParamsFrm.pas' {ParamsFrm};
+  UDBParamsFrm in 'UDBParamsFrm.pas' {ParamsFrm},
+  UStartMenuFrm in 'UStartMenuFrm.pas' {StartMenuFrame: TFrame};
 
 {$R *.RES}
 

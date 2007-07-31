@@ -32,7 +32,7 @@ uses
   UClientesVistaRegilla, UClientesVistaForm, UPeliculasVistaRegilla,
   UPeliculasVistaForm, EditGrd, Menus, DBGrids, Grids, Db, ZDataSet,
   JPEG, ActnList, Buttons, HMDBGrid, VClubConsts, ZAbstractRODataset,
-  ZAbstractDataset, HMSplashScreen;
+  ZAbstractDataset, HMSplashScreen, UStartMenuFrm;
 
 type
   TVista = (vNinguna, vForm, vGrid);
@@ -253,6 +253,7 @@ type
     YaVistasCommand: TAction;
     AlqFiltByCodChk: TCheckBox;
     AlqFiltByCodEdt: TEdit;
+    Menuinicio1: TMenuItem;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure BuscarRegistro(Sender: TObject);
@@ -376,12 +377,14 @@ type
       Shift: TShiftState);
     procedure Archivo1Click(Sender: TObject);
     procedure PeliculasGrdCellClick(Column: TColumn);
+    procedure Menuinicio1Click(Sender: TObject);
   private
     PV, ShowObjDesc: Boolean;
     ClientesVistaActual, PeliculasVistaActual: TVista;
     InfoLastPage: TTabSheet;
     AgregarPeliculasFrmVisible: Boolean;
     MainPagesFocusCtrl: array[0..2] of TWinControl;
+    FStartMenuFrame: TStartMenuFrame;
     Procedure ClientesCambiarVista(Vista: TVista);
     Procedure PeliculasCambiarVista(Vista: TVista);
     Procedure WMQueryEndSession(var Msg: TWMQueryEndSession); message WM_QUERYENDSESSION;
@@ -389,6 +392,7 @@ type
     procedure WMCheckForUpdate(var Msg: TMessage); message HM_CHECK_FOR_UPDATE;
     procedure HMCreateAPF(var Msg: TMessage); message HM_CREATE_APF;
     procedure HMQuitarSplah(var Msg: TMessage); message HM_QUITARSPLASH;
+    procedure HMFreeStartMenu(var Msg: TMessage); message HM_FREE_STARTMENU;
     Procedure SetTabVisible(Valor: Boolean);
     procedure Bloquear(Contenedor: TWinControl; Bloqueado: Boolean);
     procedure ApplicationException(Sender: TObject; E: Exception);
@@ -420,6 +424,7 @@ type
     //procedure RestructAllTables;
 
     procedure UpdateStatusSimpleText(const S: string);
+    procedure ShowHideStartMenu(aShow: Boolean);
   end;
 
 const
@@ -996,7 +1001,7 @@ begin
   end;
 
   PeliculasGrd.Columns[0].Width := CheckWidth + 4;
-  
+  showHideStartMenu(True);
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
 end;
 
@@ -1103,7 +1108,8 @@ var
 begin
   if Modulo.Cerrando then Exit;
 
-  EstadoBar.SimplePanel := ShowObjDesc and (Application.Hint <> '');
+  EstadoBar.SimplePanel := (ShowObjDesc and (Application.Hint <> '')) or
+    (FStartMenuFrame <> nil);
 
   if EstadoBar.SimplePanel then
   Begin
@@ -1635,7 +1641,7 @@ begin
   PeliculasGrd.DefaultDrawColumnCell(Rect, DataCol, Column, State);
 
   if (gdSelected in State) and (SelCount > 0) then
-    DrawFocusRect(PeliculasGrd.Canvas.Handle, Rect)
+    DrawFocusRect(PeliculasGrd.Canvas.Handle, Rect);
 end;
 
 procedure TVC2MainForm.PeliculasGrdDblClick(Sender: TObject);
@@ -2269,6 +2275,7 @@ begin
     SetPag(PeliculasSec) else
   if Sender = VerInfoCmd then
     SetPag(InformacionSec);
+  ShowHideStartMenu(False);
 end;
 
 procedure TVC2MainForm.UpdateSecCmd(Sender: TObject);
@@ -3328,6 +3335,35 @@ begin
     Modulo.qryAlquiladasClientes.EnableControls;
     Modulo.qryAlquiladasClientes.FreeBookmark(Bookmark);
   end;
+end;
+
+procedure TVC2MainForm.ShowHideStartMenu(aShow: Boolean);
+begin
+  if aShow then
+  begin
+    if FStartMenuFrame = nil then
+    begin
+      FStartMenuFrame := TStartMenuFrame.Create(Self);
+      FStartMenuFrame.Align := alClient;
+      FStartMenuFrame.Parent := Self;
+      FStartMenuFrame.Init;
+    end else
+      FStartMenuFrame.BringToFront;
+  end else
+  begin
+    PostMessage(Handle, HM_FREE_STARTMENU, 0, 0);
+  end;
+  ApplicationHint;
+end;
+
+procedure TVC2MainForm.Menuinicio1Click(Sender: TObject);
+begin
+  ShowHideStartMenu(FStartMenuFrame = nil);
+end;
+
+procedure TVC2MainForm.HMFreeStartMenu(var Msg: TMessage);
+begin
+  FreeAndNil(FStartMenuFrame);
 end;
 
 initialization

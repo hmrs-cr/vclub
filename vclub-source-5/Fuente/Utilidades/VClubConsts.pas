@@ -18,7 +18,7 @@ unit VClubConsts;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: VClubConsts.pas,v 1.1 2007/06/20 23:05:39 ranametal Exp $ }
+{ $Id: VClubConsts.pas,v 1.2 2007/06/25 19:34:13 ranametal Exp $ }
 
 interface
 
@@ -47,6 +47,7 @@ const
   HM_SHOW_UPDATE_WINDOW = WM_USER + 13;
   HM_CREATE_APF = WM_USER + 14;
   HM_CLOSE_WF = WM_USER + 15;
+  HM_FREE_STARTMENU = WM_USER + 16;
 
   // ID del WM_COPY data para pasar parametros entre instancias
   wmcopySecondInstCmds = 10383;

@@ -1760,7 +1760,7 @@ end;
 
 function TModulo.GetRecordCount(const TableName: string): Integer;
 begin
-  with TZQuery.Create(Self) do
+  with TZReadOnlyQuery.Create(Self) do
   try
     BeforeOpen := DataSetBeforeOpen;
     SQL.Text := 'SELECT COUNT(*) AS Total FROM ' + TableName;

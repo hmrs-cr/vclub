@@ -175,7 +175,6 @@ object Modulo: TModulo
     object tblPeliculasNotas: TMemoField
       FieldName = 'Notas'
       BlobType = ftMemo
-      Size = 1
     end
     object tblPeliculasFoto: TStringField
       FieldKind = fkCalculated

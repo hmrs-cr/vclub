@@ -27,15 +27,15 @@ object VC2MainForm: TVC2MainForm
     Left = 0
     Top = 0
     Width = 792
-    Height = 2
+    Height = 5
     Align = alTop
     Shape = bsTopLine
   end
   object PagControl: TPageControl
     Left = 0
-    Top = 2
+    Top = 5
     Width = 792
-    Height = 481
+    Height = 478
     ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
@@ -55,7 +55,7 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 285
+        Top = 292
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -191,9 +191,9 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 289
+        Top = 296
         Width = 784
-        Height = 160
+        Height = 150
         Align = alBottom
         BevelInner = bvLowered
         BevelOuter = bvNone
@@ -203,7 +203,7 @@ object VC2MainForm: TVC2MainForm
           Left = 1
           Top = 20
           Width = 782
-          Height = 139
+          Height = 129
           Hint = 
             'La pel'#237'culas en esta lista se encuentran alquildas por este clie' +
             'nte'
@@ -394,7 +394,7 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Pel'#237'c&ulas'
       object Splitter2: TSplitter
         Left = 0
-        Top = 285
+        Top = 292
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -482,7 +482,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -508,10 +508,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -529,9 +529,9 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 289
+        Top = 296
         Width = 784
-        Height = 160
+        Height = 150
         Align = alBottom
         BevelOuter = bvLowered
         FullRepaint = False
@@ -540,7 +540,7 @@ object VC2MainForm: TVC2MainForm
           Left = 1
           Top = 20
           Width = 782
-          Height = 139
+          Height = 129
           Hint = 'Los clientes nombrados en esta lista tiene copias esta pel'#237'cula'
           Align = alClient
           DataSource = Modulo.dsAlquiladasPeliculas
@@ -640,7 +640,7 @@ object VC2MainForm: TVC2MainForm
         Left = 0
         Top = 0
         Width = 784
-        Height = 449
+        Height = 446
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -660,7 +660,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 393
+            Height = 390
             Hint = 
               'Morosos|Los clientes en esta lista no han devuelto una o varias ' +
               'pel'#237'culas a tiempo'
@@ -747,7 +747,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 69
-              Height = 13
+              Height = 22
               Caption = 'Buscar carnet:'
             end
             object BuscarMorosoEdt: TEdit
@@ -809,7 +809,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 69
-              Height = 13
+              Height = 22
               Caption = 'Buscar carnet:'
             end
             object BuscarDeudososEdt: TEdit
@@ -825,7 +825,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 365
+            Height = 362
             Hint = 'Deudosos|Los clientes en esta lista deben dinero'
             Align = alClient
             DataSource = Modulo.dsDeudosos
@@ -871,7 +871,7 @@ object VC2MainForm: TVC2MainForm
           end
           object Panel3: TPanel
             Left = 0
-            Top = 393
+            Top = 390
             Width = 776
             Height = 28
             Align = alBottom
@@ -881,8 +881,8 @@ object VC2MainForm: TVC2MainForm
             object DeudasLbl: TLabel
               Left = 3
               Top = 3
-              Width = 5
-              Height = 13
+              Width = 770
+              Height = 22
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -957,7 +957,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 12
-              Height = 13
+              Height = 22
               Caption = ' a '
             end
             object AlquiladasFecha2: TDateTimePicker
@@ -1019,7 +1019,7 @@ object VC2MainForm: TVC2MainForm
             Left = 0
             Top = 28
             Width = 776
-            Height = 393
+            Height = 390
             Align = alClient
             DataSource = Modulo.dsAlquiladas
             Font.Charset = DEFAULT_CHARSET
@@ -2177,7 +2177,7 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Clientes'
       Hint = 'Muestra la secci'#243'n de clientes'
       ImageIndex = 2
-      ShortCut = 113
+      ShortCut = 114
       OnExecute = CambiarPagina
       OnUpdate = UpdateSecCmd
     end
@@ -2185,7 +2185,7 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Pel'#237'culas'
       Hint = 'Muestra la secci'#243'n de pel'#237'culas'
       ImageIndex = 0
-      ShortCut = 114
+      ShortCut = 115
       OnExecute = CambiarPagina
       OnUpdate = UpdateSecCmd
     end
@@ -2193,7 +2193,7 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Informaci'#243'n'
       Hint = 'Muestra la secci'#243'n de informaci'#243'n'
       ImageIndex = 15
-      ShortCut = 115
+      ShortCut = 116
       OnExecute = CambiarPagina
       OnUpdate = UpdateSecCmd
     end
@@ -2312,6 +2312,11 @@ object VC2MainForm: TVC2MainForm
     object Ver1: TMenuItem
       Caption = 'Ver'
       SubMenuImages = Imagenes
+      object Menuinicio1: TMenuItem
+        Caption = 'Menu inicio'
+        ShortCut = 113
+        OnClick = Menuinicio1Click
+      end
       object Clientes1: TMenuItem
         Action = VerClientesCmd
       end
