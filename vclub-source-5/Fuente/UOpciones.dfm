@@ -84,7 +84,7 @@ object OpcionesFrm: TOpcionesFrm
       Top = 1
       Width = 375
       Height = 376
-      ActivePage = DataBaseTabSheet
+      ActivePage = TicketeTabSheet
       Align = alClient
       MultiLine = True
       Style = tsButtons
@@ -654,7 +654,7 @@ object OpcionesFrm: TOpcionesFrm
             'Nunca imprimir.'
             'Preguntar si se imprime o no.')
           ParentFont = False
-          TabOrder = 5
+          TabOrder = 4
         end
         object AnchoUd: TUpDown
           Left = 89
@@ -664,22 +664,23 @@ object OpcionesFrm: TOpcionesFrm
           Associate = AnchoEdt
           TabOrder = 2
         end
-        object GroupBox1: TGroupBox
+        object FactTabControl: TTabControl
           Left = 8
-          Top = 253
-          Width = 345
-          Height = 108
-          Hint = 
-            'Las l'#237'neas que ingrese aqu'#237' se imprimen debajo del encabezado pr' +
-            'incipal. Los caracteres  "%d" son reemplazados por el n'#250'mero de ' +
-            'de secuencia de la factura.'
-          Caption = 'Encabezado'
-          TabOrder = 4
-          object FactHeaderEdit: TMemo
-            Left = 8
-            Top = 20
-            Width = 329
-            Height = 81
+          Top = 248
+          Width = 357
+          Height = 113
+          TabOrder = 5
+          Tabs.Strings = (
+            'Encabezado'
+            'Pie de p'#225'gina')
+          TabIndex = 0
+          OnChange = FactTabControlChange
+          OnChanging = FactTabControlChanging
+          object FactTextEdit: TMemo
+            Left = 5
+            Top = 25
+            Width = 347
+            Height = 83
             ScrollBars = ssBoth
             TabOrder = 0
             WordWrap = False

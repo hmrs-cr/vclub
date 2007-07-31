@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.9 2007/07/24 23:27:50 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.11 2007/07/30 19:34:17 ranametal Exp $ }
 
 interface
 
@@ -108,8 +108,6 @@ type
     AskChangesChk: TCheckBox;
     ClassicCobroChk: TCheckBox;
     StaticText1: TLabel;
-    GroupBox1: TGroupBox;
-    FactHeaderEdit: TMemo;
     GroupBox3: TGroupBox;
     DataBaseTipeComboBox: TComboBox;
     Label11: TLabel;
@@ -125,6 +123,8 @@ type
     DBTypeLabel: TLabel;
     MySQLEmbeddedArgumentsEdt: TMemo;
     Label17: TLabel;
+    FactTabControl: TTabControl;
+    FactTextEdit: TMemo;
     procedure ExaminarBtnClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure Button1Click(Sender: TObject);
@@ -136,7 +136,11 @@ type
     procedure Button2Click(Sender: TObject);
     procedure Button3Click(Sender: TObject);
     procedure DataBaseTipeComboBoxChange(Sender: TObject);
+    procedure FactTabControlChanging(Sender: TObject;
+      var AllowChange: Boolean);
+    procedure FactTabControlChange(Sender: TObject);
   private
+    FactHeaderStr, FactFooterStr: string;
   public
     { Public declarations }
   end;
@@ -178,6 +182,7 @@ const
   MRUKey = 'SQLMRU|MRU';
   soptNoSelectAllEdit = 'Opciones|NSAE';
   soptFacHeader = 'Tickete|Header';
+  soptFacFooter = 'Tickete|Footer';
 
   srDBOptions = 'DBOptions|';
   srDBHostName = srDBOptions + 'HostName';
@@ -283,7 +288,9 @@ begin
 
     FontDef(FontDlg.Font);
     ReadFont(STickFont, FontDlg.Font);
-    FactHeaderEdit.Text := ReadString(soptFacHeader, sDefaultFactHeader);
+    FactHeaderStr := ReadString(soptFacHeader, sDefaultFactHeader);
+    FactFooterStr := ReadString(soptFacFooter, '');
+    FactTabControlChange(FactTabControl);
 
     rgPrint.ItemIndex := ReadInteger(SPrintPromp, ppNunca);
 {    ExtraDEdt.Text := FloatToStr(ReadFloat(SMontoExtraD, 200));
@@ -358,7 +365,8 @@ begin
       WriteInteger(SPrintPromp, rgPrint.ItemIndex);
       WriteFont(STickFont, FontDlg.Font);
       WriteString(STickPrinter, PrintList.Text);
-      WriteString(soptFacHeader, FactHeaderEdit.Text);
+      WriteString(soptFacHeader, FactHeaderStr);
+      WriteString(soptFacFooter, FactFooterStr);
 
 //      WriteBool(SAutoCobrarAfiliacion, CobrarAfiliacionChk.Checked);
 
@@ -478,6 +486,23 @@ begin
     0: DBTypeLabel.Caption := sMySQLEmbeddedLabel ;
     1: DBTypeLabel.Caption := sMySQLServLabel;
   end;
+end;
+
+procedure TOpcionesFrm.FactTabControlChanging(Sender: TObject;
+  var AllowChange: Boolean);
+begin
+  if FactTabControl.TabIndex = 0 then
+    FactHeaderStr := FactTextEdit.Text
+  else
+   FactFooterStr := FactTextEdit.Text;
+end;
+
+procedure TOpcionesFrm.FactTabControlChange(Sender: TObject);
+begin
+  if FactTabControl.TabIndex = 0 then
+    FactTextEdit.Text := FactHeaderStr
+  else
+    FactTextEdit.Text := FactFooterStr;
 end;
 
 initialization

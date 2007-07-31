@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.7 2007/07/23 20:07:47 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.9 2007/07/30 19:34:17 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -293,7 +293,6 @@ var
    Ancho: Integer;
    PIdx: Integer;
    S: string;
-   I: Integer;
 
    Function CentrarStr(Const S: String): String;
    Begin
@@ -316,15 +315,14 @@ var
      For C := Length(S) + 1 to An do Result[C] := ' ';
    end;
 
-   function WriteStrToStr(var SOut: string; const SIn: string; Offset, MaxLen: Integer): Integer;
+   procedure WriteStrToStr(var SOut: string; const SIn: string; Offset, MaxLen: Integer);
    var
      I, C: Integer;
    begin
-     Result := 1;
      I := 1;
      for C := Offset to Offset + MaxLen do
      begin
-       if C > Ancho then
+       if C > Length(SOut) then
          Break;
        if I <= Length(SIn) then
          SOut[C] := SIn[I]
@@ -339,7 +337,7 @@ begin
   Strs := TStringList.Create;
   try
     Strs.Add(UpperCase(CentrarStr(VC2MainForm.Caption)));
-    Strs.Add(CentrarStr(DateToStr(Date) + ' - ' + TimeToStr(Time)));
+    Strs.Add(CentrarStr(DateToStr(Date) + ' ' + TimeToStr(Time)));
     Strs.Add('');
     try
       Strs.Add(Format(Reg.ReadString(soptFacHeader, sDefaultFactHeader), [GetFactNum]));
@@ -347,6 +345,7 @@ begin
       // nada
     end;
     Strs.Add('');
+    Strs.Add('Cliente:');
     Strs.Add(Modulo.tblClientesNombre.Value + ' (' + Modulo.tblClientesCarned.Value + ')');
     Strs.Add(StringOfChar('-', Ancho));
 
@@ -364,8 +363,6 @@ begin
             WriteStrToStr(S, ' ' + qrySinPagarPeliculaTitulo.DisplayText, 9, Ancho);
             WriteStrToStr(S, ' ' + qrySinPagarPrecio.DisplayText, Ancho -
               Length(qrySinPagarPrecio.DisplayText) + 1, Ancho);
-
-
             Strs.Add(S);
           end;
            qrySinPagar.Next;
@@ -382,7 +379,9 @@ begin
     Strs.Add(Alr(STDescuento + DescuentoEdt.Text + '%'));
     Strs.Add(Alr(STTotal + TotalAPagarLbl.Caption));
     Strs.Add(Alr(STEfectivo + FormatNum(PagaCon)));
-    Strs.Add(Alr(STCambio + CambioLbl.Caption) + sLineBreak + ^L);
+    Strs.Add(Alr(STCambio + CambioLbl.Caption));
+    Strs.Add('');
+    Strs.Add(Reg.ReadString(soptFacFooter, ''));
 
     PIdx := Printer.Printers.IndexOf(Reg.ReadString(STickPrinter, ''));
     if PIdx >= 0 then
