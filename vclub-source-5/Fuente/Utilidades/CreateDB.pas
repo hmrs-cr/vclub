@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.11 2007/07/25 19:33:20 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.13 2007/07/30 19:34:17 ranametal Exp $ }
 
 
 interface
@@ -30,20 +30,29 @@ uses
 type
   TVCTables = (vctAlquiladas, vctAutoriza, vctClientes, vctConta, vctDeudas,
                vctFormatos, vctPeliculas, vctVistas);
-  TVCTriggers = (vctOnUpdatePeliculaId, vctOnUpdateClienteId);
+  TVCTriggers = (vctOnUpdateClienteId, vctOnUpdatePeliculaId);
+
+  TVClubSQLDataDefinitionScript = class(TObject)
+  private
+    FSQLScript: TStrings;
+  public
+    function GetCreateTriggerScript(const Trigger: TVCTriggers): string;
+    function GetTriggerExecBodyScript(const Trigger: TVCTriggers): string;
+    function GetCreateTableScript(const Table: TVCTables): string;
+    constructor Create;
+    destructor Destroy; override;
+  end;
 
   TDBCreator = class(TObject)
   private
     FHostName, FUserName,
     FPassword, FDatabaseName: string;
     FSQLConnection: TZConnection;
-    FSQLScript: TStrings;
     FTableList: TStrings;
     FCatalogList: TStrings;
     FDBEngineEmbeded: Boolean;
+    FSQLDDScript: TVClubSQLDataDefinitionScript;
     function GetDatabaseExits: Boolean;
-    procedure GetSQLScript(Strings: TStrings);
-    function GetCreateTableScript(const Table: TVCTables): string;
     procedure ExecuteSQLScriptError(Processor: TZSQLProcessor;
       StatementIndex: Integer; E: Exception;
        var ErrorHandleAction: TZErrorHandleAction);
@@ -60,7 +69,6 @@ type
     function TableExists(const Table: TVCTables): Boolean;
     procedure CreateTable(const VCTable: TVCTables);
     procedure CreateTables;
-
     procedure CreateTriggers;
 
     { Ejecuta una solo sentencia SQL }
@@ -98,7 +106,111 @@ const
 
 implementation
 
-uses ZAbstractRODataset, ExceptionHandler;
+uses ZAbstractRODataset, ExceptionHandler, HMRegistry, UOpciones;
+
+{ TVClubSQLDataDefinitionScript }
+
+function TVClubSQLDataDefinitionScript.GetCreateTriggerScript(const Trigger: TVCTriggers): string;
+var
+  C, I: Integer;
+begin
+  Result := '';
+  I := FSQLScript.IndexOf(Format(sCreateTriggerBegin, [Ord(Trigger) + 1]));
+  if I < 0 then
+    Exit;
+
+  with TStringList.Create do
+  try
+    for C := I + 1 to FSQLScript.Count - 1 do
+    begin
+      if AnsiSameText(sCreateTriggerEnd, FSQLScript[C]) then
+        Break;
+      Add(FSQLScript[C]);
+    end;
+    Result := Text;
+  finally
+    Free;
+  end;
+end;
+
+function TVClubSQLDataDefinitionScript.GetCreateTableScript(const Table: TVCTables): string;
+var
+  TableName: string;
+  I, C: Integer;
+begin
+  Result := '';
+  TableName := Format(sCreateTableBegin, [VClubTableNames[Table]]);
+
+  I := FSQLScript.IndexOf(TableName);
+  if I < 0 then
+    Exit;
+
+  with TStringList.Create do
+  try
+    for C := I + 1 to FSQLScript.Count - 1 do
+    begin
+      if AnsiSameText(sCreateTableEnd, FSQLScript[C]) then
+        Break;
+      Add(FSQLScript[C]);
+    end;
+    Result := Text;
+  finally
+    Free;
+  end;
+end;
+
+constructor TVClubSQLDataDefinitionScript.Create;
+var
+  ResStr: TStream;
+begin
+  ResStr := TResourceStream.Create(HInstance, 'SQLScript', RT_RCDATA);
+  try
+    FSQLScript := TStringList.Create;
+    FSQLScript.LoadFromStream(ResStr);
+  finally
+    ResStr.Free;
+  end;
+end;
+
+destructor TVClubSQLDataDefinitionScript.Destroy;
+begin
+  FSQLScript.Free;
+  inherited Destroy;
+end;
+
+function TVClubSQLDataDefinitionScript.GetTriggerExecBodyScript(
+  const Trigger: TVCTriggers): string;
+const
+  sStartBodyTriggerLine = 'FOR EACH ROW BEGIN';
+  sEndBodyTriggerLone = 'END';
+var
+  I: Integer;
+begin
+  with TStringList.Create do
+  try
+    Text := GetCreateTriggerScript(Trigger);
+    I := IndexOf(sStartBodyTriggerLine);
+    if I > -1 then
+    begin
+      while (Strings[0] <> sStartBodyTriggerLine) do
+        Delete(0);
+      Delete(0); // Borra la linea que contiene sStartBodyTriggerLine
+      I := IndexOf(sEndBodyTriggerLone);
+      if I > -1 then
+      begin
+        while (Strings[Count - 1] <> sEndBodyTriggerLone) do
+          Delete(Count - 1);
+        Delete(Count - 1); // Borra la linea que contiene sEndBodyTriggerLone
+      end else
+        Text := '';
+    end else
+      Text := '';
+
+    Result := Text;
+  finally
+    Free;
+  end;
+end;
 
 { TDBCreator }
 
@@ -124,8 +236,7 @@ begin
     FSQLConnection.Database := FDatabaseName;
     FSQLConnection.Password := FPassword;
 
-    FSQLScript := TStringList.Create;
-    GetSQLScript(FSQLScript);
+    FSQLDDScript := TVClubSQLDataDefinitionScript.Create;
 end;
 
 procedure TDBCreator.CreateDatabase;
@@ -147,7 +258,7 @@ end;
 
 procedure TDBCreator.CreateTable(const VCTable: TVCTables);
 begin
-  ExecuteSQLScript(GetCreateTableScript(VCTable));
+  ExecuteSQLScript(FSQLDDScript.GetCreateTableScript(VCTable));
 end;
 
 procedure TDBCreator.CreateTables;
@@ -157,43 +268,19 @@ var
 begin
   S := '';
   for Table := Low(TVCTables) to High(TVCTables) do
-    S := S + GetCreateTableScript(Table) + sLineBreak;
+    S := S + FSQLDDScript.GetCreateTableScript(Table) + sLineBreak;
   ExecuteSQLScript(S);
 end;
 
 procedure TDBCreator.CreateTriggers;
-
-  function GetCreateTriggerScript(const Trigger: TVCTriggers): string;
-  var
-    C, I: Integer;
-  begin
-    Result := '';
-    I := FSQLScript.IndexOf(Format(sCreateTriggerBegin, [Ord(Trigger) + 1]));
-    if I < 0 then
-      Exit;
-
-    with TStringList.Create do
-    try
-      for C := I + 1 to FSQLScript.Count - 1 do
-      begin
-        if AnsiSameText(sCreateTriggerEnd, FSQLScript[C]) then
-          Break;
-        Add(FSQLScript[C]);
-      end;
-      Result := Text;
-    finally
-      Free;
-    end;
-  end;
-
 var
   Trigger: TVCTriggers;
 begin
   { Los triggers en MySQL Embedded causan un monton de problemas
     asi que mejor no usarlos }
-  if not FDBEngineEmbeded then
+  if not Reg.ReadBool(srDBUseManualTriggers, FDBEngineEmbeded) then
     for Trigger := Low(TVCTriggers) to High(TVCTriggers) do
-      ExecuteSQLQuery(GetCreateTriggerScript(Trigger));
+      ExecuteSQLQuery(FSQLDDScript.GetCreateTriggerScript(Trigger));
 end;
 
 procedure TDBCreator.DeleteDatabase;
@@ -204,9 +291,9 @@ end;
 destructor TDBCreator.Destroy;
 begin
   FSQLConnection.Free;
-  FSQLScript.Free;
   FTableList.Free;
   FCatalogList.Free;
+  FSQLDDScript.Free;
   inherited Destroy;
 end;
 
@@ -248,32 +335,6 @@ begin
   end;
 end;
 
-function TDBCreator.GetCreateTableScript(const Table: TVCTables): string;
-var
-  TableName: string;
-  I, C: Integer;
-begin
-  Result := '';
-  TableName := Format(sCreateTableBegin, [VClubTableNames[Table]]);
-
-  I := FSQLScript.IndexOf(TableName);
-  if I < 0 then
-    Exit;
-
-  with TStringList.Create do
-  try
-    for C := I + 1 to FSQLScript.Count - 1 do
-    begin
-      if AnsiSameText(sCreateTableEnd, FSQLScript[C]) then
-        Break;
-      Add(FSQLScript[C]);
-    end;
-    Result := Text;
-  finally
-    Free;
-  end;
-end;
-
 function TDBCreator.GetDatabaseExits: Boolean;
 var
   I: Integer;
@@ -299,17 +360,6 @@ begin
   Result := TStringList(FCatalogList).Find(FDatabaseName, I);
 end;
 
-procedure TDBCreator.GetSQLScript(Strings: TStrings);
-Var
-  ResStr: TResourceStream;
-begin
-  ResStr := TResourceStream.Create(HInstance, 'SQLScript', RT_RCDATA);
-  try
-    Strings.LoadFromStream(ResStr);
-  finally
-    ResStr.Free;
-  end;
-end;
 
 function TDBCreator.TableExists(const Table: TVCTables): Boolean;
 var

@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.11 2007/07/30 19:34:17 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.12 2007/07/31 01:42:24 ranametal Exp $ }
 
 interface
 
@@ -195,6 +195,7 @@ const
   srDBDatabaseNameMySQL = srDBOptions + 'MySQLDatabaseName';
   srDBDatabaseNameDemoMySQL = srDBOptions + 'MySQLDatabaseNameDemo';
   srDBAutoRefreshDatasets = srDBOptions + 'AutoRefreshDatasets';
+  srDBUseManualTriggers = srDBOptions + 'UseManuaTriggers';
 
 
   SAutoUpdateDaysCount = 'AutoUpdate|DaysCount';

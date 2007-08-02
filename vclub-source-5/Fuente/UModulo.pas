@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.31 2007/07/26 19:16:26 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.34 2007/07/31 21:41:46 ranametal Exp $ }
 
 interface
 
@@ -134,6 +134,7 @@ type
     qryMorososNombre: TStringField;
     qryDeudososTotal: TFloatField;
     RestoreSQLProcessor: TZSQLProcessor;
+    SQLProcessor: TZSQLProcessor;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -157,8 +158,6 @@ type
     procedure DataSetBeforeOpen(DataSet: TDataSet);
     procedure tblClientesCalcFields(DataSet: TDataSet);
     procedure tblPeliculasCalcFields(DataSet: TDataSet);
-    procedure tblClientesCarnedChange(Sender: TField);
-    procedure tblPeliculasCodigoChange(Sender: TField);
     procedure tblClientesAfterPost(DataSet: TDataSet);
     procedure tblPeliculasAfterPost(DataSet: TDataSet);
     procedure NoOpenIfNoIsAdmin(DataSet: TDataSet);
@@ -190,19 +189,22 @@ type
       StatementIndex: Integer; E: Exception;
       var ErrorHandleAction: TZErrorHandleAction);
     procedure qryAlquiladasClientesAfterPost(DataSet: TDataSet);
+    procedure tblClientesBeforeEdit(DataSet: TDataSet);
+    procedure tblPeliculasBeforeEdit(DataSet: TDataSet);
   private
     FNotOpenTables: Boolean;
     FNotConnectDataBase: Boolean;
     NotUpdateRegistryBackupInfo, OpenDone: Boolean;
     FNewCliente: Boolean;
+    FExecuteManualTriggers: Boolean;
     {FlushCount,} FlushLimit: Integer;
     BackupDateTime: TDateTime;
     AutoBackupDir: string;
     FAutoRefreshDataSet: Boolean;
     FAlquiladasSelectedList: TStringList;
   public
-    DelOldAutobackups, Cerrando, PeliCodigoModified,
-    CliCarnedModified, AutorizaRecordModified: Boolean;
+    DelOldAutobackups, Cerrando, 
+    AutorizaRecordModified: Boolean;
     PeliCodigoOldValue, CliCarnedOldValue, AutorizaOldFotoValue: String;
     FDBEngineEmbeded: Boolean;
     FAutoBackupProgressForm: TProgresFrm;
@@ -276,6 +278,14 @@ type
     function GetAlquiladasSelected(const AlquiladaId: string): Boolean;
     function GetAlquiladasSelectedCount: Integer;
     function GetAlquiladasSelectedTitles: string;
+
+    // Los triggers de MySQL Embedded son bastante problematicos
+    // por eso se usa este metodo de "trigger manuales" cuando se esta en modo
+    // incrustado
+    procedure ExecManualTriggerOnUpdateClienteId(const OldClienteId,
+      NewClienteId: string);
+    procedure ExecManualTriggerOnUpdatePeliculaId(const OldPeliculaId,
+      NewPeliculaId: string);
   end;
 
 const
@@ -860,12 +870,11 @@ begin
   NotUpdateRegistryBackupInfo := False;
   AutoBackupDir := '';
   OpenSession;
+  FExecuteManualTriggers := Reg.ReadBool(srDBUseManualTriggers, FDBEngineEmbeded);
 end;
 
 procedure TModulo.tblClientesAfterScroll(DataSet: TDataSet);
 begin
-  CliCarnedOldValue := tblClientesCarned.Value;
-  CliCarnedModified := False;
   if (VC2MainForm <> nil) and (not tblClientes.ControlsDisabled) then
   with VC2MainForm do
   begin
@@ -920,8 +929,6 @@ end;
 
 procedure TModulo.tblPeliculasAfterScroll(DataSet: TDataSet);
 begin
-  PeliCodigoOldValue := tblPeliculasCodigo.Value;
-  PeliCodigoModified := False;
   if (VC2MainForm <> nil) and (not tblPeliculas.ControlsDisabled) then
   with VC2MainForm do
   begin
@@ -1349,26 +1356,26 @@ begin
   tblPeliculasFoto.Value := ImagesPath + SPel + EscapeInvalidFileNameChars(tblPeliculasCodigo.Value) + '.jpg';
 end;
 
-procedure TModulo.tblClientesCarnedChange(Sender: TField);
-begin
-  CliCarnedModified := True;
-end;
-
-procedure TModulo.tblPeliculasCodigoChange(Sender: TField);
-begin
-  PeliCodigoModified := True;
-end;
-
 procedure TModulo.tblClientesAfterPost(DataSet: TDataSet);
 var
   ConseptoAfiliacion: string;
   CuotaAfiliacion: Double;
 begin
-  if CliCarnedModified then
+  if CliCarnedOldValue <> tblClientesCarned.Value then
+  begin
+    try
+      if FExecuteManualTriggers then
+      begin
+        ExecManualTriggerOnUpdateClienteId(CliCarnedOldValue, tblClientesCarned.Value);
+        qryAlquiladasClientes.Refresh;
+      end;
+    except
+      { nada }
+    end;
     RenameFile(ExtractFilePath(tblClientesFoto.Value) + SCli +
       CliCarnedOldValue + '.jpg', tblClientesFoto.Value);
+  end;
   CliCarnedOldValue := tblClientesCarned.Value;
-  CliCarnedModified := False;
   GuardarCambios(DataSet);
   UpdateLockFields(DataSet);
   if FNewCliente and Reg.ReadBool(SAutoCobrarAfiliacion,
@@ -1390,10 +1397,20 @@ end;
 
 procedure TModulo.tblPeliculasAfterPost(DataSet: TDataSet);
 begin
-  if PeliCodigoModified then
+  if PeliCodigoOldValue <> tblPeliculasCodigo.Value then
+  begin
+    try
+      if FExecuteManualTriggers then
+      begin
+        ExecManualTriggerOnUpdatePeliculaId(PeliCodigoOldValue, tblPeliculasCodigo.Value);
+        qryAlquiladasPeliculas.Refresh;
+      end;
+    except
+     { nada }
+    end;
     RenameFile(ExtractFilePath(tblPeliculasFoto.Value) + SPel +
       PeliCodigoOldValue + '.jpg', tblPeliculasFoto.Value);
-  PeliCodigoModified := False;
+  end;
   PeliCodigoOldValue := tblPeliculasCodigo.Value;
   GuardarCambios(DataSet);
   UpdateLockFields(DataSet);
@@ -2087,6 +2104,58 @@ begin
      CheckConnected(E);
      if (FDBEngineEmbeded and (not LibraryLoaderEmbedded.Loaded)) or not LibraryLoader.Loaded then
        ErrorFatal(sNolibMySQL);
+end;
+
+procedure TModulo.ExecManualTriggerOnUpdateClienteId(const OldClienteId,
+  NewClienteId: string);
+const
+  sOldClienteId = 'OLD.Carned';
+  sNewClienteId = 'NEW.Carned';
+var
+  S: string;
+begin
+  with TVClubSQLDataDefinitionScript.Create do
+  try
+    S := StringReplace(GetTriggerExecBodyScript(vctOnUpdateClienteId),
+      sOldClienteId, Format('''%s''', [OldClienteId]), [rfReplaceAll, rfIgnoreCase]);
+    S := StringReplace(S, sNewClienteId, Format('''%s''', [NewClienteId]),
+      [rfReplaceAll, rfIgnoreCase]);
+    SQLProcessor.Script.Text := S;
+    SQLProcessor.Execute;
+  finally
+    Free;
+  end;
+end;
+
+procedure TModulo.ExecManualTriggerOnUpdatePeliculaId(const OldPeliculaId,
+  NewPeliculaId: string);
+const
+  sOldPeliculaId = 'OLD.Codigo';
+  sNewPeliculaId = 'NEW.Codigo';
+var
+  S: string;
+begin
+  with TVClubSQLDataDefinitionScript.Create do
+  try
+    S := StringReplace(GetTriggerExecBodyScript(vctOnUpdatePeliculaId),
+      sOldPeliculaId, Format('''%s''', [OldPeliculaId]), [rfReplaceAll, rfIgnoreCase]);
+    S := StringReplace(S, sNewPeliculaId, Format('''%s''', [NewPeliculaId]),
+      [rfReplaceAll, rfIgnoreCase]);
+    SQLProcessor.Script.Text := S;
+    SQLProcessor.Execute;
+  finally
+    Free;
+  end;
+end;
+
+procedure TModulo.tblClientesBeforeEdit(DataSet: TDataSet);
+begin
+  CliCarnedOldValue := tblClientesCarned.Value;
+end;
+
+procedure TModulo.tblPeliculasBeforeEdit(DataSet: TDataSet);
+begin
+  PeliCodigoOldValue := tblPeliculasCodigo.Value;
 end;
 
 initialization

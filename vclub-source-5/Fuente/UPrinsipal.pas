@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.28 2007/07/26 19:16:26 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.31 2007/07/31 21:41:46 ranametal Exp $ }
 
 interface
 
@@ -1001,7 +1001,16 @@ begin
   end;
 
   PeliculasGrd.Columns[0].Width := CheckWidth + 4;
-  showHideStartMenu(True);
+
+  if Reg.ReadBool('Opciones|UseStartScreen', False) then
+  begin
+    ShowHideStartMenu(True);
+  end else
+  begin
+    Menuinicio1.Visible := False;
+    Menuinicio1.Enabled := False;
+  end;
+
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
 end;
 

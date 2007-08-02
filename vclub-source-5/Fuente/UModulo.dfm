@@ -14,6 +14,7 @@ object Modulo: TModulo
     OnFilterRecord = tblClientesFilterRecord
     BeforeInsert = NoOpenIfNoIsAdmin
     AfterInsert = tblClientesAfterInsert
+    BeforeEdit = tblClientesBeforeEdit
     BeforePost = tblClientesBeforePost
     AfterPost = tblClientesAfterPost
     AfterCancel = UpdateLockFields
@@ -30,7 +31,6 @@ object Modulo: TModulo
       Tag = 1
       DisplayLabel = 'Carnet'
       FieldName = 'Carned'
-      OnChange = tblClientesCarnedChange
       Size = 16
     end
     object tblClientesNombre: TStringField
@@ -104,6 +104,7 @@ object Modulo: TModulo
     OnFilterRecord = tblPeliculasFilterRecord
     BeforeInsert = NoOpenIfNoIsAdmin
     AfterInsert = tblPeliculasAfterInsert
+    BeforeEdit = tblPeliculasBeforeEdit
     BeforePost = tblPeliculasBeforePost
     AfterPost = tblPeliculasAfterPost
     AfterCancel = UpdateLockFields
@@ -119,7 +120,6 @@ object Modulo: TModulo
       Tag = 1
       DisplayLabel = 'C'#243'digo'
       FieldName = 'Codigo'
-      OnChange = tblPeliculasCodigoChange
       Size = 16
     end
     object tblPeliculasTitulo: TStringField
@@ -679,7 +679,16 @@ object Modulo: TModulo
     Connection = DBConnection
     Delimiter = ';'
     OnError = RestoreSQLProcessorError
-    Left = 368
-    Top = 88
+    Left = 336
+    Top = 96
+  end
+  object SQLProcessor: TZSQLProcessor
+    ParamCheck = False
+    Params = <>
+    Connection = DBConnection
+    Delimiter = ';'
+    OnError = RestoreSQLProcessorError
+    Left = 440
+    Top = 96
   end
 end

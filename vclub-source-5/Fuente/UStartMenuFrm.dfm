@@ -1,27 +1,27 @@
 object StartMenuFrame: TStartMenuFrame
   Left = 0
   Top = 0
-  Width = 813
-  Height = 675
+  Width = 1024
+  Height = 719
   TabOrder = 0
   OnResize = FrameResize
   object BasePanel: TPanel
     Left = 0
     Top = 0
-    Width = 813
-    Height = 675
+    Width = 1024
+    Height = 719
     Align = alClient
     Anchors = [akLeft, akRight, akBottom]
     BevelOuter = bvNone
     FullRepaint = False
     TabOrder = 0
     DesignSize = (
-      813
-      675)
+      1024
+      719)
     object Bevel1: TBevel
       Left = 32
       Top = 32
-      Width = 766
+      Width = 977
       Height = 9
       Anchors = [akLeft, akTop, akRight]
       Shape = bsTopLine
@@ -33,7 +33,7 @@ object StartMenuFrame: TStartMenuFrame
       Height = 38
       Caption = 'HM VClub 5 Pro'
       Font.Charset = ANSI_CHARSET
-      Font.Color = clSilver
+      Font.Color = clGray
       Font.Height = -32
       Font.Name = 'Verdana'
       Font.Style = [fsBold]
@@ -47,16 +47,33 @@ object StartMenuFrame: TStartMenuFrame
       Height = 38
       Caption = 'HM VClub 5 Pro'
       Font.Charset = ANSI_CHARSET
-      Font.Color = clWindowText
+      Font.Color = clNavy
       Font.Height = -32
       Font.Name = 'Verdana'
       Font.Style = [fsBold]
       ParentFont = False
+      Transparent = True
+    end
+    object Label11: TLabel
+      Left = 16
+      Top = 104
+      Width = 574
+      Height = 13
+      Caption = 
+        'Que asco esta pantalla se ve horrible '#191'alquien que me ayude con ' +
+        'un bonito dise'#241'o y buenas ideas??'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clRed
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Font.Style = [fsBold, fsUnderline]
+      ParentFont = False
+      Visible = False
     end
     object InfoPanel: TPanel
       Left = 0
-      Top = 302
-      Width = 813
+      Top = 346
+      Width = 1024
       Height = 373
       Align = alBottom
       BevelOuter = bvNone
@@ -65,12 +82,12 @@ object StartMenuFrame: TStartMenuFrame
       ParentCtl3D = False
       TabOrder = 0
       DesignSize = (
-        813
+        1024
         373)
       object AliquladasDevHoyPaintBox: TPaintBox
         Left = 16
         Top = 8
-        Width = 780
+        Width = 991
         Height = 23
         Anchors = [akLeft, akTop, akRight]
         OnPaint = DrawGradiend
@@ -78,14 +95,14 @@ object StartMenuFrame: TStartMenuFrame
       object AlquiladasDevHoyBevel: TBevel
         Left = 15
         Top = 7
-        Width = 783
+        Width = 994
         Height = 173
         Anchors = [akLeft, akTop, akRight]
       end
       object AlquilasDevHoyLabel: TLabel
         Left = 16
         Top = 32
-        Width = 775
+        Width = 986
         Height = 33
         Alignment = taCenter
         Anchors = [akLeft, akTop, akRight]
@@ -102,14 +119,14 @@ object StartMenuFrame: TStartMenuFrame
       object NuevosMorososBevel: TBevel
         Left = 15
         Top = 191
-        Width = 783
+        Width = 994
         Height = 173
         Anchors = [akLeft, akTop, akRight]
       end
       object NuevosMorosPaintBox: TPaintBox
         Left = 16
         Top = 192
-        Width = 780
+        Width = 991
         Height = 23
         Anchors = [akLeft, akTop, akRight]
         OnPaint = DrawGradiend
@@ -131,7 +148,7 @@ object StartMenuFrame: TStartMenuFrame
       object NoNuevosMorososLabel: TLabel
         Left = 16
         Top = 216
-        Width = 775
+        Width = 986
         Height = 33
         Alignment = taCenter
         Anchors = [akLeft, akTop, akRight]
@@ -160,7 +177,7 @@ object StartMenuFrame: TStartMenuFrame
         Transparent = True
       end
       object Label1: TLabel
-        Left = 668
+        Left = 879
         Top = 128
         Width = 103
         Height = 13
@@ -168,7 +185,7 @@ object StartMenuFrame: TStartMenuFrame
         Caption = 'Ver todos los morosos'
       end
       object VerTodosMorosLabel: TLabel
-        Left = 690
+        Left = 901
         Top = 197
         Width = 103
         Height = 13
@@ -181,6 +198,7 @@ object StartMenuFrame: TStartMenuFrame
         Font.Name = 'MS Sans Serif'
         Font.Style = []
         ParentFont = False
+        Transparent = True
         OnClick = VerTodosMorosLabelClick
         OnMouseEnter = VerTodosMorosLabelMouseEnter
         OnMouseLeave = VerTodosMorosLabelMouseLeave
@@ -188,7 +206,7 @@ object StartMenuFrame: TStartMenuFrame
       object AlquiladasDevHoyGrd: THMDBGrid
         Left = 16
         Top = 31
-        Width = 780
+        Width = 991
         Height = 147
         Anchors = [akLeft, akTop, akRight]
         BorderStyle = bsNone
@@ -204,7 +222,7 @@ object StartMenuFrame: TStartMenuFrame
         ReadOnly = True
         TabOrder = 0
         TitleFont.Charset = DEFAULT_CHARSET
-        TitleFont.Color = clWindowText
+        TitleFont.Color = clBackground
         TitleFont.Height = -11
         TitleFont.Name = 'MS Sans Serif'
         TitleFont.Style = [fsBold]
@@ -243,7 +261,7 @@ object StartMenuFrame: TStartMenuFrame
       object NuevosMorosoGrd: THMDBGrid
         Left = 16
         Top = 215
-        Width = 780
+        Width = 991
         Height = 147
         Anchors = [akLeft, akTop, akRight]
         BorderStyle = bsNone
@@ -259,7 +277,7 @@ object StartMenuFrame: TStartMenuFrame
         ReadOnly = True
         TabOrder = 1
         TitleFont.Charset = DEFAULT_CHARSET
-        TitleFont.Color = clWindowText
+        TitleFont.Color = clBackground
         TitleFont.Height = -11
         TitleFont.Name = 'MS Sans Serif'
         TitleFont.Style = [fsBold]
@@ -297,7 +315,7 @@ object StartMenuFrame: TStartMenuFrame
         Caption = 'Lista de clientes'
         Flat = True
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = 10289152
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsUnderline]
@@ -313,7 +331,7 @@ object StartMenuFrame: TStartMenuFrame
         Caption = 'Lista de pel'#237'culas'
         Flat = True
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = 10289152
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsUnderline]
@@ -329,7 +347,7 @@ object StartMenuFrame: TStartMenuFrame
         Caption = 'Clientes morosos'
         Flat = True
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = 10289152
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsUnderline]
@@ -345,7 +363,7 @@ object StartMenuFrame: TStartMenuFrame
         Caption = 'Clientes con deudas'
         Flat = True
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = 10289152
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsUnderline]
@@ -361,7 +379,7 @@ object StartMenuFrame: TStartMenuFrame
         Caption = 'Estadisticas'
         Flat = True
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = 10289152
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsUnderline]
@@ -372,19 +390,19 @@ object StartMenuFrame: TStartMenuFrame
     object EstadisticasPanel: TPanel
       Left = 16
       Top = 128
-      Width = 782
+      Width = 993
       Height = 203
       Anchors = [akLeft, akTop, akRight]
       BevelOuter = bvLowered
       FullRepaint = False
       TabOrder = 2
       DesignSize = (
-        782
+        993
         203)
       object PaintBox1: TPaintBox
         Left = 1
         Top = 1
-        Width = 781
+        Width = 992
         Height = 23
         Anchors = [akLeft, akTop, akRight]
         OnPaint = DrawGradiend
@@ -410,7 +428,7 @@ object StartMenuFrame: TStartMenuFrame
         Height = 16
         Caption = 'Total de clientes: '
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = clBackground
         Font.Height = -13
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsBold]
@@ -423,7 +441,7 @@ object StartMenuFrame: TStartMenuFrame
         Height = 16
         Caption = 'Total de pel'#237'culas:'
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = clBackground
         Font.Height = -13
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsBold]
@@ -436,7 +454,7 @@ object StartMenuFrame: TStartMenuFrame
         Height = 16
         Caption = 'Total de clientes moroso: '
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = clBackground
         Font.Height = -13
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsBold]
@@ -449,7 +467,7 @@ object StartMenuFrame: TStartMenuFrame
         Height = 16
         Caption = 'Total de clientes con deudas: '
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWindowText
+        Font.Color = clBackground
         Font.Height = -13
         Font.Name = 'MS Sans Serif'
         Font.Style = [fsBold]
@@ -458,53 +476,53 @@ object StartMenuFrame: TStartMenuFrame
       object Label7: TLabel
         Left = 240
         Top = 48
-        Width = 39
+        Width = 32
         Height = 13
         Caption = 'Label7'
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clBlue
+        Font.Color = clBlack
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
-        Font.Style = [fsBold]
+        Font.Style = []
         ParentFont = False
       end
       object Label8: TLabel
         Left = 240
         Top = 72
-        Width = 39
+        Width = 32
         Height = 13
         Caption = 'Label7'
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clBlue
+        Font.Color = clBlack
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
-        Font.Style = [fsBold]
+        Font.Style = []
         ParentFont = False
       end
       object Label9: TLabel
         Left = 240
         Top = 96
-        Width = 39
+        Width = 32
         Height = 13
         Caption = 'Label7'
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clBlue
+        Font.Color = clBlack
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
-        Font.Style = [fsBold]
+        Font.Style = []
         ParentFont = False
       end
       object Label10: TLabel
         Left = 240
         Top = 120
-        Width = 39
+        Width = 32
         Height = 13
         Caption = 'Label7'
         Font.Charset = DEFAULT_CHARSET
-        Font.Color = clBlue
+        Font.Color = clBlack
         Font.Height = -11
         Font.Name = 'MS Sans Serif'
-        Font.Style = [fsBold]
+        Font.Style = []
         ParentFont = False
       end
     end

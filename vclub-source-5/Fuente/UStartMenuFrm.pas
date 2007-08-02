@@ -53,6 +53,7 @@ type
     Label8: TLabel;
     Label9: TLabel;
     Label10: TLabel;
+    Label11: TLabel;
     procedure DrawGradiend(Sender: TObject);
     procedure qryAlquiladasDevHoyBeforeOpen(DataSet: TDataSet);
     procedure FrameResize(Sender: TObject);
@@ -106,7 +107,7 @@ var
   PaintBox: TPaintBox;
 begin
   PaintBox := TPaintBox(Sender);
-  C1 := ColorToRGB(clBlack);
+  C1 := ColorToRGB(clBackground);
   C2 := ColorToRGB(Self.Color);
   CS := PaintBox.ClientRect.BottomRight;
   with PaintBox.Canvas do
