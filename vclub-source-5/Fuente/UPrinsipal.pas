@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.31 2007/07/31 21:41:46 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.32 2007/08/02 01:40:44 ranametal Exp $ }
 
 interface
 
@@ -446,7 +446,7 @@ uses UModulo, UAgregarPeliculas, UCopia, UOpciones, UCobrar, UYaVistas, UMemo,
   UDeudas{$IFDEF VCLUB_USE_ESTADISTICAS}, UEstadisticas{$ENDIF}, USeguridad, UDebugFrm,
   ExceptionHandler, InstanceControl, HMRegistry, UOnlineUpdate, PrintDBGrid, CreateDB,
   Math, SQLQueries {$IFDEF VCLUB_USE_ADVANCED_SQL}, UConsultaSQL{$ENDIF},ZDbcIntfs,
-  UDBParamsFrm, ZPlainMySql5, UProgressGUI;
+  UDBParamsFrm, ZPlainMySql5, UProgressGUI, ConvertSQLUtils;
 
 {$R *.DFM}
 

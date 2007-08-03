@@ -20,7 +20,7 @@ program hmvclub;
 
 { Programa principal }
 
-{ $Id: hmvclub.dpr,v 1.9 2007/07/17 01:31:54 ranametal Exp $ }
+{ $Id: hmvclub.dpr,v 1.11 2007/07/31 21:41:46 ranametal Exp $ }
 
 {%File 'Utilidades\Config.inc'}
 {$R 'Recursos\HMRes.res' 'Recursos\HMRes.rc'}
@@ -71,11 +71,15 @@ uses
   UDuplicateEntry in 'UDuplicateEntry.pas' {DuplicateEntryFrm},
   SQLQueries in 'Utilidades\SQLQueries.pas',
   UDBParamsFrm in 'UDBParamsFrm.pas' {ParamsFrm},
-  UStartMenuFrm in 'UStartMenuFrm.pas' {StartMenuFrame: TFrame};
+  UStartMenuFrm in 'UStartMenuFrm.pas' {StartMenuFrame: TFrame},
+  ConvertSQLUtils in 'Utilidades\ConvertSQLUtils.pas';
 
 {$R *.RES}
 
 begin
+{$IFDEF VCLUB_USE_MEMCHECK}
+  MemChk;
+{$ENDIF}
   Application.Initialize;
   InitApplicationTitle;
   if NoHayPaso then Exit;

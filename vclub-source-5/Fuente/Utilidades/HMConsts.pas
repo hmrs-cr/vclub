@@ -20,7 +20,7 @@ unit HMConsts;
 
 { Constantes de mensajes }
 
-{ $Id: HMConsts.pas,v 1.20 2007/07/24 19:12:41 ranametal Exp $ }
+{ $Id: HMConsts.pas,v 1.22 2007/07/30 19:34:17 ranametal Exp $ }
 
 interface
 
@@ -235,10 +235,6 @@ resourcestring
   SAlquileres = '%d alquileres';
   SHecho = '¡Hecho!';
 
-
-  SSQLDateFormat = 'yyyy-mm-dd';
-  SSQLTimeFormat = 'hh:nn:ss';
-  SSQLDateTimeFormat = 'yyyy-mm-dd hh:nn:ss';
 
 
   {----}

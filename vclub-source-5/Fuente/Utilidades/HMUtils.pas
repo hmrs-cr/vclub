@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.11 2007/07/17 01:31:54 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.13 2007/07/30 19:34:17 ranametal Exp $ }
 
 interface
 
@@ -99,8 +99,6 @@ Function IncPunto(const S: String): String;
 Function GetShellFolder(Const Folder: String): String;
 function StrToFloatDef(const S: String; Def: Extended): Extended;
 function MyStrToFloat(const S: string): Extended;
-function MyFloat2Str(const F: Double;
-  DecimalSeparator: Char = '.'): string;
 function FormatNum(const Valor: Extended): String;
 procedure SaveAsJpg(const SrcImg, DestJpg: String; const X, Y: Integer);
 
@@ -867,16 +865,6 @@ end;
 function FormatNum(const Valor: Extended): String;
 begin
   Result := FloatToStrF(Valor, ffCurrency, 15, CurrencyDecimals);
-end;
-
-function MyFloat2Str(const F: Double;
-  DecimalSeparator: Char = '.'): string;
-var
-  FormatSettings: TFormatSettings;
-begin
-  GetLocaleFormatSettings(GetThreadLocale, FormatSettings);
-  FormatSettings.DecimalSeparator := DecimalSeparator;
-  Result := Format('%f', [F], FormatSettings);
 end;
 
 function MyStrToFloat(const S: string): Extended;

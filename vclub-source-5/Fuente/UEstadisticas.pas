@@ -18,7 +18,7 @@ unit UEstadisticas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UEstadisticas.pas,v 1.11 2007/07/18 19:09:51 ranametal Exp $ }
+{ $Id: UEstadisticas.pas,v 1.12 2007/07/19 02:05:51 ranametal Exp $ }
 
 interface
 
@@ -127,7 +127,7 @@ implementation
 
 uses
   UModulo, HMConsts, HMUtils, UPrinsipal, JPEG, SQLQueries, HMRegistry,
-  DateUtils, USeguridad, UEditChartFrm;
+  DateUtils, USeguridad, UEditChartFrm, ConvertSQLUtils;
 
 {$R *.DFM}
 

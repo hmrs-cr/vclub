@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.13 2007/07/30 19:34:17 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.14 2007/08/02 01:40:44 ranametal Exp $ }
 
 
 interface
@@ -36,6 +36,7 @@ type
   private
     FSQLScript: TStrings;
   public
+    property FullScript: TStrings read FSQLScript;
     function GetCreateTriggerScript(const Trigger: TVCTriggers): string;
     function GetTriggerExecBodyScript(const Trigger: TVCTriggers): string;
     function GetCreateTableScript(const Table: TVCTables): string;
@@ -119,17 +120,11 @@ begin
   if I < 0 then
     Exit;
 
-  with TStringList.Create do
-  try
-    for C := I + 1 to FSQLScript.Count - 1 do
-    begin
-      if AnsiSameText(sCreateTriggerEnd, FSQLScript[C]) then
-        Break;
-      Add(FSQLScript[C]);
-    end;
-    Result := Text;
-  finally
-    Free;
+  for C := I + 1 to FSQLScript.Count - 1 do
+  begin
+    if AnsiSameText(sCreateTriggerEnd, FSQLScript[C]) then
+      Break;
+    Result := Result + FSQLScript[C] + sLineBreak;
   end;
 end;
 
@@ -145,17 +140,11 @@ begin
   if I < 0 then
     Exit;
 
-  with TStringList.Create do
-  try
-    for C := I + 1 to FSQLScript.Count - 1 do
-    begin
-      if AnsiSameText(sCreateTableEnd, FSQLScript[C]) then
-        Break;
-      Add(FSQLScript[C]);
-    end;
-    Result := Text;
-  finally
-    Free;
+  for C := I + 1 to FSQLScript.Count - 1 do
+  begin
+    if AnsiSameText(sCreateTableEnd, FSQLScript[C]) then
+      Break;
+    Result := Result + FSQLScript[C] + sLineBreak;
   end;
 end;
 

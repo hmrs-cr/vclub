@@ -18,7 +18,7 @@ unit UBorrarIngresos;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UBorrarIngresos.pas,v 1.3 2007/07/02 17:50:16 ranametal Exp $ }
+{ $Id: UBorrarIngresos.pas,v 1.5 2007/07/10 19:07:09 ranametal Exp $ }
 interface
 
 uses
@@ -46,7 +46,8 @@ var
 
 implementation
 
-uses HMUtils, HMConsts, UModulo, UPrinsipal, VClubConsts, SQLQueries;
+uses HMUtils, HMConsts, UModulo, UPrinsipal, VClubConsts, SQLQueries,
+  ConvertSQLUtils;
 
 {$R *.DFM}
 

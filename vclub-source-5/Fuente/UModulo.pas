@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.34 2007/07/31 21:41:46 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.35 2007/08/02 01:40:44 ranametal Exp $ }
 
 interface
 
@@ -282,6 +282,8 @@ type
     // Los triggers de MySQL Embedded son bastante problematicos
     // por eso se usa este metodo de "trigger manuales" cuando se esta en modo
     // incrustado
+    procedure ExeManualTrigger(Trigger: TVCTriggers; const OldValId, NewValId,
+      OldValVal, NewValVal: string);
     procedure ExecManualTriggerOnUpdateClienteId(const OldClienteId,
       NewClienteId: string);
     procedure ExecManualTriggerOnUpdatePeliculaId(const OldPeliculaId,
@@ -330,8 +332,6 @@ procedure InternalRestructTable(Table: TZTable; const Pack: Boolean;
 function DataDir: String;
 function GetBackUpDir: String;
 
-function Date2SQLDate(const Date: TDate): string;
-
 function GetSelectedList(List: TStringList; const ValId: string): Boolean;
 procedure SetSelectedList(var List: TStringList; const ValId: string;
   const NewVal: Boolean);
@@ -342,7 +342,7 @@ uses UPrinsipal, UOpciones, UAgregarPeliculas, UEditPelicula, UEditCliente,
      USeguridad, HMRegistry, InstanceControl, VClubConsts, UFormatos,
   UClientesAdicional, UCobrar, UDuplicateEntry, SQLQueries, UDBParamsFrm,
    ZPlainMySql5 {$IFDEF VCLUB_USE_SQLMON},ZSqlMonitor{$ENDIF},
-  ExceptionHandler;
+  ExceptionHandler, ConvertSQLUtils;
 
 {$R *.DFM}
 
@@ -378,21 +378,6 @@ end;
 
 var
   FNoSaveDataDir: Boolean;
-
-function Date2SQLDate(const Date: TDate): string;
-begin
-  Result := FormatDateTime(SSQLDateFormat, Date);
-end;
-
-function Time2SQLTime(const Date: TTime): string;
-begin
-  Result := FormatDateTime(SSQLTimeFormat, Date);
-end;
-
-function DateTime2SQLDateTime(const Date: TDateTime): string;
-begin
-  Result := FormatDateTime(SSQLDateTimeFormat, Date);
-end;
 
 var
   gMySQLOptionsCommaText: string = '';
@@ -1166,6 +1151,13 @@ begin
   if MismoDir(DatabaseDirectory, Dir) then
    DataBaseError(SMismoDir);
 
+  with TZReadOnlyQuery.Create(nil) do
+  try
+    Connection := DBConnection;
+  finally
+    Free;
+  end;
+
   RestoreSQLProcessor.Connection := DBConnection;
 
   RestoreSQLProcessor.Script.Clear;
@@ -1194,32 +1186,9 @@ var
   ColumnValues: string;
   TableName: string;
 
-const
-  ColDelim = ', ';
-
   procedure WriteToFile(const S: string);
   begin
     FileStream.Write(PChar(S)^, Length(S));
-  end;
-
-
-  procedure TrimLastColDelim(var S: string);
-
-    function HaveLastColDelim: Boolean;
-    var
-      Last: PChar;
-    begin
-      Result := False;
-      if Length(S) >= Length(ColDelim) then
-      begin
-        Last := AnsiLastChar(S) - Length(ColDelim) + 1;
-        Result := Last = ColDelim;
-      end;
-    end;
-
-  begin
-    if HaveLastColDelim then
-      SetLength(S, Length(S) - Length(ColDelim)); 
   end;
 
   function GetHeader: string;
@@ -1286,30 +1255,9 @@ begin
           begin
             Field := Tabla.Fields[C];
             if Field.FieldKind = fkData then
-            begin
-              if Field.IsNull then
-                ColumnValues := ColumnValues + 'NULL'
-              else
-              case Field.DataType of
-                ftFloat, ftCurrency: ColumnValues := ColumnValues + Format('''%s''', [MyFloat2Str(Field.AsFloat)]);
-                ftBoolean:
-                   if Field.AsBoolean then
-                     ColumnValues := ColumnValues +  '''Y'''
-                   else
-                     ColumnValues := ColumnValues +  '''N''';
-                ftDate:
-                  ColumnValues := ColumnValues + Format('''%s''', [Date2SQLDate(Field.AsDateTime)]);
-                ftTime:
-                  ColumnValues := ColumnValues + Format('''%s''', [Time2SQLTime(Field.AsDateTime)]);
-                ftDateTime, ftTimeStamp:
-                  ColumnValues := ColumnValues + Format('''%s''', [DateTime2SQLDateTime(Field.AsDateTime)]);
-              else
-                ColumnValues:= ColumnValues + Format('''%s''',
-                  [StringReplace(Field.AsString, '''', '''''', [rfReplaceAll])]);
-              end;
-              if C <> Tabla.FieldCount - 1 then
-                ColumnValues := ColumnValues + ColDelim;
-            end;
+              ColumnValues := ColumnValues + GetFiledValueAsSQL(Field);
+            if C <> Tabla.FieldCount - 1 then
+              ColumnValues := ColumnValues + ColDelim;
           end;
           TrimLastColDelim(ColumnValues);
           SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
@@ -2106,25 +2054,32 @@ begin
        ErrorFatal(sNolibMySQL);
 end;
 
-procedure TModulo.ExecManualTriggerOnUpdateClienteId(const OldClienteId,
-  NewClienteId: string);
-const
-  sOldClienteId = 'OLD.Carned';
-  sNewClienteId = 'NEW.Carned';
+procedure TModulo.ExeManualTrigger(Trigger: TVCTriggers; const OldValId, NewValId,
+  OldValVal, NewValVal: string);
 var
   S: string;
 begin
   with TVClubSQLDataDefinitionScript.Create do
   try
-    S := StringReplace(GetTriggerExecBodyScript(vctOnUpdateClienteId),
-      sOldClienteId, Format('''%s''', [OldClienteId]), [rfReplaceAll, rfIgnoreCase]);
-    S := StringReplace(S, sNewClienteId, Format('''%s''', [NewClienteId]),
+    S := StringReplace(GetTriggerExecBodyScript(Trigger),
+      OldValId, Format('''%s''', [OldValVal]), [rfReplaceAll, rfIgnoreCase]);
+    S := StringReplace(S, NewValId, Format('''%s''', [NewValVal]),
       [rfReplaceAll, rfIgnoreCase]);
     SQLProcessor.Script.Text := S;
     SQLProcessor.Execute;
   finally
     Free;
-  end;
+  end
+end;
+
+procedure TModulo.ExecManualTriggerOnUpdateClienteId(const OldClienteId,
+  NewClienteId: string);
+const
+  sOldClienteId = 'OLD.Carned';
+  sNewClienteId = 'NEW.Carned';
+begin
+  ExeManualTrigger(vctOnUpdateClienteId, sOldClienteId, sNewClienteId,
+    OldClienteId, NewClienteId);
 end;
 
 procedure TModulo.ExecManualTriggerOnUpdatePeliculaId(const OldPeliculaId,
@@ -2132,20 +2087,9 @@ procedure TModulo.ExecManualTriggerOnUpdatePeliculaId(const OldPeliculaId,
 const
   sOldPeliculaId = 'OLD.Codigo';
   sNewPeliculaId = 'NEW.Codigo';
-var
-  S: string;
 begin
-  with TVClubSQLDataDefinitionScript.Create do
-  try
-    S := StringReplace(GetTriggerExecBodyScript(vctOnUpdatePeliculaId),
-      sOldPeliculaId, Format('''%s''', [OldPeliculaId]), [rfReplaceAll, rfIgnoreCase]);
-    S := StringReplace(S, sNewPeliculaId, Format('''%s''', [NewPeliculaId]),
-      [rfReplaceAll, rfIgnoreCase]);
-    SQLProcessor.Script.Text := S;
-    SQLProcessor.Execute;
-  finally
-    Free;
-  end;
+  ExeManualTrigger(vctOnUpdatePeliculaId, sOldPeliculaId, sNewPeliculaId,
+    OldPeliculaId, NewPeliculaId);
 end;
 
 procedure TModulo.tblClientesBeforeEdit(DataSet: TDataSet);

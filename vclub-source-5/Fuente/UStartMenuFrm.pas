@@ -80,7 +80,8 @@ type
 
 implementation
 
-uses UModulo, UPrinsipal, UEstadisticas, UEditPelicula, UEditCliente;
+uses UModulo, UPrinsipal, UEstadisticas, UEditPelicula, UEditCliente,
+  ConvertSQLUtils;
 
 {$R *.dfm}
 
