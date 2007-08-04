@@ -1,14 +1,14 @@
 En un futuro próximo (cosas que yo puedo hacer ahora)
 
-	Imprimir un verdadero tickete de caja (no como la cochinada que hace ahora)
-	Uso de dispositivos externos como cajas de dinero, etc.
-	Escribir documentación para usuarios (espero voluntarios) y desarrolladores.
+	Imprimir un verdadero tickete de caja (no como la cochinada que hace ahora) - Trabajamdo en eso (HM VClub 5)
+	Uso de dispositivos externos como cajas de dinero, etc. (???)
+	Escribir documentación para usuarios (espero voluntarios) y desarrolladores. (???)
 
 En un futuro lejano (cosas que ahora no puedo hacer por falta de herramientas y que haré 
 hasta que actualice mis herramientas de desarrollo (acepto donaciones :) )
 
-	Portar el programa a versiones recientes de Delphi.
-	Cambiar la BDE por MySQL o algún otro servidor de base de datos libre.
-	Portarlo a Linux usando Kylix
+	Portar el programa a versiones recientes de Delphi. (Digamos que estoy trabajando en eso)
+	Cambiar la BDE por MySQL o algún otro servidor de base de datos libre. (Echo!!! HM VClub 5 ya no usa la BDE)
+	Portarlo a Linux usando Kylix (Lastima que Kyix esta descontinuado lo que se podria hacer ahora es portarlo a Lazaruz)
 
-$Id: todo.txt,v 1.1 2005/08/11 19:47:50 ranametal Exp $
+$Id: todo.txt,v 1.1 2007/06/20 23:05:36 ranametal Exp $
