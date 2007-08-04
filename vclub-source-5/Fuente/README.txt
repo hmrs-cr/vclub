@@ -7,14 +7,15 @@ de alquileres y mucho más.
 
 COMPILADOR Y HERRAMIENTAS
 --------------------------
-HM VClub está programado en Delphi 6 profesional y usa las siguientes utilidades:
+HM VClub está programado en Delphi 7 profesional y usa las siguientes utilidades:
 
-* NSIS 2.06 (http://nsis.sourceforge.net/) para crear el programa instalador, el reconstructor
+* NSIS (http://nsis.sourceforge.net/) para crear el programa instalador, el reconstructor
   de la base de datos y como compilador de la copia de respaldo comprimida (backuper.exe).
 * HM NIS Edit 2.0.3 (http://hmne.sourceforge.net/) para editar los scripts del NSIS
 * StripReloc (http://jrsoftware.org/) y UPX (http://upx.sourceforge.net/) para reducir el 
-  tamaño del ejecutable final (vclub2.exe).
+  tamaño del ejecutable final (hmvclub.exe).
 * SynEdit (http://synedit.sourceforge.net/) para el realce de sintaxis del SQL. (opcional)
+* ZeosDBO (http://sourceforge.net/projects/zeoslib) para el acceso a MySQL
 
 COMPILANDO
 ----------
@@ -32,13 +33,13 @@ NOTA: La instalación de los componentes es opcional, es posible compilar el prog
 instalar los componentes adicionales.
 
 c) Compilando con Delphi
-Ahora ya esta todo listo para compilar VClub. Abrimos el archivo .\Fuente\VClub2.dpr en la IDE
+Ahora ya esta todo listo para compilar VClub. Abrimos el archivo .\Fuente\hmvclub.dpr en la IDE
 de Delphi, ajustamos las opciones de compilación en el archivo Config.inc, cambiamos el código
 a nuestro gusto y compilamos. 
-NOTA: solo Delphi 6 esta soportado y no podrá compilar el programa en versiones anteriores de 
+NOTA: solo Delphi 7 esta soportado y no podrá compilar el programa en versiones anteriores de 
 Delphi. Si desea que el programa se compile en Delphi 5 puede descargar la version 4.3 de VClub.
 
-d) Creando la base de datos:
+d) Creando la base de datos: (actualizar esto)
 Para crear la base de datos hay que compilar con NSIS el programa que se encarga de esto. Para 
 compilarlo haga click derecho sobre el icono del archivo .\Fuente\Recursos\Reconstructor.nsi
 y seleccione "Compile NSIS script" o si prefiere puede abrir el archivo con HM NIS Edit y 
@@ -64,4 +65,4 @@ Héctor Mauricio Rodríguez Segura
 ranametal at users . sourceforge . net
 -------------------------------------
 
-$Id: README.txt,v 1.1 2005/08/11 19:47:49 ranametal Exp $
+$Id: README.txt,v 1.1 2007/06/20 23:05:26 ranametal Exp $
