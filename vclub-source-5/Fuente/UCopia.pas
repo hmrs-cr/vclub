@@ -20,7 +20,7 @@ unit UCopia;
 
 { Manejo de copias de seguridad de la base de datos, así como también restauración de datos }
 
-{ $Id: UCopia.pas,v 1.8 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: UCopia.pas,v 1.10 2007/07/30 19:34:17 ranametal Exp $ }
 
 
 interface
@@ -139,7 +139,8 @@ implementation
 
 uses UPrinsipal, HMConsts, UOpciones, ShellAPI, URespCompConfig,
   USeguridad, HMRegistry, VClubConsts, UClientesVistaForm,
-  UPeliculasVistaForm, UClientesAdicional, UProgressGUI, UWaitFrm;
+  UPeliculasVistaForm, UClientesAdicional, UProgressGUI, UWaitFrm,
+  ConvertSQLUtils;
 
 {$R *.dfm}
 
@@ -576,6 +577,7 @@ begin
     Enabled := True;
     Screen.Cursor := crDefault;
     RestaurarStatusBar.SimpleText := '';
+    BringToFront;
   end;
 end;
 

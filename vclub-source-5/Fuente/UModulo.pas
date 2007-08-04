@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.35 2007/08/02 01:40:44 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.36 2007/08/03 20:22:00 ranametal Exp $ }
 
 interface
 
@@ -133,8 +133,6 @@ type
     qryAlquiladasCliente: TStringField;
     qryMorososNombre: TStringField;
     qryDeudososTotal: TFloatField;
-    RestoreSQLProcessor: TZSQLProcessor;
-    SQLProcessor: TZSQLProcessor;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -185,9 +183,6 @@ type
     procedure qryAutorizaAfterScroll(DataSet: TDataSet);
     procedure qryAutorizaAfterPost(DataSet: TDataSet);
     procedure AutorizaFieldChange(Sender: TField);
-    procedure RestoreSQLProcessorError(Processor: TZSQLProcessor;
-      StatementIndex: Integer; E: Exception;
-      var ErrorHandleAction: TZErrorHandleAction);
     procedure qryAlquiladasClientesAfterPost(DataSet: TDataSet);
     procedure tblClientesBeforeEdit(DataSet: TDataSet);
     procedure tblPeliculasBeforeEdit(DataSet: TDataSet);
@@ -202,6 +197,8 @@ type
     AutoBackupDir: string;
     FAutoRefreshDataSet: Boolean;
     FAlquiladasSelectedList: TStringList;
+    procedure SQLProcessorError(Processor: TZSQLProcessor; StatementIndex: Integer;
+      E: Exception; var ErrorHandleAction: TZErrorHandleAction);
   public
     DelOldAutobackups, Cerrando, 
     AutorizaRecordModified: Boolean;
@@ -298,8 +295,6 @@ const
   SPel = 'PEL';
 
   sImagesDir = 'images';
-
-  sVCLubSQLExt = '.vcsql';
 
 var
   Modulo: TModulo;
@@ -1147,32 +1142,59 @@ end;
 
 procedure TModulo.RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
       AMode: TRestoreMode = rmAppend);
+var
+  Query: TZReadOnlyQuery;
+
+  procedure ExecSQL(const SQL: string; RaiseExeception: Boolean = False);
+  begin
+    Query.Close;
+    Query.SQL.Text := SQL;
+    try
+      Query.ExecSQL;
+    except
+      on E: Exception do
+      begin
+        if RaiseExeception then
+          raise
+        else begin
+          if E is EZSQLException and (EZSQLException(E).ErrorCode = 1062) then
+            { Se ignora por completo todos los errores de entrada duplicada }
+          else
+            HandleException(Query, E, True);
+        end;
+      end;
+    end;
+  end;
+
+var
+  TextFile: Text;
+  SQLStatament: string;
 begin
   if MismoDir(DatabaseDirectory, Dir) then
    DataBaseError(SMismoDir);
 
-  with TZReadOnlyQuery.Create(nil) do
+  Query := TZReadOnlyQuery.Create(nil);
   try
-    Connection := DBConnection;
+    Query.Connection := DBConnection;
+    Query.Name := 'qryRestore';
+    if AMode = rmReplase then
+      ExecSQL(Format(sTruncateTable, [Tabla.TableName]), True);
+    AssignFile(TextFile, IncludeTrailingPathDelimiter(Dir) +
+      ChangeFileExt(Tabla.TableName, sVClubSQLExt));
+    Reset(TextFile);
+    try
+      while not Eof(TextFile) do
+      begin
+        ReadLn(TextFile, SQLStatament);
+        if not (sStart1LineComment = Copy(SQLStatament, 1, Start1LineCommentLength)) then
+          ExecSQL(RestoreNewLines(SQLStatament));
+      end;
+    finally
+      Close(TextFile);
+    end;
   finally
-    Free;
+    Query.Free;
   end;
-
-  RestoreSQLProcessor.Connection := DBConnection;
-
-  RestoreSQLProcessor.Script.Clear;
-  if AMode = rmReplase then
-  begin
-    RestoreSQLProcessor.Script.Add(sSQLBeginTransaction);
-    RestoreSQLProcessor.Script.Add(Format('TRUNCATE TABLE  %s;', [Tabla.TableName]));
-    RestoreSQLProcessor.Script.Add(sSQLEndTransaction);
-    RestoreSQLProcessor.Execute;
-  end;
-
-  RestoreSQLProcessor.LoadFromFile(IncludeTrailingPathDelimiter(Dir) +
-    ChangeFileExt(Tabla.TableName, sVClubSQLExt));
-  RestoreSQLProcessor.Execute;
-  RestoreSQLProcessor.Script.Clear;
 end;
 
 procedure TModulo.CopiarRegistros(Const Tabla: TDataSet; Const Dir: String;
@@ -1881,6 +1903,7 @@ begin
   with TZSQLProcessor.Create(nil) do
   try
     Connection := DBConnection;
+    OnError := SQLProcessorError;
     Script.Text := aSQL;
     Execute;
   finally
@@ -1897,8 +1920,8 @@ begin
        DBConnection.Password);
 end;
 
-procedure TModulo.RestoreSQLProcessorError(Processor: TZSQLProcessor;
-  StatementIndex: Integer; E: Exception;
+procedure TModulo.SQLProcessorError(Processor: TZSQLProcessor;
+   StatementIndex: Integer; E: Exception;
   var ErrorHandleAction: TZErrorHandleAction);
 begin
   ErrorHandleAction := eaSkip;
@@ -2065,8 +2088,7 @@ begin
       OldValId, Format('''%s''', [OldValVal]), [rfReplaceAll, rfIgnoreCase]);
     S := StringReplace(S, NewValId, Format('''%s''', [NewValVal]),
       [rfReplaceAll, rfIgnoreCase]);
-    SQLProcessor.Script.Text := S;
-    SQLProcessor.Execute;
+    ExecuteSQL(S);
   finally
     Free;
   end

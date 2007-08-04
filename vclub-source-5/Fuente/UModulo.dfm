@@ -673,22 +673,4 @@ object Modulo: TModulo
       Lookup = True
     end
   end
-  object RestoreSQLProcessor: TZSQLProcessor
-    ParamCheck = False
-    Params = <>
-    Connection = DBConnection
-    Delimiter = ';'
-    OnError = RestoreSQLProcessorError
-    Left = 336
-    Top = 96
-  end
-  object SQLProcessor: TZSQLProcessor
-    ParamCheck = False
-    Params = <>
-    Connection = DBConnection
-    Delimiter = ';'
-    OnError = RestoreSQLProcessorError
-    Left = 440
-    Top = 96
-  end
 end

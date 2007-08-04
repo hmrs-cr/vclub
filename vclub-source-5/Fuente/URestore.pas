@@ -20,7 +20,7 @@ unit URestore;
 
 { Ventana para la restauración de datos de copias comprimidas }
 
-{ $Id: URestore.pas,v 1.4 2007/07/10 19:07:10 ranametal Exp $ }
+{ $Id: URestore.pas,v 1.5 2007/07/30 19:34:17 ranametal Exp $ }
 
 interface
 
@@ -66,7 +66,7 @@ procedure ShowRestoreForm(const RestoreDir: string);
 implementation
 
 uses ShellAPI, IniFiles, UModulo, UWaitFrm, HMUtils, HMConsts, UCopia,
-  USeguridad, VClubConsts, CreateDB;
+  USeguridad, VClubConsts, CreateDB, ConvertSQLUtils;
 
 {$R *.DFM}
 

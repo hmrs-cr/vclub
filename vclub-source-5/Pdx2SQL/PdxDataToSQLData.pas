@@ -1,8 +1,31 @@
 unit PdxDataToSQLData;
+{
+    HM VClub - una base de datos para Video Clubs (locales de alquiler de VHS y DVD)
+    Copyright (C) 2001-2007  Hector Mauricio Rodríguez Segura [ranametal at users.sourceforge.net]
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
+}
+
+{ Define un objeto que convierte datos de una base de datos de HM VClub BDE a una
+  base de datos de HM VClub MySQL }
+
+{ $Id: UModulo.pas,v 1.36 2007/08/03 20:22:00 ranametal Exp $ }
 
 interface
 uses
-  Windows, SysUtils, Classes, DB, DBTables;
+  Windows, SysUtils, Classes, DB, DBTables, ConvertSQLUtils;
 
 type
   TExportTableEvent = procedure(Sender: TObject; const TableName: string;
@@ -76,55 +99,6 @@ end;
 
 procedure TPdx2SQLConverter.ExportTable(const TableName, DestDir: string);
 
-const
-  ColDelim = ', ';
-  SSQLDateFormat = 'yyyy-mm-dd';
-  SSQLTimeFormat = 'hh:nn:ss';
-  SSQLDateTimeFormat = SSQLDateFormat + ' ' + SSQLTimeFormat;
-
-  function Date2SQLDate(const Date: TDateTime): string;
-  begin
-    Result := FormatDateTime(SSQLDateFormat, Date);
-  end;
-
-  function Time2SQLTime(const Date: TDateTime): string;
-  begin
-    Result := FormatDateTime(SSQLTimeFormat, Date);
-  end;
-
-  function DateTime2SQLDateTime(const Date: TDateTime): string;
-  begin
-    Result := FormatDateTime(SSQLDateTimeFormat, Date);
-  end;
-
-  function MyFloat2Str(const F: Double): string;
-  var
-    FormatSettings: TFormatSettings;
-  begin
-    GetLocaleFormatSettings(GetThreadLocale, FormatSettings);
-    FormatSettings.DecimalSeparator := '.';
-    Result := Format('%f', [F], FormatSettings);
-  end;
-
-  procedure TrimLastColDelim(var S: string);
-
-    function HaveLastColDelim: Boolean;
-    var
-      Last: PChar;
-    begin
-      Result := False;
-      if Length(S) >= Length(ColDelim) then
-      begin
-        Last := AnsiLastChar(S) - Length(ColDelim) + 1;
-        Result := Last = ColDelim;
-      end;
-    end;
-
-  begin
-    if HaveLastColDelim then
-      SetLength(S, Length(S) - Length(ColDelim));
-  end;
-
   function GetHeader: string;
   begin
      Result := '';
@@ -174,7 +148,7 @@ begin
     Exit;
   
   FileStream := TFileStream.Create(IncludeTrailingPathDelimiter(DestDir) +
-    ChangeFileExt(TableName, '.vcsql'), fmCreate);
+    ChangeFileExt(TableName, sVCLubSQLExt), fmCreate);
   try
     WriteToFile(GetHeader);
     
@@ -201,32 +175,13 @@ begin
         PdxField := FPdxTable.Fields[C];
         if (PdxField.FieldKind = fkData) and NotInRemovedFields(PdxField) then
         begin
-          if PdxField.IsNull then
-            ColumnValues := ColumnValues + 'NULL'
-          else
-          case PdxField.DataType of
-            ftFloat, ftCurrency: ColumnValues := ColumnValues + Format('''%s''', [MyFloat2Str(PdxField.AsFloat)]);
-            ftBoolean:
-               if PdxField.AsBoolean then
-                 ColumnValues := ColumnValues +  '''Y'''
-               else
-                 ColumnValues := ColumnValues +  '''N''';
-            ftDate:
-              ColumnValues := ColumnValues + Format('''%s''', [Date2SQLDate(PdxField.AsDateTime)]);
-            ftTime:
-              ColumnValues := ColumnValues + Format('''%s''', [Time2SQLTime(PdxField.AsDateTime)]);
-            ftDateTime, ftTimeStamp:
-              ColumnValues := ColumnValues + Format('''%s''', [DateTime2SQLDateTime(PdxField.AsDateTime)]);
-          else
-            ColumnValues:= ColumnValues + Format('''%s''',
-              [StringReplace(PdxField.AsString, '''', '''''', [rfReplaceAll])]);
-          end;
+          ColumnValues := ColumnValues + GetFiledValueAsSQL(PdxField);
           if C <> FPdxTable.FieldCount - 1 then
             ColumnValues := ColumnValues + ColDelim;
         end;
       end;
       TrimLastColDelim(ColumnValues);
-      SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
+      SQLStatament := Format(sInsertInto,
         [TableName, ColumnNames, ColumnValues]) + sLineBreak;
 
       if Assigned(FOnExportRecord) then

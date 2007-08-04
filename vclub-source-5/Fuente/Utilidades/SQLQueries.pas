@@ -5,6 +5,8 @@ interface
 const
   { SQL Queries }
 
+  sTruncateTable = 'TRUNCATE TABLE  %s';
+  
   sSQLUpdateAlquiladasDevolucion = 'UPDATE Alquiladas SET Devolucion = ''%s'' WHERE Id = ''%s''';
   sSQLUpdateAnuladasCount = 'UPDATE Clientes SET AnuladasCount = AnuladasCount + 1 WHERE Carned = ''%s''';
 

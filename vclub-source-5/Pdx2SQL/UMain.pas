@@ -18,7 +18,9 @@ unit UMain;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UMain.pas,v 1.5 2007/06/28 01:05:06 ranametal Exp $ }
+{ Interface grafica para el exportador de datos de BDE a MySQL }
+
+{ $Id: UMain.pas,v 1.6 2007/07/26 01:37:35 ranametal Exp $ }
 
 interface
 
