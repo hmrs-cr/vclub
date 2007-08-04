@@ -21,7 +21,7 @@ unit PdxDataToSQLData;
 { Define un objeto que convierte datos de una base de datos de HM VClub BDE a una
   base de datos de HM VClub MySQL }
 
-{ $Id: UModulo.pas,v 1.36 2007/08/03 20:22:00 ranametal Exp $ }
+{ $Id: PdxDataToSQLData.pas,v 1.2 2007/08/04 00:41:18 ranametal Exp $ }
 
 interface
 uses

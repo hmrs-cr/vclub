@@ -20,7 +20,7 @@ unit UMain;
 
 { Interface grafica para el exportador de datos de BDE a MySQL }
 
-{ $Id: UMain.pas,v 1.6 2007/07/26 01:37:35 ranametal Exp $ }
+{ $Id: UMain.pas,v 1.7 2007/08/04 00:41:18 ranametal Exp $ }
 
 interface
 

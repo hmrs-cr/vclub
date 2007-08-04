@@ -20,7 +20,7 @@ program pdx2sqlc;
 
 { Interface de linea de comandos para el exportador de datos de BDE a MySQL }
 
-{ $Id: UModulo.pas,v 1.36 2007/08/03 20:22:00 ranametal Exp $ }
+{ $Id: pdx2sqlc.dpr,v 1.2 2007/08/04 00:41:18 ranametal Exp $ }
 
 {$APPTYPE CONSOLE}
 
