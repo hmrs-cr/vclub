@@ -20,7 +20,7 @@ unit UCopia;
 
 { Manejo de copias de seguridad de la base de datos, así como también restauración de datos }
 
-{ $Id: UCopia.pas,v 1.10 2007/07/30 19:34:17 ranametal Exp $ }
+{ $Id: UCopia.pas,v 1.11 2007/08/04 00:41:16 ranametal Exp $ }
 
 
 interface
@@ -99,7 +99,7 @@ type
   private
     FTablasRestauradas: String;
     CopilerFileName, SaveDir: String;
-    Function Copiar(const Dir: String; Log, CopiarConta: Boolean): Boolean;
+    Function Copiar(const Dir: String): Boolean;
     Procedure CopiarComprimido;
     function Restaurar(const Dir: String): Boolean;
     procedure WriteRegData;
@@ -244,7 +244,7 @@ begin
   ProgForm.UpdateProgress;
 end;
 
-Function TCopiaFrm.Copiar(const Dir: String; Log, CopiarConta: Boolean): Boolean;
+Function TCopiaFrm.Copiar(const Dir: String): Boolean;
 
   procedure IntCopiar(Tabla: TZTable);
   var
@@ -298,7 +298,7 @@ begin
   if CAlquiladas.Checked then
     IncTotalReg(Modulo.tblAlquiladas);
 
-  if CopiarConta and CIngresos.Checked then
+  if CIngresos.Checked then
     IncTotalReg(Modulo.tblConta);
 
   if CHistorial.Checked then
@@ -327,7 +327,7 @@ begin
     if CAlquiladas.Checked then
       IntCopiar(Modulo.tblAlquiladas);
 
-    if CopiarConta and CIngresos.Checked then
+    if CIngresos.Checked then
       IntCopiar(Modulo.tblConta);
 
     if CHistorial.Checked then
@@ -385,13 +385,15 @@ Var
   end;
 
 begin
+  if not FileExists(CopilerFileName) then
+    CopilerError;
+
   DateNow := Now;
   TempDir := TempFileName(HMUtils.VClubTempDir);
   DeleteFile(TempDir);
   TempDir := IncludeTrailingPathDelimiter(TempDir);
   ForceDirectories(TempDir);
   ScriptFileName := TempFileName(TempDir);
-  if not FileExists(CopilerFileName) then CopilerError;
   IconFileName := TempFileName(TempDir);
   LogFileName := TempDir + 'Log.txt';
   TempExeFile := TempFileName(TempDir);
@@ -411,46 +413,48 @@ begin
   Params := StringReplace(Params, '[TABLES]', Tablas, [rfReplaceAll, rfIgnoreCase]);
   Params := StringReplace(Params, '[SCRIPT_FILE]', ScriptFileName, [rfReplaceAll, rfIgnoreCase]);
 
-  if Copiar(TempDir, False, True) then
+  try
+    if not Copiar(TempDir) then
+      Abort;
+
+    ExtraerRecurso('Script', RT_RCDATA, ScriptFileName);
+    ExtraerIcono('RESPICON', IconFileName);
+    CopiarStatusBar.SimpleText := SComprimiendo;
+    CopiarStatusBar.Update;
     try
-      ExtraerRecurso('Script', RT_RCDATA, ScriptFileName);
-      ExtraerIcono('RESPICON', IconFileName);
-      CopiarStatusBar.SimpleText := SComprimiendo;
-      CopiarStatusBar.Update;
+      InitWaitForm(SComprimiendo, SComprimiendo, 'RESPICON');
       try
-        InitWaitForm(SComprimiendo, SComprimiendo, 'RESPICON');
-        try
-          UpdateWaitForm(SComprimiendoEspere);
-          ReturnCode := ExecNSIS; 
-        finally
-          EndWaitForm;
-        end;
-        if ReturnCode = 0 then
-        begin
-          CopiarStatusBar.SimpleText := SCopiandoDatos;
-          CopiarStatusBar.Update;
-          if CopiarTempExe then
-          begin
-            CopiarStatusBar.SimpleText := SHecho;
-            WriteRegData;
-            InfoDlg(SCopiaDone);
-          end;
-        end else
-        begin
-          if ErrorDlg(Format(SZipError, [ReturnCode]), MB_ICONERROR or MB_YESNO or
-            MB_DEFBUTTON2) = mrYes then
-          begin
-            ShellExecute(Handle, nil, PChar(LogFileName), nil, nil, SW_NORMAL);
-            Sleep(1000);
-          end;
-        end;
-      except
-        CopilerError;
+        UpdateWaitForm(SComprimiendoEspere);
+        ReturnCode := ExecNSIS;
+      finally
+        EndWaitForm;
       end;
-    finally
-      FileOperation(ExcludeTrailingPathDelimiter(TempDir), '',
-        FO_DELETE, FOF_SILENT or FOF_NOCONFIRMATION);
+      if ReturnCode = 0 then
+      begin
+        CopiarStatusBar.SimpleText := SCopiandoDatos;
+        CopiarStatusBar.Update;
+        if CopiarTempExe then
+        begin
+          CopiarStatusBar.SimpleText := SHecho;
+          WriteRegData;
+          InfoDlg(SCopiaDone);
+        end;
+      end else
+      begin
+        if ErrorDlg(Format(SZipError, [ReturnCode]), MB_ICONERROR or MB_YESNO or
+          MB_DEFBUTTON2) = mrYes then
+        begin
+          ShellExecute(Handle, nil, PChar(LogFileName), nil, nil, SW_NORMAL);
+          Sleep(1000);
+        end;
+      end;
+    except
+      CopilerError;
     end;
+  finally
+    FileOperation(ExcludeTrailingPathDelimiter(TempDir), '',
+      FO_DELETE, FOF_SILENT or FOF_NOCONFIRMATION);
+  end;
 end;
 
 function TCopiaFrm.Restaurar(const Dir: String): Boolean;
@@ -528,24 +532,38 @@ begin
 end;
 
 procedure TCopiaFrm.acCopiarExecute(Sender: TObject);
+var
+  TempDir: string;
 begin
   Application.ProcessMessages;
 
   if not SequirityOptions.OpDoBackup then
     CheckIfAdmin;
-  
+
   Screen.Cursor := crHourGlass;
   Enabled := False;
   try
     if ComprimidosChk.Checked then
       CopiarComprimido
-    else
-      if Copiar(DirDestino.Text, True, True) then
-      begin
-         CopiarStatusBar.SimpleText := SHecho;
-         WriteRegData;
-         InfoDlg(SCopiaDone);
+    else begin
+      TempDir := HMUtils.TempFileName(HMUtils.VClubTempDir);
+      DeleteFile(TempDir);
+      try
+        if Copiar(TempDir) then
+        begin
+           ForceDirectories(DirDestino.Text);
+           if FileOperation(IncludeTrailingPathDelimiter(TempDir) +
+            '*.*',  DirDestino.Text, FO_MOVE, FOF_NOCONFIRMATION) then
+           begin
+             CopiarStatusBar.SimpleText := SHecho;
+             WriteRegData;
+             InfoDlg(SCopiaDone);
+           end;
+        end;
+      finally
+        FileOperation(TempDir, '', FO_DELETE, FOF_SILENT or FOF_NOCONFIRMATION);
       end;
+    end;
   finally
     Enabled := True;
     Screen.Cursor := crDefault;

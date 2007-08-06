@@ -32,6 +32,12 @@ object PeliculasVistaRegilla: TPeliculasVistaRegilla
     Columns = <
       item
         Expanded = False
+        FieldName = 'FechaIng'
+        Width = 90
+        Visible = True
+      end
+      item
+        Expanded = False
         FieldName = 'Codigo'
         Width = 125
         Visible = True
@@ -45,7 +51,7 @@ object PeliculasVistaRegilla: TPeliculasVistaRegilla
       item
         Expanded = False
         FieldName = 'Genero'
-        Width = 119
+        Width = 103
         Visible = True
       end
       item

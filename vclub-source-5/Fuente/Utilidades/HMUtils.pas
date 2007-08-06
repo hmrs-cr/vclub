@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.13 2007/07/30 19:34:17 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.14 2007/08/03 20:22:01 ranametal Exp $ }
 
 interface
 
@@ -29,12 +29,6 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   Registry, StdCtrls, ExtCtrls, ComCtrls, ShellAPI, VClubConsts, CreateDB;
-
-type
-  TShadowedHintWindow = class(THintWindow)
-  protected
-    procedure CreateParams(var Params: TCreateParams); override;
-  end;
 
 const
   keyFolders = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders\';
@@ -1304,14 +1298,6 @@ begin
   GetVolumeInformation(PChar(Drive + ':\'), nil, 0, @Result, N, N, nil, 0);
 end;
 
-{ TShadowedHintWindow }
-
-procedure TShadowedHintWindow.CreateParams(var Params: TCreateParams);
-begin
-  inherited;
-  if IsWinXP then Params.WindowClass.Style := Params.WindowClass.Style or CS_DROPSHADOW;
-end;
-
 //*******
 var FVClubWorkPath: string = '';
 function VClubWorkPath: string;
@@ -1359,7 +1345,6 @@ initialization
   IsWin95 := (not IsWinNT) and (Win32MajorVersion = 4) and (Win32MinorVersion = 0);
   IsWin98 := (not IsWinNT) and (Win32MajorVersion = 4) and (Win32MinorVersion in [1, 10]);
   IsWinME := (not IsWinNT) and (Win32MajorVersion = 4) and (Win32MinorVersion in [9, 90]);
-  HintWindowClass := TShadowedHintWindow;
   GetCheckWidth;
   VClubTempDir := TempDir;
 finalization

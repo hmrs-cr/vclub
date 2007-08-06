@@ -1,8 +1,8 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 120
-  Top = 57
+  Left = 104
+  Top = 36
   Height = 681
   Width = 904
   object tblClientes: TZTable
@@ -52,7 +52,7 @@ object Modulo: TModulo
     end
     object tblClientesCedula: TStringField
       Tag = 1
-      DisplayLabel = 'N'#250'mero de identificaci'#243'n'
+      DisplayLabel = 'Identificaci'#243'n'
       FieldName = 'Cedula'
       Size = 32
     end
@@ -78,6 +78,11 @@ object Modulo: TModulo
     object tblClientesAnuladasCount: TSmallintField
       DisplayLabel = '-'
       FieldName = 'AnuladasCount'
+    end
+    object tblClientesFechaIng: TDateTimeField
+      DisplayLabel = 'Fecha ingreso'
+      FieldName = 'FechaIng'
+      DisplayFormat = 'dd/mm/yyyy'
     end
     object tblClientesNotas: TMemoField
       FieldName = 'Notas'
@@ -171,6 +176,11 @@ object Modulo: TModulo
       Tag = 1
       FieldName = 'Director'
       Size = 32
+    end
+    object tblPeliculasFechaIng: TDateTimeField
+      DisplayLabel = 'Fecha ingreso'
+      FieldName = 'FechaIng'
+      DisplayFormat = 'dd/mm/yyyy'
     end
     object tblPeliculasNotas: TMemoField
       FieldName = 'Notas'

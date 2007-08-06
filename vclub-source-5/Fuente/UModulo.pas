@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.36 2007/08/03 20:22:00 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.37 2007/08/04 00:41:16 ranametal Exp $ }
 
 interface
 
@@ -133,6 +133,8 @@ type
     qryAlquiladasCliente: TStringField;
     qryMorososNombre: TStringField;
     qryDeudososTotal: TFloatField;
+    tblClientesFechaIng: TDateTimeField;
+    tblPeliculasFechaIng: TDateTimeField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -149,7 +151,7 @@ type
     procedure GuardarCambios(DataSet: TDataSet);
     procedure tblPeliculasAfterInsert(DataSet: TDataSet);
     procedure tblClientesAfterInsert(DataSet: TDataSet);
-    procedure MantenerTabla(DataSet: TDataSet);    
+    procedure MantenerTabla(DataSet: TDataSet);
     procedure tblClientesFilterRecord(DataSet: TDataSet;
       var Accept: Boolean);
     procedure tblPeliculasCopiasChange(Sender: TField);
@@ -194,7 +196,6 @@ type
     FExecuteManualTriggers: Boolean;
     {FlushCount,} FlushLimit: Integer;
     BackupDateTime: TDateTime;
-    AutoBackupDir: string;
     FAutoRefreshDataSet: Boolean;
     FAlquiladasSelectedList: TStringList;
     procedure SQLProcessorError(Processor: TZSQLProcessor; StatementIndex: Integer;
@@ -205,6 +206,7 @@ type
     PeliCodigoOldValue, CliCarnedOldValue, AutorizaOldFotoValue: String;
     FDBEngineEmbeded: Boolean;
     FAutoBackupProgressForm: TProgresFrm;
+    FAutoBackupDir: string;
 
     constructor CreateNotOpen;
 
@@ -285,6 +287,7 @@ type
       NewClienteId: string);
     procedure ExecManualTriggerOnUpdatePeliculaId(const OldPeliculaId,
       NewPeliculaId: string);
+    procedure UpdateRegistryBackupInfo;
   end;
 
 const
@@ -372,9 +375,6 @@ begin
 end;
 
 var
-  FNoSaveDataDir: Boolean;
-
-var
   gMySQLOptionsCommaText: string = '';
 function ReadMySQLOptionsCommaText: string;
 begin
@@ -400,8 +400,6 @@ begin
   begin
     Result := ReadXOption(SDataDir, VClubWorkPath + 'Data');
     AlternateDataDir := Result;
-    if not FNoSaveDataDir then
-      WriteXOption(SDataDir, Result, True);
   end
     else
       Result := AlternateDataDir;
@@ -848,7 +846,7 @@ begin
   except end;
   BackupDateTime := 0;
   NotUpdateRegistryBackupInfo := False;
-  AutoBackupDir := '';
+  FAutoBackupDir := '';
   OpenSession;
   FExecuteManualTriggers := Reg.ReadBool(srDBUseManualTriggers, FDBEngineEmbeded);
 end;
@@ -1040,26 +1038,29 @@ begin
   if BackupDateTime = 0 then
     BackupDateTime := Now;
 
-  if AutoBackupDir = '' then
+  if FAutoBackupDir = '' then
   begin
-    AutoBackUpDir := IncludeTrailingPathDelimiter(BackupDir) +
+    FAutoBackUpDir := IncludeTrailingPathDelimiter(BackupDir) +
     FormatDateTime('"vclub-autobackup-"mm"-"dd"-"yy"-"hh"-"nn"-"ss', BackupDateTime);
   end;
 
   with Tabla do
   begin
-    if not DirectoryExists(AutoBackUpDir) then
-      ForceDirectories(AutoBackUpDir);
+    if not DirectoryExists(FAutoBackUpDir) then
+      ForceDirectories(FAutoBackUpDir);
       
     UpdEstatus(Format(SRespaldando, [Tabla.TableName]));
-    CopiarRegistros(Tabla, AutoBackUpDir, UpdateAutoBackupProgress);
+    CopiarRegistros(Tabla, FAutoBackUpDir, UpdateAutoBackupProgress);
+  end;
+end;
 
-    if not NotUpdateRegistryBackupInfo then
-    begin
-      Reg.WriteDateTime(SUltimaA, BackupDateTime);
-      Reg.WriteString(SAutoRespDir, AutoBackUpDir);
-      NotUpdateRegistryBackupInfo := True;
-    end;
+procedure TModulo.UpdateRegistryBackupInfo;
+begin
+  if not NotUpdateRegistryBackupInfo then
+  begin
+    Reg.WriteDateTime(SUltimaA, BackupDateTime);
+    Reg.WriteString(SAutoRespDir, FAutoBackUpDir);
+    NotUpdateRegistryBackupInfo := True;
   end;
 end;
 
@@ -1157,8 +1158,10 @@ var
         if RaiseExeception then
           raise
         else begin
-          if E is EZSQLException and (EZSQLException(E).ErrorCode = 1062) then
-            { Se ignora por completo todos los errores de entrada duplicada }
+          if (AMode = rmAppend ) and (E is EZSQLException) and
+            (EZSQLException(E).ErrorCode = 1062) then
+            { Si se usa el metodo rmAppend se ignora por completo todos los
+              errores de entrada duplicada }
           else
             HandleException(Query, E, True);
         end;
@@ -1405,10 +1408,7 @@ begin
       {* Setup workdir *}
   end;
   if DirectoryExists(VClubExePath + '_TestData') then
-  begin
-    FNoSaveDataDir := True;
     AlternateDataDir := VClubExePath + '_TestData';
-  end;
 end;
 
 procedure TModulo.NoOpenIfNoIsAdmin(DataSet: TDataSet);

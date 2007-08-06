@@ -1,16 +1,16 @@
 object ClientesVistaRegilla: TClientesVistaRegilla
   Left = 0
   Top = 0
-  Width = 443
-  Height = 277
+  Width = 1024
+  Height = 712
   Align = alClient
   TabOrder = 0
   object RegillaClientes: THMDBGrid
     Tag = 24
     Left = 0
     Top = 0
-    Width = 443
-    Height = 277
+    Width = 1024
+    Height = 712
     Align = alClient
     DataSource = Modulo.dsClientes
     Font.Charset = DEFAULT_CHARSET
@@ -33,6 +33,12 @@ object ClientesVistaRegilla: TClientesVistaRegilla
     Columns = <
       item
         Expanded = False
+        FieldName = 'FechaIng'
+        Width = 90
+        Visible = True
+      end
+      item
+        Expanded = False
         FieldName = 'Carned'
         Width = 95
         Visible = True
@@ -51,13 +57,13 @@ object ClientesVistaRegilla: TClientesVistaRegilla
       item
         Expanded = False
         FieldName = 'Telefono'
-        Width = 133
+        Width = 115
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'Cedula'
-        Width = 110
+        Width = 86
         Visible = True
       end
       item

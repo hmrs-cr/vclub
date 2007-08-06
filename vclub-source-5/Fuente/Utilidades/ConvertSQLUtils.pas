@@ -20,16 +20,18 @@ unit ConvertSQLUtils;
 
 { Utilidades para convertir de datos a texto compatible con MySQL }
 
-{ $Id$ }
+{ $Id: ConvertSQLUtils.pas,v 1.2 2007/08/04 00:41:18 ranametal Exp $ }
 
 interface
 uses
   Windows, SysUtils, DB;
 
 const
+  sScapetReturn = '$\r';
+  sScapetNewLine = '$\n';
   InvalidCharsSQLLength = 3;
   InvalidSQLChars: array[1..InvalidCharsSQLLength] of string  =       ('''',    #13,   #10);
-  ScapedInvalidSQLChars: array[1..InvalidCharsSQLLength] of string =  ('''''', '#13', '#10');
+  ScapedInvalidSQLChars: array[1..InvalidCharsSQLLength] of string =  ('''''', sScapetNewLine, sScapetReturn);
   ColDelim = ', ';
   sStart1LineComment = '--';
   Start1LineCommentLength = Length(sStart1LineComment);
@@ -70,8 +72,8 @@ end;
 
 function RestoreNewLines(const S: string): string;
 begin
-  Result := StringReplace(S, '#13', #13, [rfReplaceAll]);
-  Result := StringReplace(Result, '#10', #10, [rfReplaceAll]);
+  Result := StringReplace(S, sScapetNewLine, #13, [rfReplaceAll]);
+  Result := StringReplace(Result, sScapetReturn, #10, [rfReplaceAll]);
 end;
 
 function ScapeInvalidSQLChars(const S: string): string; overload;

@@ -17,14 +17,14 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.8 2007/07/26 19:16:25 ranametal Exp $
+; $Id: VCInst.nsi,v 1.10 2007/07/30 19:34:16 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
 !include "Sections.nsh"
 
 !system "StripReloc ..\..\hmvclub.exe"
-!system "StripReloc ..\..\Pdx2SQL\pdx2sqlc.exe"
+!system "StripReloc ..\..\pdx2sqlc.exe"
 
 !define MUI_ABORTWARNING
 ;!define MUI_UI "..\Recursos\setup.ui"
@@ -248,7 +248,7 @@ Section -ExportOldData
   DetailPrint "Exportando datos del sistema antigüo al sistema moderno (Esto puede tardar varios minutos)"
   SetDetailsPrint none
   Delete "$PLUGINSDIR\*.vcsql"
-  File "/oname=$PLUGINSDIR\pdx2sql.exe" "..\..\Pdx2SQL\pdx2sqlc.exe"
+  File "/oname=$PLUGINSDIR\pdx2sql.exe" "..\..\pdx2sqlc.exe"
   nsExec::ExecToStack '"$PLUGINSDIR\pdx2sql.exe" "$OLD_DATA_DIR" "$PLUGINSDIR"'
   Pop $R0
   StrCmp $R0 "1" 0 restore_data

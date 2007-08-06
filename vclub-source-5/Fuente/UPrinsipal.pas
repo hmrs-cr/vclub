@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.32 2007/08/02 01:40:44 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.33 2007/08/03 20:22:00 ranametal Exp $ }
 
 interface
 
@@ -1586,9 +1586,11 @@ begin
     try
       try
         Modulo.CloseSession;
+        if Modulo.MustDoAutoBackup then
+          Modulo.UpdateRegistryBackupInfo
       except
         on EAbort do
-          { NADA }
+          FileOperation(Modulo.FAutoBackupDir, '', FO_DELETE, FOF_NOCONFIRMATION);
         else
           raise;
       end;
