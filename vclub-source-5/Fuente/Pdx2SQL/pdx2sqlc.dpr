@@ -20,35 +20,13 @@ program pdx2sqlc;
 
 { Interface de linea de comandos para el exportador de datos de BDE a MySQL }
 
-{ $Id: pdx2sqlc.dpr,v 1.2 2007/08/04 00:41:18 ranametal Exp $ }
+{ $Id: pdx2sqlc.dpr,v 1.1 2007/08/04 00:46:03 ranametal Exp $ }
 
 {$APPTYPE CONSOLE}
 
 uses
   SysUtils, Classes, DBTables,
   PdxDataToSQLData in 'PdxDataToSQLData.pas';
-
-function DatabaseHasTables(const Database: string): Boolean;
-var
-  StrList: TStringList;
-begin
-  with TDatabase.Create(nil) do
-  try
-    DriverName := 'STANDARD';
-    DatabaseName := sPdxDatabaseName;
-    Params.Values['PATH'] := Database;
-    Connected := True;
-    StrList := TStringList.Create;
-    try
-      GetTableNames(StrList);
-      Result := StrList.Count > 0;
-    finally
-      StrList.Free;
-    end;
-  finally
-    Free;
-  end;
-end;
 
 procedure Main;
 var
@@ -63,13 +41,14 @@ begin
   if DestDir = '' then
     raise Exception.Create('Falta el directorio destino');
 
-  if not DatabaseHasTables(PdxDatabaseDir) then
-    raise Exception.Create('La base de datos no contiene tablas');
-
   with TPdx2SQLConverter.Create(PdxDatabaseDir) do
   try
+    if PdxTables.Count = 0 then
+      raise Exception.Create('La base de datos no contiene tablas');
+
     if not DirectoryExists(DestDir) then
       ForceDirectories(DestDir);
+      
     ExportDatabase(DestDir);
   finally
     Free;

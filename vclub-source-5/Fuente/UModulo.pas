@@ -193,6 +193,7 @@ type
     FNotConnectDataBase: Boolean;
     NotUpdateRegistryBackupInfo, OpenDone: Boolean;
     FNewCliente: Boolean;
+    FNewPelicula: Boolean;
     FExecuteManualTriggers: Boolean;
     {FlushCount,} FlushLimit: Integer;
     BackupDateTime: TDateTime;
@@ -858,13 +859,15 @@ begin
   begin
    ApplicationHint;
    if AgregarPeliculasFrm <> nil then
+   begin
      AgregarPeliculasFrm.CalcularFachaDevolucion;
+     AgregarPeliculasFrm.Caption := Format(SAgregarALista, [tblClientesNombre.Value]);
+   end;
    if ClientesVistaForm <> nil then
    begin
      ClientesVistaForm.CargarFoto;
      ClientesVistaForm.UpdateMoroLbl;
    end;
-   AgregarPeliculasFrm.Caption := Format(SAgregarALista, [tblClientesNombre.Value]);
   end;
   if (VC2MainForm <> nil) then
     VC2MainForm.PeliculasGrd.FirstColumnCheckChecked := False;
@@ -885,6 +888,12 @@ begin
     qryAlquiladasClientes.DisableControls;
     try
       qryAlquiladasClientes.First;
+      { TODO : Buscar una manera mas inteligente de hacer esto, podria ser con
+        triggers pero tambien hay que tener cuidado de actualizar el contador
+        de peliculas disponibles (Peliculas.Disponible).
+        Tambien al eliminar un cliente eliminar la informacion asociada a este
+        cliente en las otras tablas excepto en las de historiales (Conta y Vistas)
+      }
       while qryAlquiladasClientes.RecordCount > 0 do
         qryAlquiladasClientes.Delete;
      finally
@@ -915,8 +924,7 @@ begin
        PeliculasVistaForm.CargarFoto;
 
      if AgregarPeliculasFrm <> nil then
-     AgregarPeliculasFrm.CodigoPelicula.Text :=
-       tblPeliculasCodigo.Value;
+       AgregarPeliculasFrm.CodigoPelicula.Text := tblPeliculasCodigo.Value;
   end;
 end;
 
@@ -1014,8 +1022,8 @@ Var
 
   Procedure UpdEstatus(Const S: String);
   Begin
-    if VC2MainForm = nil then Exit;
-    VC2MainForm.UpdateStatusSimpleText(Format(S, [Tabla.TableName]));
+    if VC2MainForm <> nil then
+      VC2MainForm.UpdateStatusSimpleText(Format(S, [Tabla.TableName]));
   end;
 
 
@@ -1102,9 +1110,6 @@ procedure TModulo.DataSetBeforeOpen(DataSet: TDataSet);
 begin
   if DataSet is TZAbstractRODataset then
     TZAbstractRODataset(DataSet).Connection := DBConnection;
-  { Ya no se nesisata abrir la base de datos de manera exclusiba
-  if DataSet is TZTable then
-    TZTable(DataSet).Exclusive := DataExclusive; }
 end;
 
 procedure TModulo.AbrirTabla(const Tabla: TZTable; AbortIfNoOpen: Boolean = True);
@@ -1261,38 +1266,33 @@ begin
         ChangeFileExt(TableName, sVClubSQLExt), fmCreate);
       try
         WriteToFile(GetHeader);
-        ColumnNames := '';
-        for C := 0 to Tabla.FieldCount - 1 do
-        if Tabla.Fields[C].FieldKind = fkData then
+        if Tabla.RecordCount > 0 then
         begin
-          ColumnNames := ColumnNames + Tabla.Fields[C].FieldName;
-          if C < Tabla.FieldCount - 1 then
-            ColumnNames := ColumnNames + ColDelim;
-        end;
-        TrimLastColDelim(ColumnNames);
+          ColumnNames := GetColNamesList(Tabla);
 
-        WriteToFile(sSQLBeginTransaction + sLineBreak);
-        Tabla.First;
-        while not Tabla.Eof do
-        begin
-          ColumnValues := '';
-          for C := 0 to Tabla.FieldCount - 1 do
+          WriteToFile(sSQLBeginTransaction + sLineBreak);
+          Tabla.First;
+          while not Tabla.Eof do
           begin
-            Field := Tabla.Fields[C];
-            if Field.FieldKind = fkData then
-              ColumnValues := ColumnValues + GetFiledValueAsSQL(Field);
-            if C <> Tabla.FieldCount - 1 then
-              ColumnValues := ColumnValues + ColDelim;
+            ColumnValues := '';
+            for C := 0 to Tabla.FieldCount - 1 do
+            begin
+              Field := Tabla.Fields[C];
+              if Field.FieldKind = fkData then
+                ColumnValues := ColumnValues + GetFiledValueAsSQL(Field);
+              if C <> Tabla.FieldCount - 1 then
+                ColumnValues := ColumnValues + ColDelim;
+            end;
+            TrimLastColDelim(ColumnValues);
+            SQLStatament := Format(sInsertInto, [TableName, ColumnNames,
+              ColumnValues]) + sLineBreak;
+            if Assigned(CallBackProc) then
+              CallBackProc;
+            WriteToFile(SQLStatament);
+            Tabla.Next;
           end;
-          TrimLastColDelim(ColumnValues);
-          SQLStatament := Format('INSERT INTO %s (%s) VALUES(%s);',
-            [TableName, ColumnNames, ColumnValues]) + sLineBreak;
-          if Assigned(CallBackProc) then
-            CallBackProc;
-          WriteToFile(SQLStatament);
-          Tabla.Next;
+          WriteToFile(sSQLEndTransaction);
         end;
-        WriteToFile(sSQLEndTransaction);
       finally
         FileStream.Free;
       end;
@@ -1334,7 +1334,8 @@ var
   ConseptoAfiliacion: string;
   CuotaAfiliacion: Double;
 begin
-  if CliCarnedOldValue <> tblClientesCarned.Value then
+  if (not FNewCliente) and (CliCarnedOldValue <> '') and
+    (CliCarnedOldValue <> tblClientesCarned.Value) then
   begin
     try
       if FExecuteManualTriggers then
@@ -1370,7 +1371,8 @@ end;
 
 procedure TModulo.tblPeliculasAfterPost(DataSet: TDataSet);
 begin
-  if PeliCodigoOldValue <> tblPeliculasCodigo.Value then
+  if (not FNewPelicula) and (PeliCodigoOldValue <> '') and
+    (PeliCodigoOldValue <> tblPeliculasCodigo.Value) then
   begin
     try
       if FExecuteManualTriggers then
@@ -1384,6 +1386,7 @@ begin
     RenameFile(ExtractFilePath(tblPeliculasFoto.Value) + SPel +
       PeliCodigoOldValue + '.jpg', tblPeliculasFoto.Value);
   end;
+  FNewPelicula := False;
   PeliCodigoOldValue := tblPeliculasCodigo.Value;
   GuardarCambios(DataSet);
   UpdateLockFields(DataSet);
@@ -1423,11 +1426,11 @@ end;
 
 procedure TModulo.tblClientesBeforePost(DataSet: TDataSet);
 
-  procedure CheckValue(const Value, ErrorMessage: String);
+  {procedure CheckValue(const Value, ErrorMessage: String);
   begin
     if Value = '' then
       ErrorDlg(ErrorMessage);
-  end;
+  end;}
 
 begin
   if tblClientesCarned.Value = '' then
@@ -1488,6 +1491,7 @@ begin
       PeliculasVistaFormCurInst.PrecioEdt.SetFocus;
     SysUtils.Abort;
   end;
+  FNewPelicula := tblPeliculas.State = dsInsert;
 end;
 
 procedure TModulo.qryAlquiladasClientesAfterDelete(DataSet: TDataSet);

@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.10 2007/07/31 01:42:24 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.11 2007/08/03 20:22:00 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -266,6 +266,7 @@ end;
 var
   gPrintFontInited: Boolean = False;
 
+{ TODO: Guardar este contador en una tabla de la base de datos }
 function GetFactNum(Update: Boolean = True): integer;
 begin
   with TIniFile.Create(IncludeTrailingPathDelimiter(DataDir) + 'settings.conf') do

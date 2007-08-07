@@ -21,7 +21,7 @@ unit PdxDataToSQLData;
 { Define un objeto que convierte datos de una base de datos de HM VClub BDE a una
   base de datos de HM VClub MySQL }
 
-{ $Id: PdxDataToSQLData.pas,v 1.2 2007/08/04 00:41:18 ranametal Exp $ }
+{ $Id: PdxDataToSQLData.pas,v 1.1 2007/08/04 00:46:03 ranametal Exp $ }
 
 interface
 uses
@@ -44,6 +44,7 @@ type
   public
     property OnExportTable: TExportTableEvent read FOnExportTable write FOnExportTable;
     property OnExportRecord: TExportRecordEvent read FOnExportRecord write FOnExportRecord;
+    property PdxTables: TStrings read FPdxTableList;
 
     constructor Create(const aPdxDatabaseName: string);
     destructor Destroy; override;
@@ -152,18 +153,7 @@ begin
   try
     WriteToFile(GetHeader);
     
-    ColumnNames := '';
-    for C := 0 to FPdxTable.FieldCount - 1 do
-    begin
-      PdxField := FPdxTable.Fields[C];
-      if (PdxField.FieldKind = fkData) and NotInRemovedFields(PdxField) then
-      begin
-        ColumnNames := ColumnNames + PdxField2SQLField(PdxField.FieldName);
-        if C < FPdxTable.FieldCount - 1 then
-          ColumnNames := ColumnNames + ColDelim;
-      end;
-    end;
-    TrimLastColDelim(ColumnNames);
+    ColumnNames := GetColNamesList(FPdxTable);
 
     WriteToFile(sSQLBeginTransaction + sLineBreak);
     FPdxTable.First;

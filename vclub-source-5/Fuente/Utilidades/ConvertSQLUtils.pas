@@ -53,6 +53,7 @@ function Date2SQLDate(const Date: TDateTime): string;
 function Time2SQLTime(const Date: TDateTime): string;
 function DateTime2SQLDateTime(const Date: TDateTime): string;
 procedure TrimLastColDelim(var S: string);
+function GetColNamesList(DataSet: TDataSet): string;
 implementation
 
 function Date2SQLDate(const Date: TDateTime): string;
@@ -136,6 +137,21 @@ procedure TrimLastColDelim(var S: string);
 begin
   if HaveLastColDelim then
     SetLength(S, Length(S) - Length(ColDelim));
+end;
+
+function GetColNamesList(DataSet: TDataSet): string;
+var
+  C: Integer;
+begin
+  Result := '';
+  for C := 0 to DataSet.FieldCount - 1 do
+    if DataSet.Fields[C].FieldKind = fkData then
+    begin
+      Result := Result + DataSet.Fields[C].FieldName;
+      if C < DataSet.FieldCount - 1 then
+        Result := Result + ColDelim;
+    end;
+  TrimLastColDelim(Result);
 end;
 
 end.
