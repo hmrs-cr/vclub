@@ -30,6 +30,15 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   Registry, StdCtrls, ExtCtrls, ComCtrls, ShellAPI, VClubConsts, CreateDB;
 
+type
+  EHMDateTimeException = class(Exception)
+  private
+    FCorrectDate: TDateTime;
+  public
+    property CorrectDate: TDateTime read FCorrectDate;
+    constructor CreateDate(const Msg: string; const ACorrectDate: TDateTime);
+  end;
+  
 const
   keyFolders = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders\';
 
@@ -44,8 +53,6 @@ const
   mbAtencionPregunta = MB_ICONEXCLAMATION or MB_YESNO;
   mbInformacion = MB_ICONINFORMATION or MB_OK;
   mbInfoPregunta = MB_ICONINFORMATION or MB_YESNO;
-
-  CS_DROPSHADOW = $00020000;
 
 var
   IsWinNT, IsWinXP, IsWin2K: Boolean;
@@ -145,12 +152,145 @@ function GetCurrentVersionInfo(const KeyName: string): string;
 
 function ForceForegroundWindow(WindowHandle: HWND): Boolean;
 procedure ErrorFatal(const ErrMsj: string = '');
+
+function Date(Check4ValidDate: Boolean = True): TDateTime;
+function Now(Check4ValidDate: Boolean = True): TDateTime;
 implementation
 uses
   UPrinsipal, UModulo, Consts, SysConst, HMConsts, ActiveX,
   ComObj, ShlObj, Printers, DB, ZDataSet, Jpeg, IniFiles, UInputQuery, UWaitFrm,
   USeleccionarFecha, MD5, UOpciones, URestore, PermUtils, HMRegistry,
-  InstanceControl, Themes;
+  InstanceControl, Themes, DateUtils;
+
+
+
+{ EHMDateTimeException }
+
+constructor EHMDateTimeException.CreateDate(const Msg: string;
+  const ACorrectDate: TDateTime);
+begin
+  inherited Create(Msg);
+  FCorrectDate := ACorrectDate;
+end;
+
+const
+  sLastDate = 'LastDate';
+  sLastDateNew = 'LastDateNew';
+  sLastTickCount = 'LastTickCount';
+  sDisableDateChecking = 'DisableDateChecking';
+
+const
+  MilliSecRangeDiff = 5 * 60 * 1000 { 5 minitos };
+
+function SetSystemDateTime(const ADate: TDateTime): Boolean;
+var
+  SysTime: TSystemTime;
+begin
+  with SysTime do
+    DecodeDateTime(ADate, wYear, wMonth, wDay, wHour, wMinute,
+      wSecond, wMilliseconds);
+  Result := SetLocalTime(SysTime);
+end;
+
+procedure RaiseDateTimeException(const ErrMsj: string;
+  const ADate: TDateTime);
+begin
+  raise EHMDateTimeException.CreateDate(Format(ErrMsj,
+    [FormatDateTime(LongDateFormat + ' ' + LongTimeFormat, ADate)]), ADate);
+end;
+
+function SpanOfMilliSecs(const ANow, AThen: Cardinal): Cardinal;
+begin
+  if ANow < AThen then
+    Result := AThen - ANow
+  else
+    Result := ANow - AThen;
+end;
+
+var
+  DisableDateChecking: Boolean;
+
+procedure InternalCheckValidDate(const aDate: TDateTime);
+
+  procedure UpdateRegDates;
+  begin
+    Reg.WriteDateTime(sLastDateNew, aDate);
+    Reg.WriteInteger(sLastTickCount, GetTickCount);
+    Reg.WriteDateTime(sLastDate, aDate);
+  end;
+
+var
+  LastDate, LastDateNew: TDateTime;
+  R, DateDiff, TickDiff, LastTickCount: Cardinal;
+begin
+  if DisableDateChecking then
+    Exit;
+
+  LastDate := Reg.ReadDateTime(sLastDate, 0);
+  if LastDate = 0 then
+  begin
+    UpdateRegDates;
+    Exit;
+  end;
+
+  { Chekea por atraso en fecha }
+  if (LastDate > aDate) then
+    RaiseDateTimeException('Se detectó un cambio en la fecha. La fecha ' +
+      'actual es más antigua a la fecha real por favor restaure la fecha a su valor correcto. ' +
+        'Su valor correcto es: %s', LastDate);
+
+  { Checkea por adelanto en fecha }
+  LastTickCount := Reg.ReadInteger(sLastTickCount, 0);
+  LastDateNew := Reg.ReadDateTime(sLastDateNew, LastDate);
+  if LastTickCount > 0 then
+  begin
+    TickDiff := GetTickCount - LastTickCount;
+    DateDiff := MilliSecondsBetween(aDate, LastDateNew);
+    R := SpanOfMilliSecs(TickDiff, DateDiff);
+    if R > MilliSecRangeDiff then
+      RaiseDateTimeException('Se detectó un cambio en la fecha. La fecha ' +
+      'actual es más reciente que la fecha real por favor restaure la fecha a su valor correcto. ' +
+        'Su valor correcto es: %s', LastDate);
+  end;
+  UpdateRegDates;
+  //ShowMessage(IntToStr(R));
+end;
+
+procedure CheckValidDate(var ADate: TDateTime);
+begin
+  try
+    InternalCheckValidDate(aDate);
+  except
+    on E: EHMDateTimeException do
+    begin
+      if PreguntaDlg(E.Message + sLineBreak + sLineBreak +
+        '¿Desea que HM VClub haga el ajuste de fecha automaticamente?') = mrYes then
+      begin
+        if SetSystemDateTime(E.CorrectDate) then
+          ADate := SysUtils.Now
+        else
+          raise Exception.Create('No se pudo restaurar la fecha y hora.');
+      end else
+        raise;
+    end else
+      raise;
+  end;
+end;
+
+function Date(Check4ValidDate: Boolean = True): TDateTime;
+begin
+  Result := SysUtils.Now;
+  if Check4ValidDate then
+    CheckValidDate(Result);
+  Result := Trunc(Result);
+end;
+
+function Now(Check4ValidDate: Boolean = True): TDateTime;
+begin
+  Result := SysUtils.Now;
+  if Check4ValidDate then
+    CheckValidDate(Result);
+end;
 
 procedure ErrorFatal(const ErrMsj: string = '');
 var
@@ -1338,6 +1478,12 @@ end;
 
 initialization
   StartTickCount := GetTickCount;
+  try
+    Reg.WriteInteger(sLastTickCount, StartTickCount);
+    Reg.WriteDateTime(sLastDateNew, SysUtils.Now);
+    DisableDateChecking := Reg.ReadBool(sDisableDateChecking,
+    {$IFDEF VCLUB_CUSTOM_BUILD_VIDEO_CENTRO}False{$ELSE}True{$ENDIF});
+  except { NADA } end;
   IsWinNT := (Win32Platform = VER_PLATFORM_WIN32_NT);
   IsWinXP := IsWinNT and ((Win32MajorVersion > 5) or ((Win32MajorVersion = 5)
     and (Win32MinorVersion >= 1)));
