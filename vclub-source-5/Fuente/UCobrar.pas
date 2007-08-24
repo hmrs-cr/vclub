@@ -267,13 +267,31 @@ var
   gPrintFontInited: Boolean = False;
 
 { TODO: Guardar este contador en una tabla de la base de datos }
-function GetFactNum(Update: Boolean = True): integer;
+function GetFactNum: integer;
+var
+  FactCountExists: Boolean;
 begin
-  with TIniFile.Create(IncludeTrailingPathDelimiter(DataDir) + 'settings.conf') do
+  with TZQuery.Create(nil) do
   try
-     Result := ReadInteger('FactSetttings', 'FactConta', 0);
-     if Update then
-       WriteInteger('FactSetttings', 'FactConta', Result + 1);
+    Connection := Modulo.DBConnection;
+    SQL.Text := sSQLSelectFactNum;
+    Open;
+    FactCountExists := RecordCount > 0;
+    if FactCountExists then
+      Result := FieldByName('Value').AsInteger
+    else
+      Result := 1;
+
+    Close;
+
+    //if Update then
+    begin
+      if FactCountExists then
+        SQL.Text := Format(sSQLUpdateFactNum, [Result + 1])
+      else
+        SQL.Text := sSQLInsertFactNum;
+      ExecSQL;
+    end;
   finally
     Free;
   end;
@@ -334,6 +352,8 @@ var
      end;
    end;
 
+var
+  FactNum: Integer;
 begin
   Ancho := Reg.ReadInteger(STickAncho, 40);
   Strs := TStringList.Create;
@@ -341,8 +361,9 @@ begin
     Strs.Add(UpperCase(CentrarStr(VC2MainForm.Caption)));
     Strs.Add(CentrarStr(DateToStr(Date) + ' ' + TimeToStr(Time)));
     Strs.Add('');
+    FactNum := GetFactNum;
     try
-      Strs.Add(Format(Reg.ReadString(soptFacHeader, sDefaultFactHeader), [GetFactNum]));
+      Strs.Add(Format(Reg.ReadString(soptFacHeader, sDefaultFactHeader), [FactNum]));
     except
       // nada
     end;
@@ -389,12 +410,12 @@ begin
     if PIdx >= 0 then
     begin
       Printer.PrinterIndex := PIdx;
-      Printer.Title := VC2MainForm.Caption + Format(' - %.5d.txt', [GetFactNum(False)]);
+      Printer.Title := VC2MainForm.Caption + Format(' - %.5d.txt', [FactNum]);
       InitPrinterFont;
       PrintStrings(Strs);
     end else
     begin
-      SaveDialog.FileName := Format('fact%.5d.txt', [GetFactNum(False)]);
+      SaveDialog.FileName := Format('fact%.5d.txt', [FactNum]);
       if SaveDialog.Execute then
         PrintStrings(Strs, nil, SaveDialog.FileName);
     end

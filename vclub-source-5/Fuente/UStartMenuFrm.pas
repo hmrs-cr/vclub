@@ -10,32 +10,6 @@ uses
 type
   TStartMenuFrame = class(TFrame)
     BasePanel: TPanel;
-    TitLabel1: TLabel;
-    TitLabel2: TLabel;
-    Bevel1: TBevel;
-    qryAlquiladasDevHoy: TZReadOnlyQuery;
-    dsAlquiladasDevHoy: TDataSource;
-    qryAlquiladasDevHoyClienteId: TStringField;
-    qryAlquiladasDevHoyPeliculaId: TStringField;
-    qryAlquiladasDevHoyCliente: TStringField;
-    qryAlquiladasDevHoyPelicula: TStringField;
-    qryNuevosMorosos: TZReadOnlyQuery;
-    dsNuevosMorosos: TDataSource;
-    qryNuevosMorososClienteId: TStringField;
-    qryNuevosMorososNombre: TStringField;
-    InfoPanel: TPanel;
-    AlquiladasDevHoyInfoLabel: TLabel;
-    AliquladasDevHoyPaintBox: TPaintBox;
-    AlquiladasDevHoyGrd: THMDBGrid;
-    AlquiladasDevHoyBevel: TBevel;
-    AlquilasDevHoyLabel: TLabel;
-    NuevosMorososBevel: TBevel;
-    NuevosMorosPaintBox: TPaintBox;
-    NuevosMorosoGrd: THMDBGrid;
-    NuevosMorososLabel: TLabel;
-    NoNuevosMorososLabel: TLabel;
-    Label1: TLabel;
-    VerTodosMorosLabel: TLabel;
     ButtonsPanel: TPanel;
     SpeedButton1: TSpeedButton;
     SpeedButton2: TSpeedButton;
@@ -54,6 +28,11 @@ type
     Label9: TLabel;
     Label10: TLabel;
     Label11: TLabel;
+    Panel1: TPanel;
+    Label1: TLabel;
+    TitLabel1: TLabel;
+    Shape1: TShape;
+    SkipStartWindowChk: TCheckBox;
     procedure DrawGradiend(Sender: TObject);
     procedure qryAlquiladasDevHoyBeforeOpen(DataSet: TDataSet);
     procedure FrameResize(Sender: TObject);
@@ -72,16 +51,21 @@ type
       State: TGridDrawState);
     procedure AlquiladasDevHoyGrdDblClick(Sender: TObject);
     procedure NuevosMorosoGrdDblClick(Sender: TObject);
+    procedure BasePanelClick(Sender: TObject);
   private
     { Private declarations }
   public
     procedure Init;
+    destructor Destroy; override;
   end;
+
+const
+   sSkipStartWindow = 'Opciones|SkipStartWindow';
 
 implementation
 
 uses UModulo, UPrinsipal, UEstadisticas, UEditPelicula, UEditCliente,
-  ConvertSQLUtils;
+  ConvertSQLUtils, HMRegistry;
 
 {$R *.dfm}
 
@@ -122,10 +106,10 @@ end;
 
 procedure TStartMenuFrame.Init;
 begin
-  qryAlquiladasDevHoy.Open;
-  qryNuevosMorosos.Open;
+{  qryAlquiladasDevHoy.Open;
+  qryNuevosMorosos.Open;}
   TitLabel1.Caption := Application.Title;
-  TitLabel2.Caption := Application.Title;
+//  TitLabel2.Caption := Application.Title;
 
   Label7.Caption := IntToStr(Modulo.GetRecordCount(Modulo.tblClientes.TableName));
   Label8.Caption := IntToStr(Modulo.GetRecordCount(Modulo.tblPeliculas.TableName));
@@ -145,20 +129,22 @@ begin
   end;
 
   FrameResize(nil);
+  
 end;
 
 procedure TStartMenuFrame.qryAlquiladasDevHoyBeforeOpen(DataSet: TDataSet);
 begin
-  qryAlquiladasDevHoy.Connection := Modulo.DBConnection;
+{  qryAlquiladasDevHoy.Connection := Modulo.DBConnection;
   qryAlquiladasDevHoy.SQL.Text := Format('SELECT ClienteId, PeliculaId FROM Alquiladas WHERE Devolucion = ''%s''',
-    [Date2SQLDate(Date)]);
+    [Date2SQLDate(Date)]);}
 end;
 
 procedure TStartMenuFrame.FrameResize(Sender: TObject);
 begin
-  AlquiladasDevHoyGrd.Columns[3].Width := AlquiladasDevHoyGrd.Width - 487;
+  ButtonsPanel.Left := ((BasePanel.Width - EstadisticasPanel.Width) - ButtonsPanel.Width ) div 2;
+  {AlquiladasDevHoyGrd.Columns[3].Width := AlquiladasDevHoyGrd.Width - 487;
   NuevosMorosoGrd.Columns[1].Width := NuevosMorosoGrd.Width - 119;
-  ButtonsPanel.Left := (BasePanel.Width - ButtonsPanel.Width) div 2;
+
   EstadisticasPanel.Height := (InfoPanel.Top - EstadisticasPanel.Top) - 4;
   {if AlquiladasDevHoyGrd.Columns[3].Width <= 0 then
     AlquiladasDevHoyGrd.Columns[1].Width := AlquiladasDevHoyGrd.Width - 487;}
@@ -166,18 +152,18 @@ end;
 
 procedure TStartMenuFrame.qryAlquiladasDevHoyAfterOpen(DataSet: TDataSet);
 begin
-  AlquiladasDevHoyGrd.Visible := qryAlquiladasDevHoy.RecordCount > 0;
+{  AlquiladasDevHoyGrd.Visible := qryAlquiladasDevHoy.RecordCount > 0;
   if not AlquiladasDevHoyGrd.Visible then
   begin
     AlquiladasDevHoyBevel.Height := AlquilasDevHoyLabel.Height + AliquladasDevHoyPaintBox.Height;
     AlquiladasDevHoyInfoLabel.Top := AliquladasDevHoyPaintBox.Top + 4;
-  end;
+  end;}
 end;
 
 
 procedure TStartMenuFrame.qryNuevosMorososAfterOpen(DataSet: TDataSet);
 begin
-  NuevosMorosoGrd.Visible := qryNuevosMorosos.RecordCount > 0;
+{  NuevosMorosoGrd.Visible := qryNuevosMorosos.RecordCount > 0;
   if not NuevosMorosoGrd.Visible then
   begin
     NuevosMorososBevel.Top := AlquiladasDevHoyBevel.Top + AlquiladasDevHoyBevel.Height + 8;
@@ -187,24 +173,24 @@ begin
     NoNuevosMorososLabel.Top := NuevosMorosPaintBox.Top + NuevosMorosPaintBox.Height + 1;
     NuevosMorososBevel.Height := NoNuevosMorososLabel.Height + NuevosMorosPaintBox.Height;
   end;
-  InfoPanel.Height := NuevosMorososBevel.Height + AlquiladasDevHoyBevel.Height + 16 + 8;
+  InfoPanel.Height := NuevosMorososBevel.Height + AlquiladasDevHoyBevel.Height + 16 + 8;}
 end;
 
 procedure TStartMenuFrame.qryNuevosMorososBeforeOpen(DataSet: TDataSet);
 begin
-  qryNuevosMorosos.Connection := Modulo.DBConnection;
+{  qryNuevosMorosos.Connection := Modulo.DBConnection;
   qryNuevosMorosos.SQL.Text := Format('SELECT DISTINCT ClienteId, Nombre FROM Alquiladas, Clientes WHERE ' +
-    'Devolucion = ''%s'' AND ClienteId = Carned ORDER BY ClienteId', [Date2SQLDate(Date - 1)]);
+    'Devolucion = ''%s'' AND ClienteId = Carned ORDER BY ClienteId', [Date2SQLDate(Date - 1)]);}
 end;
 
 procedure TStartMenuFrame.VerTodosMorosLabelMouseEnter(Sender: TObject);
 begin
-  VerTodosMorosLabel.Font.Style := VerTodosMorosLabel.Font.Style + [fsUnderline];
+//  VerTodosMorosLabel.Font.Style := VerTodosMorosLabel.Font.Style + [fsUnderline];
 end;
 
 procedure TStartMenuFrame.VerTodosMorosLabelMouseLeave(Sender: TObject);
 begin
-  VerTodosMorosLabel.Font.Style := VerTodosMorosLabel.Font.Style - [fsUnderline];
+//  VerTodosMorosLabel.Font.Style := VerTodosMorosLabel.Font.Style - [fsUnderline];
 end;
 
 procedure TStartMenuFrame.VerTodosMorosLabelClick(Sender: TObject);
@@ -259,15 +245,26 @@ end;
 
 procedure TStartMenuFrame.AlquiladasDevHoyGrdDblClick(Sender: TObject);
 begin
-   if Modulo.BuscarPelicula(qryAlquiladasDevHoyPeliculaId.Value) then
-     EditPelicula;
+{   if Modulo.BuscarPelicula(qryAlquiladasDevHoyPeliculaId.Value) then
+     EditPelicula;}
 end;
 
 procedure TStartMenuFrame.NuevosMorosoGrdDblClick(Sender: TObject);
 begin
-  if Modulo.tblClientes.Locate(Modulo.tblClientesCarned.FieldName,
+{  if Modulo.tblClientes.Locate(Modulo.tblClientesCarned.FieldName,
      qryNuevosMorososClienteId.Value, [loCaseInsensitive]) then
-       EditCliente;
+       EditCliente;}
+end;
+
+procedure TStartMenuFrame.BasePanelClick(Sender: TObject);
+begin
+  Panel1.Color := clWhite;
+end;
+
+destructor TStartMenuFrame.Destroy;
+begin
+  Reg.WriteBool(sSkipStartWindow, SkipStartWindowChk.Checked);
+  inherited Destroy;
 end;
 
 end.

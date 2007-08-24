@@ -394,7 +394,7 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Pel'#237'c&ulas'
       object Splitter2: TSplitter
         Left = 0
-        Top = 292
+        Top = 300
         Width = 784
         Height = 4
         Cursor = crVSplit
@@ -482,7 +482,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -508,10 +508,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -747,7 +747,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 69
-              Height = 22
+              Height = 13
               Caption = 'Buscar carnet:'
             end
             object BuscarMorosoEdt: TEdit
@@ -809,7 +809,7 @@ object VC2MainForm: TVC2MainForm
               Left = 85
               Top = 0
               Width = 69
-              Height = 22
+              Height = 13
               Caption = 'Buscar carnet:'
             end
             object BuscarDeudososEdt: TEdit
@@ -881,8 +881,8 @@ object VC2MainForm: TVC2MainForm
             object DeudasLbl: TLabel
               Left = 3
               Top = 3
-              Width = 770
-              Height = 22
+              Width = 5
+              Height = 13
               Align = alClient
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clWindowText
@@ -957,7 +957,7 @@ object VC2MainForm: TVC2MainForm
               Left = 253
               Top = 0
               Width = 12
-              Height = 22
+              Height = 13
               Caption = ' a '
             end
             object AlquiladasFecha2: TDateTimePicker
@@ -2312,11 +2312,6 @@ object VC2MainForm: TVC2MainForm
     object Ver1: TMenuItem
       Caption = 'Ver'
       SubMenuImages = Imagenes
-      object Menuinicio1: TMenuItem
-        Caption = 'Menu inicio'
-        ShortCut = 113
-        OnClick = Menuinicio1Click
-      end
       object Clientes1: TMenuItem
         Action = VerClientesCmd
       end

@@ -20,7 +20,7 @@ unit UYaVistas;
 
 { Muestra las peliculas vistas por el cliente o los clientes que han visto la pelicula }
 
-{ $Id: UYaVistas.pas,v 1.1 2007/06/20 23:05:34 ranametal Exp $ }
+{ $Id: UYaVistas.pas,v 1.3 2007/07/10 19:07:11 ranametal Exp $ }
 
 interface
 
@@ -144,7 +144,7 @@ begin
       DBGrid.Columns[1].Visible := False;
       DBGrid.PopupMenu := PeliculasPopup;
       StaticText.Caption := SPeliVistasEn;
-      BuscarLbl.Caption := BuscarLbl.Caption + DBGrid.Columns[2].Title.Caption;
+      BuscarLbl.Caption := BuscarLbl.Caption + DBGrid.Columns[2].Title.Caption + ' ';
       ComboBox.ItemIndex := Reg.ReadInteger(SVistFiltCli, feAll);
       ComboBoxChange(nil);
     end;
@@ -159,7 +159,7 @@ begin
       DBGrid.Columns[3].Visible := False;
       DBGrid.PopupMenu := ClientesPopup;
       StaticText.Caption := SClientesVistasEn;
-      BuscarLbl.Caption := BuscarLbl.Caption + DBGrid.Columns[0].Title.Caption;
+      BuscarLbl.Caption := BuscarLbl.Caption + DBGrid.Columns[0].Title.Caption + ' ';
       ComboBox.ItemIndex := Reg.ReadInteger(SVistFiltPel, feAll);
       ComboBoxChange(nil);
     end;

@@ -5,6 +5,10 @@ interface
 const
   { SQL Queries }
 
+  sSQLSelectFactNum = 'SELECT Value FROM Settings WHERE ValName = ''FactCount''';
+  sSQLUpdateFactNum = 'UPDATE Settings SET Value = ''%d'' WHERE ValName = ''FactCount''';
+  sSQLInsertFactNum = 'INSERT INTO Settings VALUES(''FactCount'', ''1'')'; 
+
   sTruncateTable = 'TRUNCATE TABLE  %s';
   
   sSQLUpdateAlquiladasDevolucion = 'UPDATE Alquiladas SET Devolucion = ''%s'' WHERE Id = ''%s''';
@@ -61,7 +65,7 @@ const
   sSQLTotalIngresosAll = 'SELECT SUM(Ingreso) as Total FROM Conta';
   sSQLTotalIngresByCliente = 'SELECT SUM(Ingreso) as Total FROM Conta WHERE (CarnedCliente = "%s")';
   
-  sSQLTotalIngresByDateCliente = 'SELECT SUM(%s) as Total FROM Conta WHERE ' +
+  sSQLTotalIngresByDateCliente = 'SELECT SUM(Ingreso) as Total FROM Conta WHERE ' +
     '(Fecha BETWEEN "%s" AND "%s") AND (CarnedCliente = "%s")';
 
   SSQLPelisConMulta = 'SELECT Id, PeliculaId, Precio, MultaCancelada, ' +

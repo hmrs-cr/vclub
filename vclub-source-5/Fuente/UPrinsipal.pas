@@ -253,7 +253,6 @@ type
     YaVistasCommand: TAction;
     AlqFiltByCodChk: TCheckBox;
     AlqFiltByCodEdt: TEdit;
-    Menuinicio1: TMenuItem;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure BuscarRegistro(Sender: TObject);
@@ -377,7 +376,6 @@ type
       Shift: TShiftState);
     procedure Archivo1Click(Sender: TObject);
     procedure PeliculasGrdCellClick(Column: TColumn);
-    procedure Menuinicio1Click(Sender: TObject);
   private
     PV, ShowObjDesc: Boolean;
     ClientesVistaActual, PeliculasVistaActual: TVista;
@@ -1002,14 +1000,9 @@ begin
 
   PeliculasGrd.Columns[0].Width := CheckWidth + 4;
 
-  if Reg.ReadBool('Opciones|UseStartScreen', False) then
-  begin
+  if Reg.ReadBool('Opciones|UseStartScreen', True) and
+    (not Reg.ReadBool(sSkipStartWindow, False))  then
     ShowHideStartMenu(True);
-  end else
-  begin
-    Menuinicio1.Visible := False;
-    Menuinicio1.Enabled := False;
-  end;
 
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
 end;
@@ -1692,7 +1685,8 @@ procedure TVC2MainForm.OpenQryIngresos(Sender: TObject);
       BeforeOpen := Modulo.DataSetBeforeOpen;
 
       if ContaFiltByClientChk.Checked and ContaFiltByDateChk.Checked then
-        SQL.Text := Format(sSQLTotalIngresByDateCliente, [Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
+        SQL.Text := Format(sSQLTotalIngresByDateCliente, [Date2SQLDate(ContaFecha1.Date),
+           Date2SQLDate(ContaFecha2.Date), CarnedClienteEdt.Text])
       else if ContaFiltByDateChk.Checked then
         SQL.Text := Format(SSQLTotalIngresosDate, [Date2SQLDate(ContaFecha1.Date), Date2SQLDate(ContaFecha2.Date)])
       else if ContaFiltByClientChk.Checked and (CarnedClienteEdt.Text <> '') then
@@ -3365,11 +3359,6 @@ begin
     PostMessage(Handle, HM_FREE_STARTMENU, 0, 0);
   end;
   ApplicationHint;
-end;
-
-procedure TVC2MainForm.Menuinicio1Click(Sender: TObject);
-begin
-  ShowHideStartMenu(FStartMenuFrame = nil);
 end;
 
 procedure TVC2MainForm.HMFreeStartMenu(var Msg: TMessage);

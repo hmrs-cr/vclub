@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.14 2007/08/02 01:40:44 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.15 2007/08/03 20:22:00 ranametal Exp $ }
 
 
 interface
@@ -29,7 +29,7 @@ uses
 
 type
   TVCTables = (vctAlquiladas, vctAutoriza, vctClientes, vctConta, vctDeudas,
-               vctFormatos, vctPeliculas, vctVistas);
+               vctFormatos, vctPeliculas, vctVistas, vctSettings);
   TVCTriggers = (vctOnUpdateClienteId, vctOnUpdatePeliculaId);
 
   TVClubSQLDataDefinitionScript = class(TObject)
@@ -102,7 +102,7 @@ const
 
 
   VClubTableNames: array[TVCTables] of string = ('Alquiladas', 'Autoriza',
-    'Clientes', 'Conta', 'Deudas', 'Formatos', 'Peliculas', 'Vistas');
+    'Clientes', 'Conta', 'Deudas', 'Formatos', 'Peliculas', 'Vistas', 'Settings');
 
 
 implementation
