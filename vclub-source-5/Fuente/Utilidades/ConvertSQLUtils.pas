@@ -20,7 +20,7 @@ unit ConvertSQLUtils;
 
 { Utilidades para convertir de datos a texto compatible con MySQL }
 
-{ $Id: ConvertSQLUtils.pas,v 1.2 2007/08/04 00:41:18 ranametal Exp $ }
+{ $Id: ConvertSQLUtils.pas,v 1.4 2007/08/07 21:58:40 ranametal Exp $ }
 
 interface
 uses
@@ -53,8 +53,19 @@ function Date2SQLDate(const Date: TDateTime): string;
 function Time2SQLTime(const Date: TDateTime): string;
 function DateTime2SQLDateTime(const Date: TDateTime): string;
 procedure TrimLastColDelim(var S: string);
-function GetColNamesList(DataSet: TDataSet): string;
+function GetColNamesList(DataSet: TDataSet;
+  UseNotInRemovedFields: Boolean = False): string;
+function NotInRemovedFields(Field: TField): Boolean;
 implementation
+
+function NotInRemovedFields(Field: TField): Boolean;
+begin
+  Result := True;
+  if (Field.DataType = ftBoolean) and
+    (SameText(Field.FieldName, 'Selected') or
+     SameText(Field.FieldName, 'MultaSelected'))then
+       Result := False;
+end;
 
 function Date2SQLDate(const Date: TDateTime): string;
 begin
@@ -139,18 +150,40 @@ begin
     SetLength(S, Length(S) - Length(ColDelim));
 end;
 
-function GetColNamesList(DataSet: TDataSet): string;
+function GetColNamesList(DataSet: TDataSet;
+  UseNotInRemovedFields: Boolean = False): string;
 var
   C: Integer;
+  Field: TField;
+
+  procedure AddColdelim;
+  begin
+      if C < DataSet.FieldCount - 1 then
+        Result := Result + ColDelim;
+  end;
+
 begin
   Result := '';
   for C := 0 to DataSet.FieldCount - 1 do
-    if DataSet.Fields[C].FieldKind = fkData then
+  begin
+    Field := DataSet.Fields[C];
+    if Field.FieldKind = fkData then
     begin
-      Result := Result + DataSet.Fields[C].FieldName;
-      if C < DataSet.FieldCount - 1 then
-        Result := Result + ColDelim;
+      if UseNotInRemovedFields then
+      begin
+        if NotInRemovedFields(Field) then
+        begin
+          Result := Result +  Field.FieldName;
+          AddColdelim;
+        end;
+      end else
+      begin
+        Result := Result +  Field.FieldName;
+        AddColdelim;
+      end;
+
     end;
+  end;
   TrimLastColDelim(Result);
 end;
 

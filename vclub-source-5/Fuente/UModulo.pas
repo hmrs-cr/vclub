@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.37 2007/08/04 00:41:16 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.39 2007/08/07 21:58:40 ranametal Exp $ }
 
 interface
 
@@ -76,12 +76,10 @@ type
     qryAlquiladasPeliculas: TZQuery;
     dsAlquiladasPeliculas: TDataSource;
     dsAlquiladasClientes: TDataSource;
-    qryAlquiladasClientesId: TStringField;
     qryAlquiladasClientesClienteId: TStringField;
     qryAlquiladasClientesPeliculaId: TStringField;
     qryAlquiladasClientesDevolucion: TDateField;
     qryAlquiladasClientesPrecio: TFloatField;
-    qryAlquiladasPeliculasId: TStringField;
     qryAlquiladasPeliculasClienteId: TStringField;
     qryAlquiladasPeliculasPeliculaId: TStringField;
     qryAlquiladasPeliculasDevolucion: TDateField;
@@ -135,6 +133,8 @@ type
     qryDeudososTotal: TFloatField;
     tblClientesFechaIng: TDateTimeField;
     tblPeliculasFechaIng: TDateTimeField;
+    qryAlquiladasClientesId: TIntegerField;
+    qryAlquiladasPeliculasId: TIntegerField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -145,8 +145,6 @@ type
     procedure tblPeliculasPostError(DataSet: TDataSet; E: EDatabaseError;
       var Action: TDataAction);
     procedure tblClientesPostError(DataSet: TDataSet; E: EDatabaseError;
-      var Action: TDataAction);
-    procedure qryAlquiladasClientesPostError(DataSet: TDataSet; E: EDatabaseError;
       var Action: TDataAction);
     procedure GuardarCambios(DataSet: TDataSet);
     procedure tblPeliculasAfterInsert(DataSet: TDataSet);
@@ -273,9 +271,9 @@ type
     procedure UpdateAutoBackupProgressForm;
     procedure EndAutoBackupProgressForm;
 
-    procedure SetAlquiladasSelected(const AlquiladaId: string;
+    procedure SetAlquiladasSelected(const AlquiladaId: Integer;
       const NewVal: Boolean);
-    function GetAlquiladasSelected(const AlquiladaId: string): Boolean;
+    function GetAlquiladasSelected(const AlquiladaId: Integer): Boolean;
     function GetAlquiladasSelectedCount: Integer;
     function GetAlquiladasSelectedTitles: string;
 
@@ -763,7 +761,7 @@ begin
   Result := FormatDateTime(sFormatDateTime, Now) + ' - ' + IntToHex(GetTickCount, 4);
 end;
 
-function GetAlquiladaId: string;
+{function GetAlquiladaId: string;
 // Calcula un hash MD5 para que sirba de Id para las peliculas alquiladas.
 begin
   Result := MD5OfString(GetUniqueDateString);
@@ -778,7 +776,7 @@ var
 begin
   Str := GetUniqueDateString;
   Result := GetCRC32(PChar(Str)^, Length(Str));
-end;
+end;}
 
 procedure TModulo.AgregarPeliculaACliente(Const Devolucion: TDateTime);
 begin
@@ -795,7 +793,6 @@ begin
       qryAlquiladasClientesPagada.Value := False;
       qryAlquiladasClientesCortesia.Value := False;
       qryAlquiladasClientesMultaCancelada.Value := False;
-      qryAlquiladasClientesId.Value := GetAlquiladaId;
       PostRec(qryAlquiladasClientes);
       UpdatePeliculasDisponibleCount(-1);
       qryAlquiladas.Close;
@@ -972,17 +969,6 @@ begin
     AtencionDlg(Format(SYaCliente, [tblClientesCarned.Value]));
     VC2MainForm.ResetFocusCtrl(nil, nbInsert);
     SysUtils.Abort;
-  end;
-end;
-
-procedure TModulo.qryAlquiladasClientesPostError(DataSet: TDataSet;
-  E: EDatabaseError; var Action: TDataAction);
-begin
-  if IsKeyViolException(E) then
-  begin
-    EditRec(qryAlquiladasClientes);
-    qryAlquiladasClientesId.Value := GetAlquiladaId;
-    Action := daRetry;
   end;
 end;
 
@@ -1594,17 +1580,14 @@ begin
   try
     Connection := Modulo.DBConnection;
     BeforeOpen := DataSetBeforeOpen;
-    repeat
-      Close;
-      Result := GetUniqueId32;
-      SQL.Text := Format(sSQLSelectIdFromConta, [Result]);
-      Open;
-    until RecordCount = 0;
-
-    Close;
-    SQL.Text := Format(sSQLInsertConta, [Result, Date2SQLDate(SysUtils.Date),
+    SQL.Text := Format(sSQLInsertConta, [Date2SQLDate(SysUtils.Date),
     Time2SQLTime(SysUtils.Time), ClienteId, MyFloat2Str(Monto), Consepto]);
     ExecSQL;
+
+    Close;
+    SQL.Text := sSQLSelectLastId;
+    Open;
+    Result := FieldByName('LastId').AsInteger;
   finally
     Free;
   end;
@@ -1619,17 +1602,15 @@ begin
   try
     Connection := Modulo.DBConnection;
     BeforeOpen := DataSetBeforeOpen;
-    repeat
-      Close;
-      Result := GetUniqueId32;
-      SQL.Text := Format(sSQLSelectIdFromDeudas, [Result]);
-      Open;
-    until RecordCount = 0;
 
-    Close;
-    SQL.Text := Format(sSQLInsertDeudas, [Result, Date2SQLDate(SysUtils.Date),
+    SQL.Text := Format(sSQLInsertDeudas, [Date2SQLDate(SysUtils.Date),
     Time2SQLTime(SysUtils.Time), ClienteId, MyFloat2Str(Monto), Consepto]);
     ExecSQL;
+
+    Close;
+    SQL.Text := sSQLSelectLastId;
+    Open;
+    Result := FieldByName('LastId').AsInteger;
   finally
     Free;
   end;
@@ -1864,7 +1845,8 @@ procedure TModulo.qryAutorizaCalcFields(DataSet: TDataSet);
   function GetRecordHash: string;
   begin
     Result := qryAutorizaNombre.Value + qryAutorizaCedula.Value + qryAutorizaRelacion.Value;
-    Result := IntToHex(GetCRC32(PChar(Result)^, Length(Result)), 4);
+    { TODO: Arreglar esot, Auroeiza ahora tiene campo Id}
+    //Result := IntToHex(GetCRC32(PChar(Result)^, Length(Result)), 4);
   end;
 
 begin
@@ -2002,15 +1984,15 @@ begin
   FAutoBackupProgressForm.UpdateProgress;
 end;
 
-function TModulo.GetAlquiladasSelected(const AlquiladaId: string): Boolean;
+function TModulo.GetAlquiladasSelected(const AlquiladaId: Integer): Boolean;
 begin
-  Result := GetSelectedList(FAlquiladasSelectedList, AlquiladaId);
+  Result := GetSelectedList(FAlquiladasSelectedList, IntToStr(AlquiladaId));
 end;
 
-procedure TModulo.SetAlquiladasSelected(const AlquiladaId: string;
+procedure TModulo.SetAlquiladasSelected(const AlquiladaId: Integer;
   const NewVal: Boolean);
 begin
-  SetSelectedList(FAlquiladasSelectedList, AlquiladaId, NewVal);
+  SetSelectedList(FAlquiladasSelectedList, IntToStr(AlquiladaId), NewVal);
 end;
 
 function TModulo.GetAlquiladasSelectedCount: Integer;

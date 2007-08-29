@@ -291,7 +291,6 @@ object Modulo: TModulo
     AfterPost = qryAlquiladasClientesAfterPost
     BeforeDelete = qryAlquiladasClientesBeforeDelete
     AfterDelete = qryAlquiladasClientesAfterDelete
-    OnPostError = qryAlquiladasClientesPostError
     SQL.Strings = (
       'SELECT * FROM Alquiladas WHERE ClienteId = :Carned'
       'ORDER BY Fecha DESC')
@@ -311,10 +310,8 @@ object Modulo: TModulo
         Name = 'Carned'
         ParamType = ptUnknown
       end>
-    object qryAlquiladasClientesId: TStringField
+    object qryAlquiladasClientesId: TIntegerField
       FieldName = 'Id'
-      Origin = '"Alquiladas".Id'
-      Size = 32
     end
     object qryAlquiladasClientesClienteId: TStringField
       FieldName = 'ClienteId'
@@ -411,10 +408,8 @@ object Modulo: TModulo
       Size = 64
       Lookup = True
     end
-    object qryAlquiladasPeliculasId: TStringField
+    object qryAlquiladasPeliculasId: TIntegerField
       FieldName = 'Id'
-      Origin = '"Alquiladas".Id'
-      Size = 32
     end
     object qryAlquiladasPeliculasClienteId: TStringField
       FieldName = 'ClienteId'
@@ -590,9 +585,10 @@ object Modulo: TModulo
     HostName = 'localhost'
     Database = 'hmvclub'
     User = 'root'
-    Password = 'rana'
+    Password = 'sue'
     Properties.Strings = (
       'timeout=-1')
+    Connected = True
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
     Left = 368

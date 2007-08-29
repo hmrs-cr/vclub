@@ -5,8 +5,10 @@ interface
 const
   { SQL Queries }
 
-  sSQLSelectFactNum = 'SELECT Value FROM Settings WHERE ValName = ''FactCount''';
-  sSQLUpdateFactNum = 'UPDATE Settings SET Value = ''%d'' WHERE ValName = ''FactCount''';
+  sSQLSelectLastId = 'SELECT LAST_INSERT_ID() as LastId';
+
+  sSQLSelectFactNum = 'SELECT OptValue FROM Settings WHERE OptName = ''FactCount''';
+  sSQLUpdateFactNum = 'UPDATE Settings SET OptValue = ''%d'' WHERE OptName = ''FactCount''';
   sSQLInsertFactNum = 'INSERT INTO Settings VALUES(''FactCount'', ''1'')'; 
 
   sTruncateTable = 'TRUNCATE TABLE  %s';
@@ -54,11 +56,10 @@ const
   sSQLIngresByDateCliente = 'SELECT * FROM Conta WHERE ' +
     '(Fecha BETWEEN ''%s'' AND ''%s'') AND (CarnedCliente LIKE ''%s'') ORDER BY Fecha DESC, Hora DESC';
 
-  sSQLSelectIdFromConta = 'SELECT Id FROM Conta WHERE Id = %d';
-  sSQLInsertConta = 'INSERT INTO Conta VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
+  sSQLInsertConta = 'INSERT INTO Conta VALUES(NULL, ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
 
   sSQLSelectIdFromDeudas = 'SELECT Id FROM Deudas WHERE Id = %d';
-  sSQLInsertDeudas = 'INSERT INTO Deudas VALUES(''%d'', ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
+  sSQLInsertDeudas = 'INSERT INTO Deudas VALUES(NULL, ''%s'', ''%s'', ''%s'', ''%s'', ''%s'')';
 
 
   SSQLTotalIngresosDate = 'SELECT SUM(Ingreso) as Total FROM Conta WHERE (Fecha BETWEEN "%s" AND "%s")';

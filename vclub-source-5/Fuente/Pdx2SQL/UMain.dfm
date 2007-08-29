@@ -3,7 +3,7 @@ object MainFrom: TMainFrom
   Top = 138
   BorderIcons = [biSystemMenu, biMinimize]
   BorderStyle = bsSingle
-  Caption = 'HM VClub 5 - Paradox a SQL'
+  Caption = 'HM VClub 5 - BDE a SQL'
   ClientHeight = 360
   ClientWidth = 444
   Color = clBtnFace

@@ -21,7 +21,7 @@ unit PdxDataToSQLData;
 { Define un objeto que convierte datos de una base de datos de HM VClub BDE a una
   base de datos de HM VClub MySQL }
 
-{ $Id: PdxDataToSQLData.pas,v 1.1 2007/08/04 00:46:03 ranametal Exp $ }
+{ $Id: PdxDataToSQLData.pas,v 1.2 2007/08/07 21:58:37 ranametal Exp $ }
 
 interface
 uses
@@ -60,6 +60,8 @@ const
   
 
 implementation
+uses
+  IniFiles;
 
 { TPdx2SQLConverter }
 
@@ -89,12 +91,31 @@ end;
 procedure TPdx2SQLConverter.ExportDatabase(const DestDir: string);
 var
   C: Integer;
+  S: string;
 begin
   for C := 0 to FPdxTableList.Count - 1 do
   begin
     if Assigned(FOnExportTable) then
       FOnExportTable(Self, FPdxTableList[C], C, FPdxTableList.Count);
     ExportTable(FPdxTableList[C], DestDir);
+  end;
+
+  // Se Exporta el contador de factura
+  with TIniFile.Create(IncludeTrailingPathDelimiter(FPdxDatabase.Directory) +
+     'settings.conf') do
+  try
+    with TFileStream.Create(IncludeTrailingPathDelimiter(DestDir) +
+      'Settings' + sVCLubSQLExt, fmCreate) do
+    try
+      C := ReadInteger('FactSetttings', 'FactConta', 0);
+      S := Format(sInsertInto, ['Settings', 'OptName, OptValue',
+        '''FactCount'', ''' + IntToStr(C) + '''' ]);
+      Write(PChar(S)^, Length(S));
+    finally
+      Free;
+    end;
+  finally
+    Free;
   end;
 end;
 
@@ -116,15 +137,6 @@ procedure TPdx2SQLConverter.ExportTable(const TableName, DestDir: string);
       Result := 'Actor'
     else if SameText(PdxField, 'Año') then
       Result := 'Ano';
-  end;
-
-  function NotInRemovedFields(Field: TField): Boolean;
-  begin
-    Result := True;
-    if (Field.DataType = ftBoolean) and
-      (SameText(Field.FieldName, 'Selected') or
-       SameText(Field.FieldName, 'MultaSelected'))then
-         Result := False;
   end;
 
 var
@@ -152,8 +164,8 @@ begin
     ChangeFileExt(TableName, sVCLubSQLExt), fmCreate);
   try
     WriteToFile(GetHeader);
-    
-    ColumnNames := GetColNamesList(FPdxTable);
+
+    ColumnNames := GetColNamesList(FPdxTable, True);
 
     WriteToFile(sSQLBeginTransaction + sLineBreak);
     FPdxTable.First;
@@ -165,7 +177,13 @@ begin
         PdxField := FPdxTable.Fields[C];
         if (PdxField.FieldKind = fkData) and NotInRemovedFields(PdxField) then
         begin
-          ColumnValues := ColumnValues + GetFiledValueAsSQL(PdxField);
+          if SameText(ExtractFileName(FPdxTable.TableName), 'Alquiladas') and
+              SameText(PdxField.FieldName, 'Id') then
+            // Alquildas.Id es ahora un campo entero autoincrementado,
+            // ya no se usa el hash MD5 como Id de la tabla Alquiladas  
+            ColumnValues := ColumnValues + 'NULL'
+          else
+            ColumnValues := ColumnValues + GetFiledValueAsSQL(PdxField);
           if C <> FPdxTable.FieldCount - 1 then
             ColumnValues := ColumnValues + ColDelim;
         end;

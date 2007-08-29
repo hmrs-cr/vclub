@@ -283,9 +283,9 @@ object StartMenuFrame: TStartMenuFrame
       object Label1: TLabel
         Left = 16
         Top = 0
-        Width = 233
+        Width = 231
         Height = 45
-        Caption = 'Bienbenido'
+        Caption = 'Bienvenido'
         Font.Charset = ANSI_CHARSET
         Font.Color = clWindowText
         Font.Height = -37

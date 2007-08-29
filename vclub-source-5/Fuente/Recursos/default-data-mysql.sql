@@ -105,7 +105,7 @@ PRIMARY KEY (Formato)
  */
 -- TABLE Alquiladas BEGIN
 CREATE TABLE  IF NOT EXISTS Alquiladas (
-Id              VARCHAR(32) NOT NULL,  /* <-- Cambiar a numero entero autoincrementado */
+Id              INTEGER NOT NULL auto_increment, 
 ClienteId       VARCHAR(16) NOT NULL,
 PeliculaId      VARCHAR(16) NOT NULL,
 Fecha           TIMESTAMP DEFAULT NOW(),

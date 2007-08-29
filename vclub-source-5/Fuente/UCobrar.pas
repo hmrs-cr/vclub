@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.11 2007/08/03 20:22:00 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.13 2007/08/24 19:37:05 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -278,7 +278,7 @@ begin
     Open;
     FactCountExists := RecordCount > 0;
     if FactCountExists then
-      Result := FieldByName('Value').AsInteger
+      Result := FieldByName('OptName').AsInteger
     else
       Result := 1;
 

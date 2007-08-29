@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.14 2007/08/03 20:22:01 ranametal Exp $ }
+{ $Id: HMUtils.pas,v 1.17 2007/08/24 19:37:05 ranametal Exp $ }
 
 interface
 
@@ -139,7 +139,7 @@ procedure SetAnyFileAttry(const FileName: string);
 procedure SetSysHidenFileAttry(const FileName: string);
 
 // Calcula un hash de 32 bits (una alternativa al hash MD5 de 64 bits)
-function GetCRC32(const Buf; BufSize: Cardinal): Longint;
+//function GetCRC32(const Buf; BufSize: Cardinal): Longint;
 function GetCurrentVersionInfo(const KeyName: string): string;
 
 function ForceForegroundWindow(WindowHandle: HWND): Boolean;
@@ -200,51 +200,6 @@ begin
   end;
 end;
 
-// Rutinas para cacular un hash de 32 bits
-// tomado de Inno Setup (c)2004 Jordan Russell
-// http://jrsoftware.org/
-var
-  CRC32TableInited: BOOL;
-  CRC32Table: array[Byte] of Longint;
-
-procedure InitCRC32Table;
-var
-  CRC: Longint;
-  I, N: Integer;
-begin
-  for I := 0 to 255 do begin
-    CRC := I;
-    for N := 0 to 7 do begin
-      if Odd(CRC) then
-        CRC := (CRC shr 1) xor Longint($EDB88320)
-      else
-        CRC := CRC shr 1;
-    end;
-    Crc32Table[I] := CRC;
-  end;
-end;
-
-function UpdateCRC32(CurCRC: Longint; const Buf; BufSize: Cardinal): Longint;
-var
-  P: ^Byte;
-begin
-  if not CRC32TableInited then begin
-    InitCRC32Table;
-    InterlockedExchange(Integer(CRC32TableInited), Ord(True));
-  end;
-  P := @Buf;
-  while BufSize <> 0 do begin
-    CurCRC := CRC32Table[Lo(CurCRC) xor P^] xor (CurCRC shr 8);
-    Dec(BufSize);
-    Inc(P);
-  end;
-  Result := CurCRC;
-end;
-
-function GetCRC32(const Buf; BufSize: Cardinal): Longint;
-begin
-  Result := UpdateCRC32(Longint($FFFFFFFF), Buf, BufSize) xor Longint($FFFFFFFF);
-end;
 
 {$WARNINGS OFF}
 procedure SetSysHidenFileAttry(const FileName: string);
