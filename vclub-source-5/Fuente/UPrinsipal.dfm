@@ -1,8 +1,8 @@
 object VC2MainForm: TVC2MainForm
-  Left = 131
-  Top = 53
-  Width = 800
-  Height = 556
+  Left = 136
+  Top = 58
+  Width = 790
+  Height = 538
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -12,7 +12,7 @@ object VC2MainForm: TVC2MainForm
   KeyPreview = True
   Menu = MainMenu
   OldCreateOrder = False
-  Position = poScreenCenter
+  Position = poDefault
   Scaled = False
   ShowHint = True
   OnActivate = FormActivate
@@ -23,10 +23,10 @@ object VC2MainForm: TVC2MainForm
   OnShow = FormShow
   PixelsPerInch = 96
   TextHeight = 13
-  object Bevel2: TBevel
+  object TopBevel: TBevel
     Left = 0
     Top = 0
-    Width = 792
+    Width = 782
     Height = 5
     Align = alTop
     Shape = bsTopLine
@@ -34,8 +34,8 @@ object VC2MainForm: TVC2MainForm
   object PagControl: TPageControl
     Left = 0
     Top = 5
-    Width = 792
-    Height = 478
+    Width = 782
+    Height = 468
     ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
@@ -55,8 +55,8 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 292
-        Width = 784
+        Top = 282
+        Width = 774
         Height = 4
         Cursor = crVSplit
         Align = alBottom
@@ -67,7 +67,7 @@ object VC2MainForm: TVC2MainForm
       object ClientesHerrBar: TToolBar
         Left = 0
         Top = 0
-        Width = 784
+        Width = 774
         Height = 28
         AutoSize = True
         BorderWidth = 1
@@ -191,8 +191,8 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 296
-        Width = 784
+        Top = 286
+        Width = 774
         Height = 150
         Align = alBottom
         BevelInner = bvLowered
@@ -202,7 +202,7 @@ object VC2MainForm: TVC2MainForm
         object PeliculasGrd: THMDBGrid
           Left = 1
           Top = 20
-          Width = 782
+          Width = 772
           Height = 129
           Hint = 
             'La pel'#237'culas en esta lista se encuentran alquildas por este clie' +
@@ -266,7 +266,7 @@ object VC2MainForm: TVC2MainForm
         object Panel4: TPanel
           Left = 1
           Top = 1
-          Width = 782
+          Width = 772
           Height = 19
           Align = alTop
           BevelOuter = bvNone
@@ -394,8 +394,8 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Pel'#237'c&ulas'
       object Splitter2: TSplitter
         Left = 0
-        Top = 300
-        Width = 784
+        Top = 282
+        Width = 774
         Height = 4
         Cursor = crVSplit
         Align = alBottom
@@ -406,7 +406,7 @@ object VC2MainForm: TVC2MainForm
       object PeliculasHerrBar: TToolBar
         Left = 0
         Top = 0
-        Width = 784
+        Width = 774
         Height = 28
         AutoSize = True
         BorderWidth = 1
@@ -482,7 +482,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -508,10 +508,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 22
+          Height = 21
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 0
+          ItemHeight = 13
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -529,8 +529,8 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 296
-        Width = 784
+        Top = 286
+        Width = 774
         Height = 150
         Align = alBottom
         BevelOuter = bvLowered
@@ -539,7 +539,7 @@ object VC2MainForm: TVC2MainForm
         object ClientesGrd: THMDBGrid
           Left = 1
           Top = 20
-          Width = 782
+          Width = 772
           Height = 129
           Hint = 'Los clientes nombrados en esta lista tiene copias esta pel'#237'cula'
           Align = alClient
@@ -587,7 +587,7 @@ object VC2MainForm: TVC2MainForm
         object Panel2: TPanel
           Left = 1
           Top = 1
-          Width = 782
+          Width = 772
           Height = 19
           Align = alTop
           BevelOuter = bvNone
@@ -639,8 +639,8 @@ object VC2MainForm: TVC2MainForm
       object InfoPagCtrl: TPageControl
         Left = 0
         Top = 0
-        Width = 784
-        Height = 446
+        Width = 774
+        Height = 436
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -1283,8 +1283,8 @@ object VC2MainForm: TVC2MainForm
   end
   object EstadoBar: TStatusBar
     Left = 0
-    Top = 483
-    Width = 792
+    Top = 473
+    Width = 782
     Height = 19
     Hint = 
       'Barra de estado|Muestra una breve descripci'#243'n del control sobre ' +
@@ -2268,6 +2268,10 @@ object VC2MainForm: TVC2MainForm
     end
     object ActualizarInfoDataSetCmd: TAction
       OnExecute = ActualizarInfoDataSetCmdExecute
+    end
+    object Go2StartMenuCmd: TAction
+      ShortCut = 16420
+      OnExecute = Go2StartMenuCmdExecute
     end
   end
   object MainMenu: TMainMenu

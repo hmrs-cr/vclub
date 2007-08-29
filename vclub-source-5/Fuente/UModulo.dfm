@@ -1,10 +1,10 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 104
-  Top = 36
-  Height = 681
-  Width = 904
+  Left = 109
+  Top = 41
+  Height = 664
+  Width = 894
   object tblClientes: TZTable
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
@@ -588,7 +588,6 @@ object Modulo: TModulo
     Password = 'sue'
     Properties.Strings = (
       'timeout=-1')
-    Connected = True
     BeforeConnect = DBConnectionBeforeConnect
     AfterConnect = DBConnectionAfterConnect
     Left = 368

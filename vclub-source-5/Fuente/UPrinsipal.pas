@@ -132,7 +132,7 @@ type
     Barradeestado1: TMenuItem;
     N1: TMenuItem;
     N8: TMenuItem;
-    Bevel2: TBevel;
+    TopBevel: TBevel;
     VerClientesCmd: TAction;
     VerPeliculasCmd: TAction;
     VerInfoCmd: TAction;
@@ -253,6 +253,7 @@ type
     YaVistasCommand: TAction;
     AlqFiltByCodChk: TCheckBox;
     AlqFiltByCodEdt: TEdit;
+    Go2StartMenuCmd: TAction;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure BuscarRegistro(Sender: TObject);
@@ -376,6 +377,7 @@ type
       Shift: TShiftState);
     procedure Archivo1Click(Sender: TObject);
     procedure PeliculasGrdCellClick(Column: TColumn);
+    procedure Go2StartMenuCmdExecute(Sender: TObject);
   private
     PV, ShowObjDesc: Boolean;
     ClientesVistaActual, PeliculasVistaActual: TVista;
@@ -718,7 +720,7 @@ Begin
   Try
     For C := 0 to PagControl.PageCount - 1 do
      PagControl.Pages[C].TabVisible := Valor;
-    Bevel2.Visible := Valor;
+    TopBevel.Visible := Valor;
   Finally
     PagControl.ActivePage := SaveTab;
   end;
@@ -1002,7 +1004,12 @@ begin
 
   if Reg.ReadBool('Opciones|UseStartScreen', True) and
     (not Reg.ReadBool(sSkipStartWindow, False))  then
+  begin
     ShowHideStartMenu(True);
+    // Se lee de nuevo el WindowState para que funcione correctamente cuando
+    // se usa el menu de inicio
+    WindowState := TWindowState(Reg.ReadInteger(SWinState, Ord(WindowState)));
+  end;
 
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
 end;
@@ -3354,6 +3361,8 @@ begin
       FStartMenuFrame.Init;
     end else
       FStartMenuFrame.BringToFront;
+    TopBevel.Visible := False;
+    Menu := nil;  
   end else
   begin
     PostMessage(Handle, HM_FREE_STARTMENU, 0, 0);
@@ -3363,7 +3372,14 @@ end;
 
 procedure TVC2MainForm.HMFreeStartMenu(var Msg: TMessage);
 begin
+  Menu := MainMenu;
+  TopBevel.Visible := True;
   FreeAndNil(FStartMenuFrame);
+end;
+
+procedure TVC2MainForm.Go2StartMenuCmdExecute(Sender: TObject);
+begin
+  ShowHideStartMenu(True);
 end;
 
 initialization

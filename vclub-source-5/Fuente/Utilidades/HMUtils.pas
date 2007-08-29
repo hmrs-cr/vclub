@@ -146,6 +146,9 @@ function ForceForegroundWindow(WindowHandle: HWND): Boolean;
 procedure ErrorFatal(const ErrMsj: string = '');
 
 procedure LogAction(const S: string);
+
+procedure DrawGradient(Canvas: TCanvas; const ARect: TRect;
+  const StartColor, EndColor: TColor);
 implementation
 uses
   UPrinsipal, UModulo, Consts, SysConst, HMConsts, ActiveX,
@@ -159,9 +162,42 @@ const
   sLastTickCount = 'LastTickCount';
   sDisableDateChecking = 'DisableDateChecking';
 
-const
-  MilliSecRangeDiff = 5 * 60 * 1000 { 5 minitos };
 
+procedure DrawGradient(Canvas: TCanvas; const ARect: TRect;
+  const StartColor, EndColor: TColor);
+// De nuevo codigo tomado de InnoSetup (c) Jordan Russel http://jrsoftware.org/
+// esta vez es el codigo para generar gradientes.
+
+  function BlendRGB(const Color1, Color2: TColor; const Blend: Integer): TColor;
+  { Blends Color1 and Color2. Blend must be between 0 and 63; 0 = all Color1,
+    63 = all Color2. }
+  type
+    TColorBytes = array[0..3] of Byte;
+  var
+    I: Integer;
+  begin
+    Result := 0;
+    for I := 0 to 2 do
+      TColorBytes(Result)[I] := Integer(TColorBytes(Color1)[I] +
+        ((TColorBytes(Color2)[I] - TColorBytes(Color1)[I]) * Blend) div 63);
+  end;
+
+var
+  C1, C2: TColor;
+  CS: TPoint;
+  Z: Integer;
+begin
+  C1 := ColorToRGB(StartColor);
+  C2 := ColorToRGB(EndColor);
+  CS := ARect.BottomRight;
+  with Canvas do
+  begin
+    for Z := 0 to 63 do begin
+      Brush.Color := BlendRGB(C1, C2, Z);
+      FillRect(Rect(MulDiv(CS.X, Z, 63), 0, MulDiv(CS.X, Z+1, 63), CS.Y));
+    end;
+  end;
+end;
 
 var
   ActionLogFileName: string;

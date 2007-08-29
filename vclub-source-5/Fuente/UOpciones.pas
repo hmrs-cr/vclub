@@ -20,7 +20,7 @@ unit UOpciones;
 
 { Manejo de las obsiones y configuracion del programa }
 
-{ $Id: UOpciones.pas,v 1.12 2007/07/31 01:42:24 ranametal Exp $ }
+{ $Id: UOpciones.pas,v 1.13 2007/08/02 01:40:44 ranametal Exp $ }
 
 interface
 
@@ -436,38 +436,8 @@ begin
 end;
 
 procedure TOpcionesFrm.PaintBoxPaint(Sender: TObject);
-// De nuevo codigo tomado de InnoSetup (c) Jordan Russel http://jrsoftware.org/
-// esta vez es el codigo para generar gradientes.
-
-  function BlendRGB(const Color1, Color2: TColor; const Blend: Integer): TColor;
-  { Blends Color1 and Color2. Blend must be between 0 and 63; 0 = all Color1,
-    63 = all Color2. }
-  type
-    TColorBytes = array[0..3] of Byte;
-  var
-    I: Integer;
-  begin
-    Result := 0;
-    for I := 0 to 2 do
-      TColorBytes(Result)[I] := Integer(TColorBytes(Color1)[I] +
-        ((TColorBytes(Color2)[I] - TColorBytes(Color1)[I]) * Blend) div 63);
-  end;
-
-var
-  C1, C2: TColor;
-  CS: TPoint;
-  Z: Integer;
 begin
-  C1 := ColorToRGB(clBlack);
-  C2 := ColorToRGB(Self.Color);
-  CS := PaintBox.ClientRect.BottomRight;
-  with PaintBox.Canvas do
-  begin
-    for Z := 0 to 63 do begin
-      Brush.Color := BlendRGB(C1, C2, Z);
-      FillRect(Rect(MulDiv(CS.X, Z, 63), 0, MulDiv(CS.X, Z+1, 63), CS.Y));
-    end;
-  end;
+  DrawGradient(PaintBox.Canvas, PaintBox.ClientRect, clBlack, Self.Color);
 end;
 
 procedure TOpcionesFrm.Button2Click(Sender: TObject);
