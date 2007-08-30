@@ -1,10 +1,10 @@
 object Modulo: TModulo
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 109
-  Top = 41
-  Height = 664
-  Width = 894
+  Left = 112
+  Top = 44
+  Height = 658
+  Width = 888
   object tblClientes: TZTable
     Connection = DBConnection
     BeforeOpen = DataSetBeforeOpen
@@ -499,7 +499,6 @@ object Modulo: TModulo
     AfterScroll = qryAutorizaAfterScroll
     OnCalcFields = qryAutorizaCalcFields
     AfterInsert = qryAutorizaShowGridEditor
-    AfterPost = qryAutorizaAfterPost
     BeforeDelete = qryAutorizaBeforeDelete
     OnPostError = qryAutorizaPostError
     OnNewRecord = qryAutorizaNewRecord
@@ -523,6 +522,9 @@ object Modulo: TModulo
         ParamType = ptUnknown
         Size = 17
       end>
+    object qryAutorizaId: TIntegerField
+      FieldName = 'Id'
+    end
     object qryAutorizaClienteId: TStringField
       FieldName = 'ClienteId'
       Origin = '"Autoriza".ClienteId'
@@ -531,19 +533,16 @@ object Modulo: TModulo
     object qryAutorizaNombre: TStringField
       FieldName = 'Nombre'
       Origin = '"Autoriza".Nombre'
-      OnChange = AutorizaFieldChange
       Size = 64
     end
     object qryAutorizaCedula: TStringField
       FieldName = 'Cedula'
       Origin = '"Autoriza".Cedula'
-      OnChange = AutorizaFieldChange
       Size = 32
     end
     object qryAutorizaRelacion: TStringField
       FieldName = 'Relacion'
       Origin = '"Autoriza".Relacion'
-      OnChange = AutorizaFieldChange
       Size = 32
     end
     object qryAutorizaFoto: TStringField
@@ -585,7 +584,7 @@ object Modulo: TModulo
     HostName = 'localhost'
     Database = 'hmvclub'
     User = 'root'
-    Password = 'sue'
+    Password = 'rana'
     Properties.Strings = (
       'timeout=-1')
     BeforeConnect = DBConnectionBeforeConnect

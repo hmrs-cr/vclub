@@ -68,7 +68,6 @@ type
     OpenPictureDialog: TOpenPictureDialog;
     procedure DrawGradiend(Sender: TObject);
     procedure FrameResize(Sender: TObject);
-    procedure BasePanelClick(Sender: TObject);
     procedure ToolButton1Click(Sender: TObject);
     procedure ToolButton2Click(Sender: TObject);
     procedure ToolButton3Click(Sender: TObject);
@@ -102,11 +101,8 @@ end;
 
 procedure TStartMenuFrame.Init;
 begin
-{  qryAlquiladasDevHoy.Open;
-  qryNuevosMorosos.Open;}
   TitLabel1.Caption := Application.Title;
   TitLabel1Shadow.Caption := Application.Title;
-//  TitLabel2.Caption := Application.Title;
 
   ClientesLbl.Caption := IntToStr(Modulo.GetRecordCount(Modulo.tblClientes.TableName));
   PeliculasLbl.Caption := IntToStr(Modulo.GetRecordCount(Modulo.tblPeliculas.TableName));
@@ -147,7 +143,7 @@ begin
     Now);
 
   LoadLogoImg;
-
+  
   FrameResize(nil);
 end;
 
@@ -160,11 +156,6 @@ begin
   EstadisticasPanel.Height := (InfoPanel.Top - EstadisticasPanel.Top) - 4;
   {if AlquiladasDevHoyGrd.Columns[3].Width <= 0 then
     AlquiladasDevHoyGrd.Columns[1].Width := AlquiladasDevHoyGrd.Width - 487;}
-end;
-
-procedure TStartMenuFrame.BasePanelClick(Sender: TObject);
-begin
-  Panel1.Color := clWhite;
 end;
 
 destructor TStartMenuFrame.Destroy;

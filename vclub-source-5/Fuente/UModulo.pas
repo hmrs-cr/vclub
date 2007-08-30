@@ -135,6 +135,7 @@ type
     tblPeliculasFechaIng: TDateTimeField;
     qryAlquiladasClientesId: TIntegerField;
     qryAlquiladasPeliculasId: TIntegerField;
+    qryAutorizaId: TIntegerField;
     procedure DataModuleCreate(Sender: TObject);
     procedure tblClientesAfterScroll(DataSet: TDataSet);
     procedure tblClientesBeforeDelete(DataSet: TDataSet);
@@ -181,8 +182,6 @@ type
     procedure qryAutorizaCalcFields(DataSet: TDataSet);
     procedure qryAutorizaBeforeDelete(DataSet: TDataSet);
     procedure qryAutorizaAfterScroll(DataSet: TDataSet);
-    procedure qryAutorizaAfterPost(DataSet: TDataSet);
-    procedure AutorizaFieldChange(Sender: TField);
     procedure qryAlquiladasClientesAfterPost(DataSet: TDataSet);
     procedure tblClientesBeforeEdit(DataSet: TDataSet);
     procedure tblPeliculasBeforeEdit(DataSet: TDataSet);
@@ -200,9 +199,8 @@ type
     procedure SQLProcessorError(Processor: TZSQLProcessor; StatementIndex: Integer;
       E: Exception; var ErrorHandleAction: TZErrorHandleAction);
   public
-    DelOldAutobackups, Cerrando, 
-    AutorizaRecordModified: Boolean;
-    PeliCodigoOldValue, CliCarnedOldValue, AutorizaOldFotoValue: String;
+    DelOldAutobackups, Cerrando: Boolean;
+    PeliCodigoOldValue, CliCarnedOldValue: String;
     FDBEngineEmbeded: Boolean;
     FAutoBackupProgressForm: TProgresFrm;
     FAutoBackupDir: string;
@@ -1842,16 +1840,14 @@ end;
 
 procedure TModulo.qryAutorizaCalcFields(DataSet: TDataSet);
 
-  function GetRecordHash: string;
+  function GetRecordId: string;
   begin
-    Result := qryAutorizaNombre.Value + qryAutorizaCedula.Value + qryAutorizaRelacion.Value;
-    { TODO: Arreglar esot, Auroeiza ahora tiene campo Id}
-    //Result := IntToHex(GetCRC32(PChar(Result)^, Length(Result)), 4);
+    Result := IntToHex(qryAutorizaId.Value, 4);
   end;
 
 begin
   qryAutorizaFoto.Value := ImagesPath + SCLi + EscapeInvalidFileNameChars(qryAutorizaClienteId.Value) +
-      Format('-%s.jpg', [GetRecordHash]);
+      Format('-%s.jpg', [GetRecordId]);
 end;
 
 procedure TModulo.qryAutorizaBeforeDelete(DataSet: TDataSet);
@@ -1861,22 +1857,8 @@ end;
 
 procedure TModulo.qryAutorizaAfterScroll(DataSet: TDataSet);
 begin
-  AutorizaOldFotoValue := qryAutorizaFoto.Value;
-  AutorizaRecordModified := False;
   if ClientesAdicionalFrm <> nil then
     ClientesAdicionalFrm.CargarFoto;
-end;
-
-procedure TModulo.qryAutorizaAfterPost(DataSet: TDataSet);
-begin
-  if AutorizaRecordModified then
-    RenameFile(AutorizaOldFotoValue, qryAutorizaFoto.Value);
-  AutorizaOldFotoValue := qryAutorizaFoto.Value;
-end;
-
-procedure TModulo.AutorizaFieldChange(Sender: TField);
-begin
-  AutorizaRecordModified := True;
 end;
 
 function TModulo.ImagesPath: string;
@@ -2072,12 +2054,14 @@ begin
   try
     S := StringReplace(GetTriggerExecBodyScript(Trigger),
       OldValId, Format('''%s''', [OldValVal]), [rfReplaceAll, rfIgnoreCase]);
-    S := StringReplace(S, NewValId, Format('''%s''', [NewValVal]),
-      [rfReplaceAll, rfIgnoreCase]);
-    ExecuteSQL(S);
   finally
     Free;
-  end
+  end;
+  
+  S := StringReplace(S, NewValId, Format('''%s''', [NewValVal]),
+    [rfReplaceAll, rfIgnoreCase]);
+
+  ExecuteSQL(S);
 end;
 
 procedure TModulo.ExecManualTriggerOnUpdateClienteId(const OldClienteId,

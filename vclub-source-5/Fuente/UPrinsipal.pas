@@ -389,6 +389,7 @@ type
     Procedure ClientesCambiarVista(Vista: TVista);
     Procedure PeliculasCambiarVista(Vista: TVista);
     Procedure WMQueryEndSession(var Msg: TWMQueryEndSession); message WM_QUERYENDSESSION;
+    procedure HMVClubHaltQuery(var Msg: TMessage); message HM_VCLUB_HALT_QUERY;
     Procedure WMWinIniChange(var Msg: TMessage); message WM_WININICHANGE;
     procedure WMCheckForUpdate(var Msg: TMessage); message HM_CHECK_FOR_UPDATE;
     procedure HMCreateAPF(var Msg: TMessage); message HM_CREATE_APF;
@@ -728,12 +729,18 @@ Begin
 end;
 
 
+procedure TVC2MainForm.HMVClubHaltQuery(var Msg: TMessage);
+begin
+  if AtencionDlg(SApagar, mbAtencionPregunta) = mrYes then
+    Close;
+end;
+
 Procedure TVC2MainForm.WMQueryEndSession(var Msg: TWMQueryEndSession);
 Begin
   Msg.Result := 0;
   Application.Restore;
   Application.BringToFront;
-  if AtencionDlg(SApagar, mbAtencionPregunta) = mrYes then Close;
+  PostMessage(Handle, HM_VCLUB_HALT_QUERY, 0, 0);
 end;
 
 Const

@@ -1,24 +1,23 @@
 object StartMenuFrame: TStartMenuFrame
   Left = 0
   Top = 0
-  Width = 800
-  Height = 600
+  Width = 860
+  Height = 652
   TabOrder = 0
   OnResize = FrameResize
   object BasePanel: TPanel
     Left = 0
     Top = 0
-    Width = 800
-    Height = 600
+    Width = 860
+    Height = 652
     Align = alClient
     BevelOuter = bvNone
     FullRepaint = False
     TabOrder = 0
-    OnClick = BasePanelClick
     object TopBevel: TBevel
       Left = 0
       Top = 73
-      Width = 800
+      Width = 860
       Height = 2
       Align = alTop
       Shape = bsTopLine
@@ -26,7 +25,7 @@ object StartMenuFrame: TStartMenuFrame
     object Panel1: TPanel
       Left = 0
       Top = 0
-      Width = 800
+      Width = 860
       Height = 73
       Align = alTop
       BevelOuter = bvNone
@@ -34,12 +33,12 @@ object StartMenuFrame: TStartMenuFrame
       FullRepaint = False
       TabOrder = 0
       DesignSize = (
-        800
+        860
         73)
       object Shape1: TShape
         Left = 0
         Top = 0
-        Width = 800
+        Width = 860
         Height = 73
         Align = alClient
         Pen.Style = psClear
@@ -86,7 +85,7 @@ object StartMenuFrame: TStartMenuFrame
         Transparent = True
       end
       object IconImg: TImage
-        Left = 748
+        Left = 808
         Top = 16
         Width = 33
         Height = 33
@@ -111,8 +110,8 @@ object StartMenuFrame: TStartMenuFrame
     object Panel2: TPanel
       Left = 248
       Top = 75
-      Width = 552
-      Height = 525
+      Width = 612
+      Height = 577
       Align = alClient
       BevelOuter = bvNone
       TabOrder = 1
@@ -136,7 +135,7 @@ object StartMenuFrame: TStartMenuFrame
       object ToolBar1: TToolBar
         Left = 0
         Top = 0
-        Width = 552
+        Width = 612
         Height = 56
         AutoSize = True
         BorderWidth = 1
@@ -202,14 +201,14 @@ object StartMenuFrame: TStartMenuFrame
       end
       object Panel5: TPanel
         Left = 0
-        Top = 488
-        Width = 552
+        Top = 540
+        Width = 612
         Height = 37
         Align = alBottom
         BevelOuter = bvNone
         TabOrder = 1
         DesignSize = (
-          552
+          612
           37)
         object DateLbl: TLabel
           Left = 4
@@ -228,13 +227,13 @@ object StartMenuFrame: TStartMenuFrame
         object Bevel3: TBevel
           Left = 0
           Top = 0
-          Width = 552
+          Width = 612
           Height = 10
           Align = alTop
           Shape = bsTopLine
         end
         object Bevel4: TBevel
-          Left = 338
+          Left = 398
           Top = 8
           Width = 24
           Height = 26
@@ -242,7 +241,7 @@ object StartMenuFrame: TStartMenuFrame
           Shape = bsRightLine
         end
         object SkipStartWindowChk: TCheckBox
-          Left = 369
+          Left = 429
           Top = 10
           Width = 176
           Height = 22
@@ -257,15 +256,18 @@ object StartMenuFrame: TStartMenuFrame
       Left = 0
       Top = 75
       Width = 248
-      Height = 525
+      Height = 577
       Align = alLeft
       BevelOuter = bvNone
       TabOrder = 2
+      DesignSize = (
+        248
+        577)
       object Bevel1: TBevel
         Left = 238
         Top = 0
         Width = 10
-        Height = 525
+        Height = 577
         Align = alRight
         Shape = bsRightLine
       end
@@ -273,7 +275,8 @@ object StartMenuFrame: TStartMenuFrame
         Left = 8
         Top = 312
         Width = 230
-        Height = 160
+        Height = 257
+        Anchors = [akLeft, akTop, akBottom]
         Picture.Data = {
           0A544A504547496D616765BB1E0000FFD8FFE000104A46494600010101004800
           480000FFE100164578696600004D4D002A00000008000000000000FFDB004300

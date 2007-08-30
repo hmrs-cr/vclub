@@ -1,8 +1,8 @@
 object VC2MainForm: TVC2MainForm
-  Left = 136
-  Top = 58
-  Width = 790
-  Height = 538
+  Left = 139
+  Top = 61
+  Width = 784
+  Height = 532
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -26,7 +26,7 @@ object VC2MainForm: TVC2MainForm
   object TopBevel: TBevel
     Left = 0
     Top = 0
-    Width = 782
+    Width = 776
     Height = 5
     Align = alTop
     Shape = bsTopLine
@@ -34,8 +34,8 @@ object VC2MainForm: TVC2MainForm
   object PagControl: TPageControl
     Left = 0
     Top = 5
-    Width = 782
-    Height = 468
+    Width = 776
+    Height = 462
     ActivePage = ClientesSec
     Align = alClient
     HotTrack = True
@@ -55,8 +55,8 @@ object VC2MainForm: TVC2MainForm
       ParentFont = False
       object Splitter1: TSplitter
         Left = 0
-        Top = 282
-        Width = 774
+        Top = 276
+        Width = 768
         Height = 4
         Cursor = crVSplit
         Align = alBottom
@@ -67,7 +67,7 @@ object VC2MainForm: TVC2MainForm
       object ClientesHerrBar: TToolBar
         Left = 0
         Top = 0
-        Width = 774
+        Width = 768
         Height = 28
         AutoSize = True
         BorderWidth = 1
@@ -191,8 +191,8 @@ object VC2MainForm: TVC2MainForm
       end
       object ClientesDetallePanel: TPanel
         Left = 0
-        Top = 286
-        Width = 774
+        Top = 280
+        Width = 768
         Height = 150
         Align = alBottom
         BevelInner = bvLowered
@@ -202,7 +202,7 @@ object VC2MainForm: TVC2MainForm
         object PeliculasGrd: THMDBGrid
           Left = 1
           Top = 20
-          Width = 772
+          Width = 766
           Height = 129
           Hint = 
             'La pel'#237'culas en esta lista se encuentran alquildas por este clie' +
@@ -266,7 +266,7 @@ object VC2MainForm: TVC2MainForm
         object Panel4: TPanel
           Left = 1
           Top = 1
-          Width = 772
+          Width = 766
           Height = 19
           Align = alTop
           BevelOuter = bvNone
@@ -394,8 +394,8 @@ object VC2MainForm: TVC2MainForm
       Caption = 'Pel'#237'c&ulas'
       object Splitter2: TSplitter
         Left = 0
-        Top = 282
-        Width = 774
+        Top = 276
+        Width = 768
         Height = 4
         Cursor = crVSplit
         Align = alBottom
@@ -406,7 +406,7 @@ object VC2MainForm: TVC2MainForm
       object PeliculasHerrBar: TToolBar
         Left = 0
         Top = 0
-        Width = 774
+        Width = 768
         Height = 28
         AutoSize = True
         BorderWidth = 1
@@ -482,7 +482,7 @@ object VC2MainForm: TVC2MainForm
           Height = 21
           Hint = 'Orden|Escoja como quiere ordenar la lista'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           TabOrder = 1
           OnChange = SetTblsIndex
         end
@@ -508,10 +508,10 @@ object VC2MainForm: TVC2MainForm
           Left = 529
           Top = 0
           Width = 111
-          Height = 21
+          Height = 22
           Hint = 'Filtrar por campo|Seleccione el campo a filtrar'
           Style = csDropDownList
-          ItemHeight = 13
+          ItemHeight = 0
           Sorted = True
           TabOrder = 3
           OnChange = FiltrarPeliculas
@@ -529,8 +529,8 @@ object VC2MainForm: TVC2MainForm
       end
       object PeliculasDetallePanel: TPanel
         Left = 0
-        Top = 286
-        Width = 774
+        Top = 280
+        Width = 768
         Height = 150
         Align = alBottom
         BevelOuter = bvLowered
@@ -639,8 +639,8 @@ object VC2MainForm: TVC2MainForm
       object InfoPagCtrl: TPageControl
         Left = 0
         Top = 0
-        Width = 774
-        Height = 436
+        Width = 768
+        Height = 430
         ActivePage = MorososSec
         Align = alClient
         HotTrack = True
@@ -1283,8 +1283,8 @@ object VC2MainForm: TVC2MainForm
   end
   object EstadoBar: TStatusBar
     Left = 0
-    Top = 473
-    Width = 782
+    Top = 467
+    Width = 776
     Height = 19
     Hint = 
       'Barra de estado|Muestra una breve descripci'#243'n del control sobre ' +
