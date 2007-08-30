@@ -3,9 +3,10 @@ unit UStartMenuFrm;
 interface
 
 uses
-  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms, 
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, ExtCtrls, StdCtrls, Grids, DBGrids, HMDBGrid, DB,
-  ZAbstractRODataset, ZDataset, Buttons, ComCtrls, ToolWin;
+  ZAbstractRODataset, ZDataset, Buttons, ComCtrls, ToolWin, ImgList, jpeg,
+  ExtDlgs;
 
 type
   TStartMenuFrame = class(TFrame)
@@ -26,7 +27,6 @@ type
     ToolButton5: TToolButton;
     ToolButton6: TToolButton;
     ToolButton7: TToolButton;
-    SkipStartWindowChk: TCheckBox;
     TitLabel1: TLabel;
     Panel3: TPanel;
     Panel4: TPanel;
@@ -57,6 +57,15 @@ type
     Label13: TLabel;
     Label24: TLabel;
     Label25: TLabel;
+    ImageList1: TImageList;
+    Panel5: TPanel;
+    DateLbl: TLabel;
+    SkipStartWindowChk: TCheckBox;
+    Bevel3: TBevel;
+    Timer1: TTimer;
+    Bevel4: TBevel;
+    LogoImg: TImage;
+    OpenPictureDialog: TOpenPictureDialog;
     procedure DrawGradiend(Sender: TObject);
     procedure FrameResize(Sender: TObject);
     procedure BasePanelClick(Sender: TObject);
@@ -66,8 +75,10 @@ type
     procedure ToolButton4Click(Sender: TObject);
     procedure ToolButton5Click(Sender: TObject);
     procedure ToolButton7Click(Sender: TObject);
+    procedure Timer1Timer(Sender: TObject);
+    procedure LogoImgDblClick(Sender: TObject);
   private
-    { Private declarations }
+    procedure LoadLogoImg;
   public
     procedure Init;
     destructor Destroy; override;
@@ -115,7 +126,6 @@ begin
   end;
   IconImg.Picture.Icon := Application.Icon;
   SkipStartWindowChk.Checked := Reg.ReadBool(sSkipStartWindow, SkipStartWindowChk.Checked);
-  FrameResize(nil);
 
   with TZReadOnlyQuery.Create(nil) do
   try
@@ -132,6 +142,13 @@ begin
   finally
     Free;
   end;
+
+  DateLbl.Caption := FormatDateTime(LongDateFormat + ' "-" ' + LongTimeFormat,
+    Now);
+
+  LoadLogoImg;
+
+  FrameResize(nil);
 end;
 
 procedure TStartMenuFrame.FrameResize(Sender: TObject);
@@ -195,6 +212,46 @@ end;
 procedure TStartMenuFrame.ToolButton7Click(Sender: TObject);
 begin
   VC2MainForm.Close;
+end;
+
+procedure TStartMenuFrame.Timer1Timer(Sender: TObject);
+begin
+  DateLbl.Caption := FormatDateTime(LongDateFormat + ' "-" ' + LongTimeFormat,
+    Now);
+end;
+
+const
+  sLogoFileName = 'logo.jpg';
+  
+procedure TStartMenuFrame.LogoImgDblClick(Sender: TObject);
+var
+  Jpg: TJpegImage;
+  Picture: TPicture;
+begin
+  if OpenPictureDialog.Execute then
+  begin
+    Jpg := TJpegImage.Create;
+    Picture := TPicture.Create;
+    try
+      Picture.LoadFromFile(OpenPictureDialog.FileName);
+      Jpg.Assign(Picture.Graphic);
+      Jpg.SaveToFile(Modulo.ImagesPath + sLogoFileName);
+    finally
+      Picture.Free;
+      Jpg.Free;
+    end;
+    LoadLogoImg;
+  end;
+end;
+
+procedure TStartMenuFrame.LoadLogoImg;
+begin
+  try
+    if FileExists(Modulo.ImagesPath + sLogoFileName) then
+      LogoImg.Picture.LoadFromFile(Modulo.ImagesPath + sLogoFileName);
+  except
+    { NADA }
+  end;
 end;
 
 end.

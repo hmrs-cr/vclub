@@ -1,16 +1,16 @@
 object PeliculasVistaRegilla: TPeliculasVistaRegilla
   Left = 0
   Top = 0
-  Width = 443
-  Height = 270
+  Width = 800
+  Height = 277
   Align = alClient
   TabOrder = 0
   object RegillaPeliculas: THMDBGrid
     Tag = 24
     Left = 0
     Top = 0
-    Width = 443
-    Height = 270
+    Width = 800
+    Height = 277
     Align = alClient
     DataSource = Modulo.dsPeliculas
     Font.Charset = DEFAULT_CHARSET
@@ -33,25 +33,25 @@ object PeliculasVistaRegilla: TPeliculasVistaRegilla
       item
         Expanded = False
         FieldName = 'FechaIng'
-        Width = 90
+        Width = 87
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'Codigo'
-        Width = 125
+        Width = 91
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'Titulo'
-        Width = 353
+        Width = 342
         Visible = True
       end
       item
         Expanded = False
         FieldName = 'Genero'
-        Width = 103
+        Width = 78
         Visible = True
       end
       item
@@ -78,7 +78,6 @@ object PeliculasVistaRegilla: TPeliculasVistaRegilla
       item
         Expanded = False
         FieldName = 'Disponible'
-        Width = 79
         Visible = True
       end
       item

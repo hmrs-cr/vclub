@@ -453,6 +453,7 @@ object CobrarFrm: TCobrarFrm
     SimplePanel = True
   end
   object qrySinPagar: TZQuery
+    Connection = Modulo.DBConnection
     BeforeOpen = qrySinPagarBeforeOpen
     Params = <>
     Left = 320
@@ -489,9 +490,8 @@ object CobrarFrm: TCobrarFrm
       FieldName = 'ContaId'
       Origin = 'VCLUBDB."Alquiladas.DB".ContaId'
     end
-    object qrySinPagarId: TStringField
+    object qrySinPagarId: TIntegerField
       FieldName = 'Id'
-      Size = 32
     end
   end
   object dsSinPagar: TDataSource
@@ -500,6 +500,7 @@ object CobrarFrm: TCobrarFrm
     Top = 120
   end
   object qryMultasSinPagar: TZQuery
+    Connection = Modulo.DBConnection
     BeforeOpen = qryMultasSinPagarBeforeOpen
     OnCalcFields = qryMultasSinPagarCalcFields
     Params = <>
@@ -550,9 +551,8 @@ object CobrarFrm: TCobrarFrm
       currency = True
       Calculated = True
     end
-    object qryMultasSinPagarId: TStringField
+    object qryMultasSinPagarId: TIntegerField
       FieldName = 'Id'
-      Size = 32
     end
   end
   object dsMultasSinPagar: TDataSource

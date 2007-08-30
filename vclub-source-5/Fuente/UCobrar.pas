@@ -18,7 +18,7 @@ unit UCobrar;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UCobrar.pas,v 1.13 2007/08/24 19:37:05 ranametal Exp $ }
+{ $Id: UCobrar.pas,v 1.14 2007/08/29 00:45:16 ranametal Exp $ }
 
 { old_Id: UCobrar.pas,v 1.14 2004/07/23 02:18:51 HM Exp  }
 
@@ -87,9 +87,9 @@ type
     ToolButton5: TToolButton;
     ToolButton6: TToolButton;
     qryMultasSinPagarMulta: TFloatField;
-    qryMultasSinPagarId: TStringField;
-    qrySinPagarId: TStringField;
     SaveDialog: TSaveDialog;
+    qrySinPagarId: TIntegerField;
+    qryMultasSinPagarId: TIntegerField;
     procedure BlockChars(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
     procedure AceptarBtnClick(Sender: TObject);
@@ -134,13 +134,13 @@ type
     procedure SetCheckedMultasSinPagar(const Checked: Boolean);
     procedure Prepare(const aConsepto: string; aMonto: Double);
 
-    procedure SetMultasSinPagarSelected(const AlquiladaId: string;
+    procedure SetMultasSinPagarSelected(const AlquiladaId: integer;
       const NewVal: Boolean);
-    function GetMultasSinPagarSelected(const AlquiladaId: string): Boolean;
+    function GetMultasSinPagarSelected(const AlquiladaId: integer): Boolean;
 
-    procedure SetSinPagarSelected(const AlquiladaId: string;
+    procedure SetSinPagarSelected(const AlquiladaId: integer;
       const NewVal: Boolean);
-    function GetSinPagarSelected(const AlquiladaId: string): Boolean;
+    function GetSinPagarSelected(const AlquiladaId: integer): Boolean;
   public
     { Public declarations }
   end;
@@ -896,27 +896,27 @@ begin
 end;
 
 function TCobrarFrm.GetSinPagarSelected(
-  const AlquiladaId: string): Boolean;
+  const AlquiladaId: integer): Boolean;
 begin
-  Result := GetSelectedList(FSinPagarSelectedList, AlquiladaId);
+  Result := GetSelectedList(FSinPagarSelectedList, IntToStr(AlquiladaId));
 end;
 
-procedure TCobrarFrm.SetSinPagarSelected(const AlquiladaId: string;
+procedure TCobrarFrm.SetSinPagarSelected(const AlquiladaId: Integer;
   const NewVal: Boolean);
 begin
-  SetSelectedList(FSinPagarSelectedList, AlquiladaId, NewVal);
+  SetSelectedList(FSinPagarSelectedList, IntToStr(AlquiladaId), NewVal);
 end;
 
 function TCobrarFrm.GetMultasSinPagarSelected(
-  const AlquiladaId: string): Boolean;
+  const AlquiladaId: integer): Boolean;
 begin
-  Result := GetSelectedList(FMultasSinPagarList, AlquiladaId);
+  Result := GetSelectedList(FMultasSinPagarList, IntToStr(AlquiladaId));
 end;
 
-procedure TCobrarFrm.SetMultasSinPagarSelected(const AlquiladaId: string;
+procedure TCobrarFrm.SetMultasSinPagarSelected(const AlquiladaId: integer;
   const NewVal: Boolean);
 begin
-  SetSelectedList(FMultasSinPagarList, AlquiladaId, NewVal);
+  SetSelectedList(FMultasSinPagarList, IntToStr(AlquiladaId), NewVal);
 end;
 
 procedure TCobrarFrm.FormDestroy(Sender: TObject);

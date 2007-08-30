@@ -20,7 +20,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.33 2007/08/03 20:22:00 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.36 2007/08/29 19:37:08 ranametal Exp $ }
 
 interface
 
@@ -254,6 +254,7 @@ type
     AlqFiltByCodChk: TCheckBox;
     AlqFiltByCodEdt: TEdit;
     Go2StartMenuCmd: TAction;
+    N4: TMenuItem;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure BuscarRegistro(Sender: TObject);
@@ -812,6 +813,8 @@ var
       end;
   end;
 
+var
+  Ftr: Boolean;
 begin
   if not Assigned(Application.OnException) then
     Application.OnException := ApplicationException;
@@ -931,9 +934,15 @@ begin
   end;
 
   // Primera vez que corre el programa?
-  if Reg.ReadBool('FT', True) then
+  Ftr := Reg.ReadBool('FT', True);
+  if Ftr then
   begin
-    if not (Screen.Height > 600) then
+    if (Screen.Height > 600) then
+    begin
+      Height := 600;
+      Width := 800;
+      Position := poScreenCenter;
+    end else
       WindowState := wsMaximized;
     Reg.WriteBool('FT', False);
   end;
@@ -1008,7 +1017,8 @@ begin
     ShowHideStartMenu(True);
     // Se lee de nuevo el WindowState para que funcione correctamente cuando
     // se usa el menu de inicio
-    WindowState := TWindowState(Reg.ReadInteger(SWinState, Ord(WindowState)));
+    if not Ftr then
+      WindowState := TWindowState(Reg.ReadInteger(SWinState, Ord(WindowState)));
   end;
 
   PostMessage(Handle, HM_CHECK_FOR_UPDATE, 0, 0);
@@ -3328,7 +3338,7 @@ begin
   end;
 end;
 
-procedure TVC2MainForm.PeliculasGrdFirstColumnCheckCheckedChange(
+procedure TVC2MainForm.PeliculasGrdFirstColumnCheckCheckedChange(                  
   Sender: TObject; NewCheckedVal: Boolean);
 var
   Bookmark: TBookmark;
