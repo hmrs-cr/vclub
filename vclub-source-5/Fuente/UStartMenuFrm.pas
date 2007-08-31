@@ -66,6 +66,7 @@ type
     Bevel4: TBevel;
     LogoImg: TImage;
     OpenPictureDialog: TOpenPictureDialog;
+    Label5: TLabel;
     procedure DrawGradiend(Sender: TObject);
     procedure FrameResize(Sender: TObject);
     procedure ToolButton1Click(Sender: TObject);

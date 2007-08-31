@@ -1,14 +1,14 @@
 object StartMenuFrame: TStartMenuFrame
   Left = 0
   Top = 0
-  Width = 860
+  Width = 837
   Height = 652
   TabOrder = 0
   OnResize = FrameResize
   object BasePanel: TPanel
     Left = 0
     Top = 0
-    Width = 860
+    Width = 837
     Height = 652
     Align = alClient
     BevelOuter = bvNone
@@ -17,7 +17,7 @@ object StartMenuFrame: TStartMenuFrame
     object TopBevel: TBevel
       Left = 0
       Top = 73
-      Width = 860
+      Width = 837
       Height = 2
       Align = alTop
       Shape = bsTopLine
@@ -25,7 +25,7 @@ object StartMenuFrame: TStartMenuFrame
     object Panel1: TPanel
       Left = 0
       Top = 0
-      Width = 860
+      Width = 837
       Height = 73
       Align = alTop
       BevelOuter = bvNone
@@ -33,12 +33,12 @@ object StartMenuFrame: TStartMenuFrame
       FullRepaint = False
       TabOrder = 0
       DesignSize = (
-        860
+        837
         73)
       object Shape1: TShape
         Left = 0
         Top = 0
-        Width = 860
+        Width = 837
         Height = 73
         Align = alClient
         Pen.Style = psClear
@@ -85,7 +85,7 @@ object StartMenuFrame: TStartMenuFrame
         Transparent = True
       end
       object IconImg: TImage
-        Left = 808
+        Left = 785
         Top = 16
         Width = 33
         Height = 33
@@ -110,7 +110,7 @@ object StartMenuFrame: TStartMenuFrame
     object Panel2: TPanel
       Left = 248
       Top = 75
-      Width = 612
+      Width = 589
       Height = 577
       Align = alClient
       BevelOuter = bvNone
@@ -132,10 +132,29 @@ object StartMenuFrame: TStartMenuFrame
         Visible = False
         WordWrap = True
       end
+      object Label5: TLabel
+        Left = 0
+        Top = 56
+        Width = 589
+        Height = 484
+        Align = alClient
+        Alignment = taCenter
+        Caption = 
+          'Versi'#243'n Beta para pruebas. Puede presentar errores de funcionami' +
+          'ento.'
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clMaroon
+        Font.Height = -13
+        Font.Name = 'Verdana'
+        Font.Style = [fsBold]
+        ParentFont = False
+        Layout = tlCenter
+        WordWrap = True
+      end
       object ToolBar1: TToolBar
         Left = 0
         Top = 0
-        Width = 612
+        Width = 589
         Height = 56
         AutoSize = True
         BorderWidth = 1
@@ -202,13 +221,13 @@ object StartMenuFrame: TStartMenuFrame
       object Panel5: TPanel
         Left = 0
         Top = 540
-        Width = 612
+        Width = 589
         Height = 37
         Align = alBottom
         BevelOuter = bvNone
         TabOrder = 1
         DesignSize = (
-          612
+          589
           37)
         object DateLbl: TLabel
           Left = 4
@@ -227,13 +246,13 @@ object StartMenuFrame: TStartMenuFrame
         object Bevel3: TBevel
           Left = 0
           Top = 0
-          Width = 612
+          Width = 589
           Height = 10
           Align = alTop
           Shape = bsTopLine
         end
         object Bevel4: TBevel
-          Left = 398
+          Left = 375
           Top = 8
           Width = 24
           Height = 26
@@ -241,7 +260,7 @@ object StartMenuFrame: TStartMenuFrame
           Shape = bsRightLine
         end
         object SkipStartWindowChk: TCheckBox
-          Left = 429
+          Left = 406
           Top = 10
           Width = 176
           Height = 22
