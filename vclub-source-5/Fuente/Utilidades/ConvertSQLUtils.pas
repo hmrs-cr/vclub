@@ -20,7 +20,7 @@ unit ConvertSQLUtils;
 
 { Utilidades para convertir de datos a texto compatible con MySQL }
 
-{ $Id: ConvertSQLUtils.pas,v 1.4 2007/08/07 21:58:40 ranametal Exp $ }
+{ $Id: ConvertSQLUtils.pas,v 1.5 2007/08/29 00:45:16 ranametal Exp $ }
 
 interface
 uses
@@ -54,7 +54,8 @@ function Time2SQLTime(const Date: TDateTime): string;
 function DateTime2SQLDateTime(const Date: TDateTime): string;
 procedure TrimLastColDelim(var S: string);
 function GetColNamesList(DataSet: TDataSet;
-  UseNotInRemovedFields: Boolean = False): string;
+  UseNotInRemovedFields: Boolean = False;
+  TranslateOldFieldNames: Boolean = False): string;
 function NotInRemovedFields(Field: TField): Boolean;
 implementation
 
@@ -151,7 +152,8 @@ begin
 end;
 
 function GetColNamesList(DataSet: TDataSet;
-  UseNotInRemovedFields: Boolean = False): string;
+  UseNotInRemovedFields: Boolean = False;
+  TranslateOldFieldNames: Boolean = False): string;
 var
   C: Integer;
   Field: TField;
@@ -161,6 +163,23 @@ var
       if C < DataSet.FieldCount - 1 then
         Result := Result + ColDelim;
   end;
+
+  function TranslateFieldNameIfNeeded(PdxField: string): string;
+  begin
+    Result := PdxField;
+    if TranslateOldFieldNames then
+    begin
+      if SameText(PdxField, 'E-mail') then
+        Result := 'Email'
+      else if SameText(PdxField, 'Fecha de nacimiento') then
+        Result := 'Nacimiento'
+      else if SameText(PdxField, 'Actor principal') then
+        Result := 'Actor'
+      else if SameText(PdxField, 'Año') then
+        Result := 'Ano';
+    end;
+  end;
+
 
 begin
   Result := '';
@@ -173,15 +192,14 @@ begin
       begin
         if NotInRemovedFields(Field) then
         begin
-          Result := Result +  Field.FieldName;
+          Result := Result +  TranslateFieldNameIfNeeded(Field.FieldName);
           AddColdelim;
         end;
       end else
       begin
-        Result := Result +  Field.FieldName;
+        Result := Result +  TranslateFieldNameIfNeeded(Field.FieldName);
         AddColdelim;
       end;
-
     end;
   end;
   TrimLastColDelim(Result);

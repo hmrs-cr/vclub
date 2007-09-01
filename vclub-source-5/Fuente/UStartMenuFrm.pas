@@ -66,7 +66,8 @@ type
     Bevel4: TBevel;
     LogoImg: TImage;
     OpenPictureDialog: TOpenPictureDialog;
-    Label5: TLabel;
+    RichEdit1: TRichEdit;
+    Bevel2: TBevel;
     procedure DrawGradiend(Sender: TObject);
     procedure FrameResize(Sender: TObject);
     procedure ToolButton1Click(Sender: TObject);
@@ -144,7 +145,12 @@ begin
     Now);
 
   LoadLogoImg;
-  
+
+  if FileExists(IncludeTrailingPathDelimiter(Modulo.DatabaseDirectory) +
+    'starttext.rtf') then
+  RichEdit1.Lines.LoadFromFile(IncludeTrailingPathDelimiter(Modulo.DatabaseDirectory) +
+    'starttext.rtf');
+
   FrameResize(nil);
 end;
 

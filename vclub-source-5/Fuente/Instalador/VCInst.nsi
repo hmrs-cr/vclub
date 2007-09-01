@@ -17,7 +17,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 */
 
-; $Id: VCInst.nsi,v 1.10 2007/07/30 19:34:16 ranametal Exp $
+; $Id: VCInst.nsi,v 1.11 2007/08/06 23:33:05 ranametal Exp $
 
 !include "Config.nsh"
 !include "MUI.nsh"
@@ -194,6 +194,8 @@ Section "${VCLUB_PROGRAMS_SEC}" Archivos
   File /r "..\..\Data\share\*.*"
   SetOutPath "$INSTDIR\Data\data\mysql"
   File /r "..\..\Data\data\mysql\*.*"
+  SetOutPath "$INSTDIR\Data\images"
+  File "..\..\Data\images\logo.jpg"
   SetDetailsPrint lastused
 
   ; Se crea la base de datos
@@ -372,7 +374,7 @@ label${ID}:
 ;   Push <NSIS-string>
 ;   Call Nsis2Io
 ;   Pop <IO-string>
-Function Nsis2Io
+/*Function Nsis2Io
   Exch $0 ; The source
   Push $1 ; The output
   Push $2 ; Temporary char
@@ -400,7 +402,7 @@ done:
   Pop $2
   Pop $1
   Exch $0
-FunctionEnd
+FunctionEnd*/
 
 Function ExportData
   StrCpy $EXPORT_DATA "YES"

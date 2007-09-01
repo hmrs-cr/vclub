@@ -21,7 +21,7 @@ unit PdxDataToSQLData;
 { Define un objeto que convierte datos de una base de datos de HM VClub BDE a una
   base de datos de HM VClub MySQL }
 
-{ $Id: PdxDataToSQLData.pas,v 1.2 2007/08/07 21:58:37 ranametal Exp $ }
+{ $Id: PdxDataToSQLData.pas,v 1.3 2007/08/29 00:45:14 ranametal Exp $ }
 
 interface
 uses
@@ -126,19 +126,6 @@ procedure TPdx2SQLConverter.ExportTable(const TableName, DestDir: string);
      Result := '';
   end;
 
-  function PdxField2SQLField(PdxField: string): string;
-  begin
-    Result := PdxField;
-    if SameText(PdxField, 'E-mail') then
-      Result := 'Email'
-    else if SameText(PdxField, 'Fecha de nacimiento') then
-      Result := 'Nacimiento'
-    else if SameText(PdxField, 'Actor principal') then
-      Result := 'Actor'
-    else if SameText(PdxField, 'Año') then
-      Result := 'Ano';
-  end;
-
 var
   PdxField: TField;
   ColumnNames, ColumnValues,
@@ -165,7 +152,7 @@ begin
   try
     WriteToFile(GetHeader);
 
-    ColumnNames := GetColNamesList(FPdxTable, True);
+    ColumnNames := GetColNamesList(FPdxTable, True, True);
 
     WriteToFile(sSQLBeginTransaction + sLineBreak);
     FPdxTable.First;
