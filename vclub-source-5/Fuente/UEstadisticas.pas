@@ -18,7 +18,7 @@ unit UEstadisticas;
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111, USA.
 }
 
-{ $Id: UEstadisticas.pas,v 1.12 2007/07/19 02:05:51 ranametal Exp $ }
+{ $Id: UEstadisticas.pas,v 1.13 2007/08/03 20:22:00 ranametal Exp $ }
 
 interface
 
@@ -174,6 +174,7 @@ var
   procedure FillComboBoxYears(ComboBox: TComboBox);
   begin
     if YearsText = '' then
+    begin
       with TZQuery.Create(nil) do
       try
         BeforeOpen := Modulo.DataSetBeforeOpen;
@@ -189,6 +190,9 @@ var
       finally
         Free;
       end;
+      if Trim(YearsText) = '' then
+        YearsText := IntToStr(YearOf(Date));
+    end;
     ComboBox.Items.Text := YearsText;
   end;
 
