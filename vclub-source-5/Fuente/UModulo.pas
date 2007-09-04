@@ -231,7 +231,7 @@ type
     procedure CopiarRegistros(Const Tabla: TDataSet; Const Dir: String;
       CallBackProc: TProcedure = nil);
     procedure RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
-      AMode: TRestoreMode = rmAppend);
+      AMode: TRestoreMode = rmAppend; CallBackProc: TProcedure = nil);
     procedure AgregarALlaVistas;
 
     procedure DisableAllControls;
@@ -1131,7 +1131,7 @@ end;
 
 
 procedure TModulo.RestaurarRegistros(Const Tabla: TZTable; Const Dir: String;
-      AMode: TRestoreMode = rmAppend);
+  AMode: TRestoreMode = rmAppend; CallBackProc: TProcedure = nil);
 var
   Query: TZReadOnlyQuery;
 
@@ -1179,7 +1179,11 @@ begin
       begin
         ReadLn(TextFile, SQLStatament);
         if not (sStart1LineComment = Copy(SQLStatament, 1, Start1LineCommentLength)) then
+        begin
           ExecSQL(RestoreNewLines(SQLStatament));
+          if Assigned(CallBackProc) then
+            CallBackProc;
+        end;
       end;
     finally
       Close(TextFile);
@@ -2012,7 +2016,7 @@ begin
   //ShowMEssage(E.ClassName);
   if E is EZSQLException then
   begin
-    //ShowMessage(IntToStr(EZSQLException(E).ErrorCode));
+    //ShowMessage(E.Message + ' - ' + IntToStr(EZSQLException(E).ErrorCode));
     case EZSQLException(E).ErrorCode of
       2005: begin
                EditDBParams(Format(sNoSeConectoMySQLnoHost, [DBConnection.Database]));
@@ -2033,9 +2037,9 @@ begin
              end;
              // Aparantemente aunque se de este error la applicacion sigue teniendo
              // acceso a la base de datos y puede leer y modificar datos
-       1044: ErrorDlg(E.Message + sLineBreak + sLineBreak +
+       {1044: ErrorDlg(E.Message + sLineBreak + sLineBreak +
                 Format(SNoRemoteHostAllwed, [DBConnection.User,
-                   DBConnection.Database, DBConnection.HostName]));
+                   DBConnection.Database, DBConnection.HostName]));}
        else
          CheckConnected(E);
      end;

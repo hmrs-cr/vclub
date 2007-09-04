@@ -101,7 +101,7 @@ implementation
 uses
   HMRegistry, UPrinsipal, UModulo, HMUtils, HMConsts, USeguridad, UMemo,
   {$IFDEF VCLUB_USE_SYNEDIT}SynEditTypes, SynHighlighterBDESQL{$ENDIF},
-  PrintDBGrid, EditGrd, ZDbcIntfs;
+  PrintDBGrid, EditGrd, ZDbcIntfs, ZMessages;
 
 {$R *.dfm}
 
@@ -298,10 +298,13 @@ begin
     qryConsulta.SQL.Text := SQLEdt.Text;
     qryConsulta.ReadOnly := not EsAdministrador;
     try
-      if ExecSQLFlag then
-        qryConsulta.ExecSQL
-      else
+      try
         qryConsulta.Open;
+      except
+        on E: Exception do
+          if not SameText(E.Message, SCanNotOpenResultSet) then
+            raise; 
+      end;
       { Si el resultado no tiene campos quiere decir que fue una consulta
         sin resultados (CREATE, ALTER, DROP, etc) por lo tanto no es nesesario
         mostrar el DBGrid }

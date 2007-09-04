@@ -457,6 +457,17 @@ begin
   end;
 end;
 
+
+var
+  I: Integer;
+  RestoreStatusText: string;
+  
+procedure RestoreRegsCallBaclProc;
+begin
+  Inc(I);
+  UpdateWaitForm(Format('%s: %d', [RestoreStatusText, I]));
+end;
+
 function TCopiaFrm.Restaurar(const Dir: String): Boolean;
 
   procedure IntRestaurar(Tabla: TZTable);
@@ -466,11 +477,12 @@ function TCopiaFrm.Restaurar(const Dir: String): Boolean;
     try
       SaveActive := Tabla.Active;
       Tabla.Open;
+      I := 0;
       try
         RestaurarStatusBar.SimpleText := Format(SRestaurando, [Tabla.TableName]);
         RestaurarStatusBar.Update;
-        UpdateWaitForm(RestaurarStatusBar.SimpleText);
-        Modulo.RestaurarRegistros(Tabla, Dir, GetMode);
+        RestoreStatusText := RestaurarStatusBar.SimpleText;
+        Modulo.RestaurarRegistros(Tabla, Dir, GetMode, RestoreRegsCallBaclProc);
         FTablasRestauradas := FTablasRestauradas + Tabla.TableName + ',';
         Result:= True;
       finally

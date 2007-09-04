@@ -3,7 +3,7 @@ object ParamsFrm: TParamsFrm
   Top = 159
   BorderStyle = bsDialog
   Caption = 'Parametros del servidor de Base de Datos'
-  ClientHeight = 355
+  ClientHeight = 361
   ClientWidth = 432
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -42,8 +42,8 @@ object ParamsFrm: TParamsFrm
     FocusControl = DataBaseTipeComboBox
   end
   object AceptarBtn: TButton
-    Left = 264
-    Top = 321
+    Left = 256
+    Top = 326
     Width = 75
     Height = 25
     Caption = 'Aceptar'
@@ -52,8 +52,8 @@ object ParamsFrm: TParamsFrm
     TabOrder = 0
   end
   object CancelarBtn: TButton
-    Left = 350
-    Top = 321
+    Left = 342
+    Top = 326
     Width = 75
     Height = 25
     Cancel = True
@@ -66,6 +66,7 @@ object ParamsFrm: TParamsFrm
     Top = 152
     Width = 417
     Height = 169
+    PageIndex = 1
     TabOrder = 2
     object TPage
       Left = 0
@@ -83,7 +84,7 @@ object ParamsFrm: TParamsFrm
       object MySQLEmbeddedArgumentsEdt: TMemo
         Left = 8
         Top = 24
-        Width = 393
+        Width = 401
         Height = 137
         ScrollBars = ssBoth
         TabOrder = 0
@@ -126,30 +127,30 @@ object ParamsFrm: TParamsFrm
         FocusControl = DBNameEdit
       end
       object HostNameEdit: TEdit
-        Left = 128
+        Left = 136
         Top = 24
-        Width = 257
+        Width = 273
         Height = 21
         TabOrder = 0
       end
       object UsuarioEdit: TEdit
-        Left = 128
+        Left = 136
         Top = 56
-        Width = 257
+        Width = 273
         Height = 21
         TabOrder = 1
       end
       object PassEdit: TEdit
-        Left = 128
+        Left = 136
         Top = 88
-        Width = 257
+        Width = 273
         Height = 21
         TabOrder = 2
       end
       object DBNameEdit: TEdit
-        Left = 128
+        Left = 136
         Top = 120
-        Width = 257
+        Width = 273
         Height = 21
         TabOrder = 3
       end

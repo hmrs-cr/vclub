@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.16 2007/08/24 19:37:05 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.17 2007/09/04 01:44:57 ranametal Exp $ }
 
 
 interface
@@ -232,10 +232,16 @@ procedure TDBCreator.CreateDatabase;
 var
   FSaveDatabaseName: string;
 begin
-  { TODO: Arreglar aqui para que se evitar el error de no poder conectarse a mysql }
   FSaveDataBaseName := FSQLConnection.Database;
   if FSQLConnection.Connected then
     FSQLConnection.Disconnect;
+{ Para poder ejecutar cualquier sentencia SQL es nesesario estar conectado a
+   una base de datos existente. Es imposible conectarse a una base de datos
+   que no existe, asi que para crear nuestra base de datos nos conectamos a
+   la unica base de datos que es 100% seguro que existe en MySQL.
+   El unico inconveniente es que si nos estamos conectando desde un host
+   remodo no nos va a dejar conectarnos a la base de dato principal de MySQL
+}
   FSQLConnection.Database := 'mysql';
   try
     ExecuteSQLScript(Format(sSQLCreateDataBase, [FDatabaseName]));
@@ -328,59 +334,33 @@ end;
 function TDBCreator.GetDatabaseExits: Boolean;
 var
   I: Integer;
-  FSaveDatabaseName: string;
-
 begin
   if FCatalogList = nil then
   begin
-    if FSQLConnection.Connected then
-      FSQLConnection.Disconnect;
-
-    FSaveDataBaseName := FSQLConnection.Database;
+    if not FSQLConnection.Connected then
     try
-      FSQLConnection.Database := 'mysql';
-      try
-        FSQLConnection.Connect;
-      except
-        { Es posible que no se logre conectar al base de datos mysql
-          esto pasa por lo general cuando se conecta a un servidor mysql remoto }
-      end;
-
-      if FSQLConnection.Connected then
+      FSQLConnection.Connect;
+    except
+      on E: EZSQLException do
       begin
-        try
-          FCatalogList := TStringList.Create;
-          TStringList(FCatalogList).Sorted := True;
-          FSQLConnection.GetCatalogNames(FCatalogList);
-        finally
-          FSQLConnection.Database := FSaveDataBaseName;
-          if FSQLConnection.Connected then
-            FSQLConnection.Disconnect;
-        end;
-      end;
-    finally
-      FSQLConnection.Database := FSaveDataBaseName;
+        if E.ErrorCode = 1049 then
+        begin
+          Result := False;
+          Exit;
+        end else
+          raise;
+      end else
+        raise;
     end;
-
-    // Si FCatalogList sigue siendo nulo significa que no se pudo conectar
-    // a la base de datos mysql
-    if FCatalogList = nil then
-    begin
-      try
-        FSQLConnection.Connect;
-      except
-        { Si no se logra conectar a mysql entonses se intenta conectar a
-           a la base de datos configura, si la conexion es exitosa se asume
-           que la base de datos existe y si no se logra conectar se asume que
-           no existe.
-           NOTA: Esto debe hacerse de una manera mas eficiente }
-      end;
-      FCatalogList := TStringList.Create;
-      TStringList(FCatalogList).Sorted := True;
+    FCatalogList := TStringList.Create;
+    TStringList(FCatalogList).Sorted := True;
+    try
       FSQLConnection.GetCatalogNames(FCatalogList);
+    except
+      FreeAndNil(FCatalogList);
     end;
   end;
-  Result := TStringList(FCatalogList).Find(FDatabaseName, I);
+  Result := (FCatalogList <> nil) and TStringList(FCatalogList).Find(FDatabaseName, I);
 end;
 
 
