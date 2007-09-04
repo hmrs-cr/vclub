@@ -19,7 +19,7 @@ unit CreateDB;
 }
 
 
-{ $Id: CreateDB.pas,v 1.15 2007/08/03 20:22:00 ranametal Exp $ }
+{ $Id: CreateDB.pas,v 1.16 2007/08/24 19:37:05 ranametal Exp $ }
 
 
 interface
@@ -232,6 +232,7 @@ procedure TDBCreator.CreateDatabase;
 var
   FSaveDatabaseName: string;
 begin
+  { TODO: Arreglar aqui para que se evitar el error de no poder conectarse a mysql }
   FSaveDataBaseName := FSQLConnection.Database;
   if FSQLConnection.Connected then
     FSQLConnection.Disconnect;
@@ -328,22 +329,55 @@ function TDBCreator.GetDatabaseExits: Boolean;
 var
   I: Integer;
   FSaveDatabaseName: string;
+
 begin
   if FCatalogList = nil then
   begin
-    FSaveDataBaseName := FSQLConnection.Database;
     if FSQLConnection.Connected then
       FSQLConnection.Disconnect;
-    FSQLConnection.Database := 'mysql';
-    FSQLConnection.Connect;
+
+    FSaveDataBaseName := FSQLConnection.Database;
     try
+      FSQLConnection.Database := 'mysql';
+      try
+        FSQLConnection.Connect;
+      except
+        { Es posible que no se logre conectar al base de datos mysql
+          esto pasa por lo general cuando se conecta a un servidor mysql remoto }
+      end;
+
+      if FSQLConnection.Connected then
+      begin
+        try
+          FCatalogList := TStringList.Create;
+          TStringList(FCatalogList).Sorted := True;
+          FSQLConnection.GetCatalogNames(FCatalogList);
+        finally
+          FSQLConnection.Database := FSaveDataBaseName;
+          if FSQLConnection.Connected then
+            FSQLConnection.Disconnect;
+        end;
+      end;
+    finally
+      FSQLConnection.Database := FSaveDataBaseName;
+    end;
+
+    // Si FCatalogList sigue siendo nulo significa que no se pudo conectar
+    // a la base de datos mysql
+    if FCatalogList = nil then
+    begin
+      try
+        FSQLConnection.Connect;
+      except
+        { Si no se logra conectar a mysql entonses se intenta conectar a
+           a la base de datos configura, si la conexion es exitosa se asume
+           que la base de datos existe y si no se logra conectar se asume que
+           no existe.
+           NOTA: Esto debe hacerse de una manera mas eficiente }
+      end;
       FCatalogList := TStringList.Create;
       TStringList(FCatalogList).Sorted := True;
       FSQLConnection.GetCatalogNames(FCatalogList);
-    finally
-      FSQLConnection.Database := FSaveDataBaseName;
-      if FSQLConnection.Connected then
-        FSQLConnection.Disconnect;
     end;
   end;
   Result := TStringList(FCatalogList).Find(FDatabaseName, I);
