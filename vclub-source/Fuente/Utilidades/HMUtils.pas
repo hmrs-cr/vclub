@@ -20,7 +20,7 @@ unit HMUtils;
 
 { Rutinas utilitarias variadas }
 
-{ $Id: HMUtils.pas,v 1.54.2.19 2005/05/30 17:31:29 hm Exp $ }
+{ $Id: HMUtils.pas,v 1.1 2005/08/11 19:47:50 ranametal Exp $ }
 
 interface
 
@@ -35,6 +35,15 @@ type
   protected
     procedure CreateParams(var Params: TCreateParams); override;
   end;
+
+  EHMDateTimeException = class(Exception)
+  private
+    FCorrectDate: TDateTime;
+  public
+    property CorrectDate: TDateTime read FCorrectDate;
+    constructor CreateDate(const Msg: string; const ACorrectDate: TDateTime);
+  end;
+
 
 const
   keyFolders = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders\';
@@ -155,6 +164,9 @@ function GetCRC32(const Buf; BufSize: Cardinal): Longint;
 function GetCurrentVersionInfo(const KeyName: string): string;
 
 function ForceForegroundWindow(WindowHandle: HWND): Boolean;
+
+function Now(Check4ValidDate: Boolean = True): TDateTime;
+function Date(Check4ValidDate: Boolean = True): TDateTime;
 implementation
 uses
   UPrinsipal, UModulo, Consts, SysConst, HMConsts, ActiveX,
@@ -162,6 +174,80 @@ uses
   USeleccionarFecha, MD5, UOpciones, URestore, PermUtils, HMRegistry,
   InstanceControl;
 
+
+  { EHMDateTimeException }
+
+constructor EHMDateTimeException.CreateDate(const Msg: string;
+  const ACorrectDate: TDateTime);
+begin
+  inherited Create(Msg);
+  FCorrectDate := ACorrectDate;
+end;
+
+const
+  sLastDate = 'LastDate';
+  sLastDateNew = 'LastDateNew';
+  sLastTickCount = 'LastTickCount';
+  sDisableDateChecking = 'DisableDateChecking';
+
+
+procedure RaiseDateTimeException(const ErrMsj: string;
+  const ADate: TDateTime);
+begin
+  raise EHMDateTimeException.CreateDate(Format(ErrMsj,
+    [FormatDateTime(LongDateFormat + ' ' + LongTimeFormat, ADate)]), ADate);
+end;
+
+
+var
+  DisableDateChecking: Boolean;
+
+procedure CheckValidDate(const aDate: TDateTime);
+
+  procedure UpdateRegDates;
+  begin
+    Reg.WriteDateTime(sLastDateNew, aDate);
+    Reg.WriteInteger(sLastTickCount, GetTickCount);
+    Reg.WriteDateTime(sLastDate, aDate);
+  end;
+
+var
+  LastDate: TDateTime;
+begin
+  if DisableDateChecking then
+    Exit;
+
+  LastDate := Reg.ReadDateTime(sLastDate, 0);
+  if LastDate = 0 then
+  begin
+    UpdateRegDates;
+    Exit;
+  end;
+
+  { Chekea por atraso en fecha }
+  if (LastDate > aDate) then
+    RaiseDateTimeException('Se detectó un cambio en la fecha y será notificado al administrador. La fecha ' +
+      'actual es más antigua a la fecha real por favor restaure la fecha a su valor correcto. ' +
+        'Su valor correcto es: %s', LastDate);
+
+  UpdateRegDates;
+end;
+
+
+function Date(Check4ValidDate: Boolean = True): TDateTime;
+begin
+  Result := SysUtils.Now;
+  if Check4ValidDate then
+    CheckValidDate(Result);
+  Result := Trunc(Result);
+end;
+
+function Now(Check4ValidDate: Boolean = True): TDateTime;
+begin
+  Result := SysUtils.Now;
+  if Check4ValidDate then
+    CheckValidDate(Result);
+end;
 
 function ForceForegroundWindow(WindowHandle: HWND): Boolean;
 var
@@ -1158,7 +1244,7 @@ Function Aniversario(Const Fecha: TDate): Boolean;
 Var
   Nada, Mes, Dia, CMes, CDia: Word;
 Begin
-  DecodeDate(Date, Nada, Mes, Dia);
+  DecodeDate(Date(False), Nada, Mes, Dia);
   DecodeDate(Fecha, Nada, CMes, CDia);
   Result := (CMes = Mes) and (CDia = Dia);
 end;

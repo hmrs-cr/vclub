@@ -73,7 +73,7 @@ unit UPrinsipal;
 
 { Ventana principal - la parte mas importante del programa }
 
-{ $Id: UPrinsipal.pas,v 1.5 2007/06/05 20:08:23 ranametal Exp $ }
+{ $Id: UPrinsipal.pas,v 1.6 2007/07/16 20:37:48 ranametal Exp $ }
 
 interface
 
@@ -756,6 +756,7 @@ function NoHayPaso: Boolean;
 
 begin
   try
+    Date;
     Result := CheckOptions or CheckRecreateDB or CheckRestore or AppCorriendo or
       (not CheckKey) {$IFDEF VCLUB_USE_UK}or Checkuk{$ENDIF};
   except
@@ -1622,6 +1623,7 @@ Var
   end;
 
 begin
+  Date;
   DS := nil;
   if PagControl.ActivePage = PeliculasSec then
     DS := Modulo.tblPeliculas else
@@ -2065,6 +2067,16 @@ end;
 procedure TVC2MainForm.PagControlChanging(Sender: TObject;
   var AllowChange: Boolean);
 begin
+  try
+    Date;
+  except
+    on E: EHMDateTimeException do
+    begin
+      AllowChange := False;
+      HandleException(Self, E);
+      Exit;
+    end;
+  end;
   if PagControl.ActivePage = PeliculasSec then
   begin
     AllowChange := Modulo.DSGuardarCambios(Modulo.tblPeliculas);
@@ -2240,6 +2252,7 @@ end;
 
 procedure TVC2MainForm.CambiarVistaCommandExecute(Sender: TObject);
 begin
+  Date;
   if PagControl.ActivePage = ClientesSec then
   Begin
     if not Modulo.DSGuardarCambios(Modulo.tblClientes) then Exit;
@@ -2277,6 +2290,7 @@ end;
 
 procedure TVC2MainForm.ShowWinCommmandExecute(Sender: TObject);
 begin
+   Date;
    CheckNoBasia(Modulo.tblClientes, SNoLista);
    if PagControl.ActivePage = ClientesSec then
      AgregarPeliculasFrm.Show;
@@ -2284,6 +2298,7 @@ end;
 
 procedure TVC2MainForm.QuitarPeliculaCommandExecute(Sender: TObject);
 begin
+  Date;
   CheckNoBasia(Modulo.tblClientes, SNoLista);
   if Modulo.qryAlquiladasClientes.RecordCount > 0 then
   begin
@@ -2312,6 +2327,7 @@ end;
 
 procedure TVC2MainForm.CobrarCommandExecute(Sender: TObject);
 begin
+  Date;
   CheckNoBasia(Modulo.tblClientes, SNoLista);
 //  CheckNoBasia(Modulo.qryAlquiladasClientes);
   with Modulo do
@@ -2328,6 +2344,7 @@ end;
 
 procedure TVC2MainForm.YaVistasCommandExecute(Sender: TObject);
 begin
+  Date;
   if PagControl.ActivePage = ClientesSec then
   begin
     CheckNoBasia(Modulo.tblClientes, SNoLista);
@@ -2702,7 +2719,9 @@ procedure TVC2MainForm.AnularCmdExecute(Sender: TObject);
     end;
   end;
 
+
 begin
+  Date;
   CheckNoBasia(Modulo.tblClientes, SNoLista);
   CheckNoBasia(Modulo.qryAlquiladasClientes);
 
@@ -3142,6 +3161,7 @@ end;
 
 procedure TVC2MainForm.Button1Click(Sender: TObject);
 begin
+  Date;
   CheckNoBasia(Modulo.tblClientes, SNoLista);
   MostrarDeudas;
   UpdateMorosoLabel;
