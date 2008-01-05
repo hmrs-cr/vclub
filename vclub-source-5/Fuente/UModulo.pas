@@ -20,7 +20,7 @@ unit UModulo;
 
 { Modulo de datos - maneja a nivel interno todo lo relacionado con la base de datos }
 
-{ $Id: UModulo.pas,v 1.39 2007/08/07 21:58:40 ranametal Exp $ }
+{ $Id: UModulo.pas,v 1.42 2007/09/04 20:32:44 ranametal Exp $ }
 
 interface
 
@@ -609,6 +609,7 @@ begin
     end;
 
     DBConnection.Connect;
+    ExecuteSQL('SET NAMES ''latin2''');
   except
     on E: Exception do
       HandleConnectException(E);
